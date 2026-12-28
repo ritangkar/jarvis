@@ -13,6 +13,7 @@ import { dateMid, dateMonth, dateYear, monthLong, pct, plural, rupees } from '..
 import { budgetRows, emisToBill, goalState, spentIn, sumsBetween, under, unpaidBills, unpaidLoans, type DueItem, type Entry } from '../../rules/book';
 import { spendingOf } from '../../rules/money';
 import { save as saveIt, useTypes } from '../shared/data';
+import { here } from '../shared/sheets';
 import { More as Fold } from '../shared/form';
 import { openSkip } from './skip';
 import { PeoplePage } from './people';
@@ -45,7 +46,7 @@ export function Money({ parts }: { parts: string[] }) {
 }
 const Welcome = () => <Page at="money" main="Let's set up money." second="It takes three steps."><Card><ol class="steps"><li><div class="stack-s"><span>Add the account you use every day, with its balance now.</span><Button kind="main" onClick={() => openAccount()}>Add an account</Button></div></li><li><span>Add your income date, under Accounts.</span></li><li><span>Add your bills. Then "safe to spend" can work.</span></li></ol><Remind>Don't enter card numbers, PINs or passwords.</Remind></Card></Page>;
 function EntryPage({ id }: { id: string }) {
-  const t = store.find('txn', id), there = Boolean(t && t.deletedAt === null), opened = useRef(false); useEffect(() => { if (there && !opened.current) { opened.current = true; openEntry(id); } }, [there]); void openForms.value;
+  const t = store.find('txn', id), there = Boolean(t && t.deletedAt === null), opened = useRef(false); useEffect(() => { if (there && !opened.current && here() === `money/entry/${id}`) { opened.current = true; openEntry(id); } }, [there]); void openForms.value;
   return there ? <Transactions /> : <><Headline main="Not found." /><Empty action={<Button onClick={() => back('money')}>Go back</Button>}>This entry is not here any more. It may be in the bin.</Empty></>;
 }
 

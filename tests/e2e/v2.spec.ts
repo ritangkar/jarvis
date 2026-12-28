@@ -52,3 +52,13 @@ test('V2-10 T-NFR-07 a page that opens slowly never takes someone out of the fie
   const p = await open(world), slow = (): Promise<void> => p.evaluate(() => { const f = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = c => window.setTimeout(() => f(c), 400); }); await expect(h1(p)).toBeVisible(); await slow(); await p.evaluate(() => { location.hash = '#/money'; }); const line = p.getByLabel('Type an expense'); await line.click(); await line.pressSequentially('tea'); await p.waitForTimeout(700); await expect(line).toBeFocused(); await expect(line).toHaveValue('tea');
   await p.evaluate(() => { (document.activeElement as HTMLElement).blur(); location.hash = '#/body'; }); await expect(h1(p)).toBeFocused();
 });
+test('V2-11 a window that opens with its page never lands on the next one', async ({ world }) => {
+  const p = await open(world, '#/money', [...base, ['txn', 'txn_1', { kind: 'expense', amount: 5000, from: 'account_bank', note: 'lunch' }, T]]); await expect(h1(p)).toBeVisible(); await p.waitForTimeout(2700);
+  // The entry page is left the moment it is drawn, and the app hears of the new address only 300 ms later: a slow phone, made slower.
+  await p.evaluate(() => { let hold = false; const w = window as unknown as { __hold: (v: boolean) => void }; w.__hold = v => { hold = v; }; window.addEventListener('hashchange', e => { if (hold) { e.stopImmediatePropagation(); setTimeout(() => { hold = false; window.dispatchEvent(new HashChangeEvent('hashchange')); }, 300); } }, true); });
+  for (let i = 0; i < 3; i++) {
+    await p.goto('#/capabilities'); await expect(h1(p)).toContainText('Jarvis can do'); await p.evaluate(() => new Promise<void>(ok => { new MutationObserver((_l, o) => { if (!document.querySelector('main h1')?.textContent?.includes('spent')) return; o.disconnect(); (window as unknown as { __hold: (v: boolean) => void }).__hold(true); location.hash = '#/settings'; ok(); }).observe(document.querySelector('main')!, { childList: true, subtree: true, characterData: true }); location.hash = '#/money/entry/txn_1'; }));
+    await expect(h1(p)).toHaveText('Settings'); await p.waitForTimeout(250); await expect(p.getByRole('dialog')).toHaveCount(0);
+  }
+  await p.goto('#/money/entry/txn_1'); await expect(p.getByRole('dialog')).toBeVisible();
+});
