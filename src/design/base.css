@@ -2,6 +2,7 @@
 *{margin:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg-1)}
 body{font:400 1rem/1.4375 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums;min-height:100vh;min-height:100dvh;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+body[data-theme=light]{color:var(--ink)}body[data-theme=dark]{color:var(--ink)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(150deg,var(--bg-1) 0%,var(--bg-2) 48%,var(--bg-3) 100%)}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit;touch-action:manipulation}

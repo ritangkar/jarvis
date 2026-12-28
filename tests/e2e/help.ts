@@ -56,5 +56,6 @@ export const settled = async (p: Page): Promise<void> => { await expect.poll(() 
 /** No serious accessibility finding. Says which colours were measured, so a finding can be understood. */
 export const axeClean = async (p: Page, name = ''): Promise<void> => {
   const r = await new AxeBuilder({ page: p }).analyze(), theme = await p.evaluate(() => `${document.documentElement.dataset.theme} ${matchMedia('(prefers-color-scheme: dark)').matches}`);
+  expect(await p.evaluate(() => { const c = document.createElement('i'); c.style.color = getComputedStyle(document.documentElement).getPropertyValue('--ink'); document.documentElement.append(c); const want = getComputedStyle(c).color; c.remove(); return getComputedStyle(document.body).color === want; }), 'the text colour belongs to the theme').toBe(true);
   expect(r.violations.filter(v => ['serious', 'critical'].includes(v.impact ?? '')).map(v => `${name} [${theme}] ${v.id}: ${v.nodes.slice(0, 3).map(n => `${n.html.slice(0, 160)} (${(n.any[0]?.message ?? '').slice(0, 160)})`).join(' | ')}`)).toEqual([]);
 };
