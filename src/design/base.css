@@ -2,7 +2,6 @@
 *{margin:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg-1)}
 body{font:400 1rem/1.4375 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums;min-height:100vh;min-height:100dvh;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
-body[data-theme=light]{color:var(--ink)}body[data-theme=dark]{color:var(--ink)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(150deg,var(--bg-1) 0%,var(--bg-2) 48%,var(--bg-3) 100%)}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit;touch-action:manipulation}
@@ -226,7 +225,7 @@ table.data{width:100%;border-collapse:collapse;font-size:.875rem}.data th,.data 
 }
 @media(max-width:1023px){.laptop-only{display:none!important}}
 @media(max-width:359px){.stat{padding:10px}.stat strong{font-size:1.0625rem}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}} /* none, not a very short one: Safari left text in the old theme's colour */
 @media(forced-colors:active){.box,.dots7 i,.bar,.seg [aria-checked=true],.chip[aria-pressed=true]{border:1px solid}.ring .v{stroke:Highlight}}
 .solo h2{font-size:1.0625rem}main>.remind{margin-top:14px}.dock:has(.tabsbar:empty):not(:has(.quick)){display:none}
 .ringy{display:grid;gap:12px;justify-items:center}.ringy svg{width:180px;flex:none}.chart .ringy text.v{font-size:19px;font-weight:700}.ringy .legend{width:100%}
