@@ -23,7 +23,7 @@ test('V3-4.5 rules: switch off, change, add an own one, delete it, reset', async
 });
 test('V3-4.2 focus: reasons, take, order, not today; nothing moves by itself', async ({ world }) => {
   const p = await open(world, '#/focus'); await expect(p.getByText('Has a time today and marked important')).toBeVisible(); expect(data(world, 'day_' + T).top).toBeUndefined(); await press(p, 'Take it: Call the bank'); await press(p, 'Take it: Buy paint'); await expect(p.getByText('2 of 5')).toBeVisible(); await press(p, 'Move Buy paint up'); await press(p, 'Not today: Laundry'); await expect(p.getByText('Laundry')).toHaveCount(0); await settled(p);
-  expect(data(world, 'day_' + T).top).toEqual({ task_call: true, task_paint: true }); expect(data(world, 'day_' + T).rank).toEqual({ task_paint: 1, task_call: 2 }); expect(data(world, 'task_paint').date).toBe(T); await p.goto('#/'); await expect(p.getByRole('link', { name: 'What should I focus on?' })).toBeVisible();
+  expect(data(world, 'day_' + T).top).toEqual({ task_call: true, task_paint: true }); expect(data(world, 'day_' + T).rank).toEqual({ task_paint: 1, task_call: 2 }); expect(data(world, 'task_paint').date).toBe(T); await p.goto('#/'); await expect(p.getByRole('region', { name: 'Focus' }).getByRole('checkbox', { name: /Buy paint/ })).toBeVisible();
 });
 test('V3-4.4 a task moved to a later day counts as postponed', async ({ world }) => {
   const p = await open(world, '#/focus', [...base, ['task', 'task_1', { title: 'Call', date: T, status: 'open' }]]); await press(p, 'Move Call'); await box(p).getByRole('button', { name: 'Tomorrow' }).first().click(); await saved(p); expect(data(world, 'task_1')).toMatchObject({ date: D(1), moved: 1 });
