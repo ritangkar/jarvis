@@ -1,7 +1,7 @@
 // Every read and write of records goes through here. Saving is one local transaction: all of it, or nothing.
-import { signal, type Signal } from '@preact/signals';
+import { batch, signal, type Signal } from '@preact/signals';
 import { SCHEMA_VERSION, TYPES, type DataOf, type RecType } from './schema.gen';
-import { JarvisDb, type AnyRec, type OutItem, type Reason, type Rec, type StoredRec, type Version } from './db';
+import { JarvisDb, type AnyRec, type LogRow, type OutItem, type Reason, type Rec, type StoredRec, type Version } from './db';
 import { applyPaths, diffRec, joinPaths, same } from './merge';
 import { badLogDay, problem } from './validate';
 import { upgrade } from './migrate';
@@ -91,22 +91,22 @@ export class Store {
 
   /** Re-reads these records from the device into memory. */
   async refresh(ids: string[], tellOthers = true): Promise<void> {
-    const rows = await this.db.records.bulkGet(ids), byType = new Map<RecType, Map<string, AnyRec | null>>();
+    // Read together and shown together, so a new entry never looks synced for a moment (NFR-12).
+    const [rows, out] = await this.db.transaction('r', this.db.records, this.db.outbox, () => Promise.all([this.db.records.bulkGet(ids), this.db.outbox.toArray()])), byType = new Map<RecType, Map<string, AnyRec | null>>();
     ids.forEach((id, i) => {
       const r = rows[i], known = r ? [r.type] : [...this.cache.keys()];
       for (const t of known) { if (!this.cache.has(t)) continue; let m = byType.get(t); if (!m) byType.set(t, m = new Map()); m.set(id, r ? upgrade(bare(r)) : null); }
     });
-    for (const [t, m] of byType) {
+    batch(() => { for (const [t, m] of byType) {
       const s = this.cache.get(t)!, next: AnyRec[] = [];
       for (const r of s.value) { if (!m.has(r.id)) next.push(r); else { const n = m.get(r.id); if (n) next.push(n); m.delete(r.id); } }
       for (const n of m.values()) if (n) next.push(n);
       s.value = next;
-    }
-    await this.count();
+    } this.setCounts(out); });
     if (tellOthers) this.channel?.postMessage(ids);
   }
-  async count(): Promise<void> {
-    const rows = await this.db.outbox.toArray();
+  async count(): Promise<void> { const rows = await this.db.outbox.toArray(); batch(() => this.setCounts(rows)); }
+  private setCounts(rows: OutItem[]): void {
     this.waiting.value = new Set(rows.filter(r => r.state === 'waiting').map(r => r.recId)).size;
     this.attention.value = new Set(rows.filter(r => r.state === 'attention').map(r => r.recId)).size;
     this.unsynced.value = new Set(rows.map(r => r.recId));
@@ -203,6 +203,14 @@ export class Store {
     if (!v.before) throw new SaveError('There is no earlier copy to go back to.');
     const b = upgrade(v.before); return this.commit([{ put: { type: b.type, id: b.id, day: b.day, data: b.data } } as Op], { reason: 'restore' });
   }
+  events(): Promise<LogRow[]> { return this.db.log.orderBy('key').reverse().limit(200).toArray(); }
+  /** Records, and roughly how much room they and their versions take. */
+  async size(): Promise<{ n: number; mb: number }> {
+    let bytes = 0; await this.db.records.each(r => { bytes += JSON.stringify(r).length; }); await this.db.versions.each(v => { bytes += JSON.stringify(v).length; });
+    return { n: await this.db.records.count(), mb: (bytes * 1.6) / 1048576 }; // 1.6: Firestore's own names and indexes
+  }
+  /** Sends a refused change once more. */
+  async retry(recId: string): Promise<void> { await this.db.outbox.where('recId').equals(recId).modify(i => { if (i.state === 'attention') { i.state = 'waiting'; delete i.error; } }); await this.count(); }
   waitingItems(): Promise<OutItem[]> { return this.db.outbox.orderBy('seq').toArray(); }
 
   // ---------- small device-only values and form drafts ----------

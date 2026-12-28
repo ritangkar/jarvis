@@ -1,0 +1,1711 @@
+{
+  "report_schema_version": "1.0",
+  "handoff_id": "JRV-A1-20261228-001",
+  "package_id": "JRV-A2-20261228-001",
+  "app_version": "1.0.0",
+  "created_at": "2026-12-28T09:56:03.767+00:00",
+  "repository": {
+    "url": "https://github.com/ritangkar/jarvis",
+    "branch": "build",
+    "commit": ""
+  },
+  "live_url": "https://ritangkar.github.io/jarvis/",
+  "released": false,
+  "requirements": [
+    {
+      "id": "FR-DAY-01",
+      "name": "Home screen",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/day.spec.ts: T-FR-DAY-01 T-FR-DAY-02 first opening: says what is missing, never a false 0"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-DAY-02",
+      "name": "Day headline",
+      "implemented": true,
+      "tested": "successfully",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/day.spec.ts: T-FR-DAY-01 T-FR-DAY-02 first opening: says what is missing, never a false 0",
+        "tests/unit/day.test.ts: FR-DAY-02 headline: every row of the rules"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "FR-DAY-03",
+      "name": "Morning planning",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/day.spec.ts: T-FR-DAY-03 T-FR-DAY-04 T-FR-DAY-06 UJ-02 morning planning: leftovers, backlog, five priorities, once a day"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-DAY-04",
+      "name": "Unfinished tasks",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/day.spec.ts: T-FR-DAY-03 T-FR-DAY-04 T-FR-DAY-06 UJ-02 morning planning: leftovers, backlog, five priorities, once a day",
+        "tests/unit/day.test.ts: FR-DAY-04 FR-DAY-06 FR-DAY-10 lists of the day"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-DAY-05",
+      "name": "Tasks",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/day.spec.ts: T-FR-DAY-05 T-FR-DAY-12 a task with only a title, done, undone, edited, dropped and restored",
+        "tests/e2e/privacy.spec.ts: T-FR-DAY-05 T-FR-MON-03 T-NFR-09 text is only ever text: a script in a record does not run"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-DAY-06",
+      "name": "Tasks with no date",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/day.spec.ts: T-FR-DAY-03 T-FR-DAY-04 T-FR-DAY-06 UJ-02 morning planning: leftovers, backlog, five priorities, once a day",
+        "tests/unit/day.test.ts: FR-DAY-04 FR-DAY-06 FR-DAY-10 lists of the day"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-DAY-07",
+      "name": "Repeating tasks",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/day.spec.ts: T-FR-DAY-07 repeats: one done, this one changed, all future changed",
+        "tests/e2e/day.spec.ts: T-FR-DAY-07 a new weekly task on chosen days",
+        "tests/unit/day.test.ts: FR-DAY-07 repeating tasks",
+        "tests/unit/day.test.ts: FR-DAY-07 FR-DAY-10 smaller cases: skipped moves, ties, prompts without dates"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-DAY-08",
+      "name": "Sub-steps",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/day.spec.ts: T-FR-DAY-08 steps: count, and an offer that does not force"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-DAY-09",
+      "name": "Shopping lists",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/day.spec.ts: T-FR-DAY-09 a list offline: add, tick, clear, use again"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-DAY-10",
+      "name": "Phone day list",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/day.spec.ts: T-FR-DAY-10 parts of the day, count, and moving without a mouse",
+        "tests/unit/day.test.ts: FR-DAY-04 FR-DAY-06 FR-DAY-10 lists of the day",
+        "tests/unit/day.test.ts: FR-DAY-07 FR-DAY-10 smaller cases: skipped moves, ties, prompts without dates"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-DAY-11",
+      "name": "Laptop timeline",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/day.spec.ts: T-FR-DAY-11 timeline: now line, drag, and the same by keyboard",
+        "tests/unit/day.test.ts: FR-DAY-11 FR-DAY-14 timeline and month"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-DAY-12",
+      "name": "Quick log",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/day.spec.ts: T-FR-DAY-12 T-FR-SYS-05 one tap is one glass, with undo; two devices add up",
+        "tests/e2e/day.spec.ts: T-FR-DAY-05 T-FR-DAY-12 a task with only a title, done, undone, edited, dropped and restored"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-DAY-13",
+      "name": "Brain dump",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/day.spec.ts: T-FR-DAY-13 UJ-04 brain dump: nothing saved until added, unclear times ask, text stays",
+        "tests/e2e/money.spec.ts: T-FR-DAY-13 T-FR-DAY-14 T-FR-DAY-15 money in the brain dump, the calendar and the prompts",
+        "tests/unit/reference-rules.test.ts: FR-DAY-13: brain dump examples from the PRD, with D-104 (always ask am/pm)",
+        "tests/unit/rules-more.test.ts: FR-MON-03 FR-DAY-13 reading typed lines"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-DAY-14",
+      "name": "Calendar and appointments",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/day.spec.ts: T-FR-DAY-14 an appointment in month, week and day",
+        "tests/e2e/money.spec.ts: T-FR-DAY-13 T-FR-DAY-14 T-FR-DAY-15 money in the brain dump, the calendar and the prompts",
+        "tests/unit/day.test.ts: FR-DAY-11 FR-DAY-14 timeline and month"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-DAY-15",
+      "name": "In-app prompts",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/backup.spec.ts: T-FR-SYS-08 T-FR-DAY-15 the monthly card: 30 days after the last one, done only by a download",
+        "tests/e2e/day.spec.ts: T-FR-DAY-15 a prompt can be put off or dismissed, and stays away",
+        "tests/e2e/mind.spec.ts: T-FR-PRF-01 T-FR-PRF-03 T-FR-DAY-15 dates and documents: calendar, prompts at their time, no ID numbers",
+        "tests/e2e/money.spec.ts: T-FR-DAY-13 T-FR-DAY-14 T-FR-DAY-15 money in the brain dump, the calendar and the prompts",
+        "tests/e2e/views.spec.ts: T-FR-VIS-05 T-FR-DAY-15 UJ-15 weekly letter: a card on home, written once, unchanged by later edits",
+        "tests/unit/day.test.ts: FR-DAY-15 prompts: order, snooze, dismiss, and a tidy memory"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-HAB-01",
+      "name": "Habits",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/day.spec.ts: T-FR-HAB-01 T-FR-HAB-02 T-FR-HAB-03 a habit: add, tick, ring, correct a past day, pause, archive",
+        "tests/unit/day.test.ts: FR-HAB-01 FR-HAB-02 FR-HAB-03 habits"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-HAB-02",
+      "name": "Fair streaks",
+      "implemented": true,
+      "tested": "successfully",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/day.spec.ts: T-FR-HAB-01 T-FR-HAB-02 T-FR-HAB-03 a habit: add, tick, ring, correct a past day, pause, archive",
+        "tests/unit/day.test.ts: FR-HAB-01 FR-HAB-02 FR-HAB-03 habits",
+        "tests/unit/reference-rules.test.ts: FR-HAB-02: weekly streaks: rest days, current week, pauses",
+        "tests/unit/reference-rules.test.ts: FR-HAB-02: daily streaks: today never breaks one",
+        "tests/unit/rules-more.test.ts: FR-HAB-02 FR-HAB-03 streaks"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "FR-HAB-03",
+      "name": "Rings and history",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/day.spec.ts: T-FR-HAB-01 T-FR-HAB-02 T-FR-HAB-03 a habit: add, tick, ring, correct a past day, pause, archive",
+        "tests/unit/day.test.ts: FR-HAB-01 FR-HAB-02 FR-HAB-03 habits",
+        "tests/unit/rules-more.test.ts: FR-HAB-02 FR-HAB-03 streaks"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MON-01",
+      "name": "Accounts",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/money.spec.ts: T-FR-MON-06 5. says what is missing; T-FR-MON-01 first account, no card numbers"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MON-02",
+      "name": "Transfers",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/money.spec.ts: T-FR-MON-02 T-FR-MON-12 paying the card and moving money change balances, not spending",
+        "tests/unit/book.test.ts: FR-MON-13 FR-MON-02 sums: shared spending, transfers are neither, bills and what was kept",
+        "tests/unit/reference-rules.test.ts: FR-MON-15 FR-MON-02: 2,000 random ledgers: spending lowers safe by exactly that amount; net worth identity holds",
+        "tests/unit/rules-more.test.ts: FR-MON-02 FR-MON-13 FR-MON-14 money"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MON-03",
+      "name": "One-line expense",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/money.spec.ts: T-FR-MON-03 no amount: it asks; the last use of the same words is suggested; T-FR-MON-13 shared is marked and filtered",
+        "tests/e2e/privacy.spec.ts: T-FR-DAY-05 T-FR-MON-03 T-NFR-09 text is only ever text: a script in a record does not run",
+        "tests/unit/book.test.ts: FR-MON-03 FR-MON-05 categories and suggestions",
+        "tests/unit/reference-rules.test.ts: FR-MON-03: amounts in Indian formats",
+        "tests/unit/rules-more.test.ts: FR-MON-03 FR-DAY-13 reading typed lines"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MON-04",
+      "name": "Income",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/money.spec.ts: T-FR-MON-04 UJ-08 payday: income asked for, logged, a new period starts; or a new date",
+        "tests/unit/book.test.ts: FR-MON-04 income periods",
+        "tests/unit/reference-rules.test.ts: FR-MON-04 NFR-10: income dates clamp to month end"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MON-05",
+      "name": "Categories",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/money.spec.ts: T-FR-MON-05 categories: rename keeps history, delete asks where entries go",
+        "tests/unit/book.test.ts: FR-MON-03 FR-MON-05 categories and suggestions"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MON-06",
+      "name": "Safe to spend today",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/money.spec.ts: T-FR-MON-06 the worked example on screen: ₹2,000, then ₹500 spent leaves ₹1,500, and every amount is shown",
+        "tests/e2e/money.spec.ts: T-FR-MON-06 7. a dearer rent explains the new allowance; a shortfall is shown, not 0",
+        "tests/e2e/money.spec.ts: T-FR-MON-06 5. says what is missing; T-FR-MON-01 first account, no card numbers",
+        "tests/unit/book.test.ts: FR-MON-06 safe to spend from records",
+        "tests/unit/book.test.ts: FR-MON-06 FR-MON-10 FR-MON-11 FR-MON-14 the less usual cases",
+        "tests/unit/reference-rules.test.ts: FR-MON-06 FR-MON-15: PRD worked example: 2,000 then 1,500"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MON-07",
+      "name": "Weekly balance check",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/money.spec.ts: T-FR-MON-07 weekly check: a difference becomes a correction, not spending"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MON-08",
+      "name": "Bills and subscriptions",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/money.spec.ts: T-FR-MON-08 UJ-08 mark paid makes one expense, also when two devices press it offline",
+        "tests/unit/book.test.ts: FR-MON-08 FR-MON-11 bills, loans, EMIs",
+        "tests/unit/reference-rules.test.ts: FR-MON-08 FR-MON-11 FR-MON-12: paying the card, a bill or a loan changes nothing"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MON-09",
+      "name": "Budgets",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/money.spec.ts: T-FR-MON-09 budgets: spent, limit, left; over in words; one month or from now on",
+        "tests/unit/book.test.ts: FR-MON-09 budgets: one month or all later months; a parent counts its sub-categories; over is a figure"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MON-10",
+      "name": "Savings goals",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/money.spec.ts: T-FR-MON-10 goals: set aside, move, spend; balance unchanged by setting aside",
+        "tests/unit/book.test.ts: FR-MON-10 goals: saved, left, share, this period, never planned past the target",
+        "tests/unit/book.test.ts: FR-MON-06 FR-MON-10 FR-MON-11 FR-MON-14 the less usual cases",
+        "tests/unit/reference-rules.test.ts: FR-MON-10: setting money aside, or moving it to savings, changes nothing (D-099)"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MON-11",
+      "name": "Loans and EMIs",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/money.spec.ts: T-FR-MON-11 loan: what is left, payments, and only interest is spending; a card EMI waits to be billed",
+        "tests/unit/book.test.ts: FR-MON-08 FR-MON-11 bills, loans, EMIs",
+        "tests/unit/book.test.ts: FR-MON-06 FR-MON-10 FR-MON-11 FR-MON-14 the less usual cases",
+        "tests/unit/reference-rules.test.ts: FR-MON-08 FR-MON-11 FR-MON-12: paying the card, a bill or a loan changes nothing",
+        "tests/unit/reference-rules.test.ts: FR-MON-11: EMI purchase is left out until billed, then counts once"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MON-12",
+      "name": "Credit cards",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/money.spec.ts: T-FR-MON-02 T-FR-MON-12 paying the card and moving money change balances, not spending",
+        "tests/unit/reference-rules.test.ts: FR-MON-12: a card purchase counts once",
+        "tests/unit/reference-rules.test.ts: FR-MON-08 FR-MON-11 FR-MON-12: paying the card, a bill or a loan changes nothing"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MON-13",
+      "name": "Shared expenses",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/money.spec.ts: T-FR-MON-03 no amount: it asks; the last use of the same words is suggested; T-FR-MON-13 shared is marked and filtered",
+        "tests/unit/book.test.ts: FR-MON-13 FR-MON-02 sums: shared spending, transfers are neither, bills and what was kept",
+        "tests/unit/rules-more.test.ts: FR-MON-02 FR-MON-13 FR-MON-14 money"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MON-14",
+      "name": "Investments and net worth",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/money.spec.ts: T-FR-MON-14 net worth: assets minus debts, with dates; investing is not spending",
+        "tests/unit/book.test.ts: FR-MON-14 investments and net worth",
+        "tests/unit/book.test.ts: FR-MON-06 FR-MON-10 FR-MON-11 FR-MON-14 the less usual cases",
+        "tests/unit/rules-more.test.ts: FR-MON-02 FR-MON-13 FR-MON-14 money"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MON-15",
+      "name": "Reliable money rules",
+      "implemented": true,
+      "tested": "successfully",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/unit/reference-rules.test.ts: FR-MON-06 FR-MON-15: PRD worked example: 2,000 then 1,500",
+        "tests/unit/reference-rules.test.ts: FR-MON-15 FR-MON-02: 2,000 random ledgers: spending lowers safe by exactly that amount; net worth identity holds"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "FR-BOD-01",
+      "name": "Food list",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/body.spec.ts: T-FR-BOD-01 T-FR-BOD-02 UJ-05 log a meal by serving and by weight; totals at once; recents first; works offline",
+        "tests/unit/body.test.ts: FR-BOD-01 starter foods"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-BOD-02",
+      "name": "Meal logging",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/body.spec.ts: T-FR-BOD-01 T-FR-BOD-02 UJ-05 log a meal by serving and by weight; totals at once; recents first; works offline",
+        "tests/e2e/body.spec.ts: T-FR-BOD-02 4. T-FR-BOD-03 own food: blank is unknown; editing it never changes a logged meal",
+        "tests/unit/body.test.ts: FR-BOD-02 FR-BOD-03 FR-BOD-04 sums"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-BOD-03",
+      "name": "My foods",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/body.spec.ts: T-FR-BOD-02 4. T-FR-BOD-03 own food: blank is unknown; editing it never changes a logged meal",
+        "tests/unit/body.test.ts: FR-BOD-02 FR-BOD-03 FR-BOD-04 sums"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-BOD-04",
+      "name": "Recipes",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/body.spec.ts: T-FR-BOD-04 a recipe: per serving is the total divided, and it logs like a food",
+        "tests/unit/body.test.ts: FR-BOD-02 FR-BOD-03 FR-BOD-04 sums"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-BOD-05",
+      "name": "Food and water targets",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/body.spec.ts: T-FR-BOD-05 T-FR-BOD-06 targets are only typed; home shows progress; water by glass",
+        "tests/unit/body.test.ts: FR-BOD-05: the newest target on or before the day, else none"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-BOD-06",
+      "name": "Water",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/body.spec.ts: T-FR-BOD-05 T-FR-BOD-06 targets are only typed; home shows progress; water by glass"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-BOD-07",
+      "name": "Workout routines",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/body.spec.ts: T-FR-BOD-07 T-FR-BOD-08 UJ-05 a workout starts with last time's numbers, survives closing, and a record is announced and corrected",
+        "tests/e2e/body.spec.ts: T-FR-BOD-07 5. the six ready routines can be taken",
+        "tests/unit/body.test.ts: FR-BOD-07 FR-BOD-08 workouts"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-BOD-08",
+      "name": "Personal records",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/body.spec.ts: T-FR-BOD-07 T-FR-BOD-08 UJ-05 a workout starts with last time's numbers, survives closing, and a record is announced and corrected",
+        "tests/unit/body.test.ts: FR-BOD-07 FR-BOD-08 workouts"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-BOD-09",
+      "name": "Body measurements",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/body.spec.ts: T-FR-BOD-09 measurements over time"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-BOD-10",
+      "name": "Steps",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/body.spec.ts: T-FR-BOD-10 T-FR-BOD-11 T-FR-BOD-12 T-FR-BOD-13 UJ-05 check-in: sleep across midnight, a past day, only what was typed; trends keep gaps"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-BOD-11",
+      "name": "Daily check-in",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/body.spec.ts: T-FR-BOD-10 T-FR-BOD-11 T-FR-BOD-12 T-FR-BOD-13 UJ-05 check-in: sleep across midnight, a past day, only what was typed; trends keep gaps"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-BOD-12",
+      "name": "Sleep",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/body.spec.ts: T-FR-BOD-10 T-FR-BOD-11 T-FR-BOD-12 T-FR-BOD-13 UJ-05 check-in: sleep across midnight, a past day, only what was typed; trends keep gaps",
+        "tests/unit/reference-rules.test.ts: FR-BOD-12: sleep across midnight"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-BOD-13",
+      "name": "Body trends",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/body.spec.ts: T-FR-BOD-10 T-FR-BOD-11 T-FR-BOD-12 T-FR-BOD-13 UJ-05 check-in: sleep across midnight, a past day, only what was typed; trends keep gaps",
+        "tests/unit/body.test.ts: FR-BOD-13 FR-BOD-17 FR-BOD-14 averages say their days; words are not numbers; units must match; past means ended"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-BOD-14",
+      "name": "Medicines and allergies",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/body.spec.ts: T-FR-BOD-14 T-FR-BOD-15 medicines: now and past, no dose advice, a daily tick beside the habits",
+        "tests/e2e/mind.spec.ts: T-FR-PRF-02 T-FR-BOD-14 emergency details: allergies from the medical list, readable offline",
+        "tests/unit/body.test.ts: FR-BOD-13 FR-BOD-17 FR-BOD-14 averages say their days; words are not numbers; units must match; past means ended"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-BOD-15",
+      "name": "Medicine tick-off",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/body.spec.ts: T-FR-BOD-14 T-FR-BOD-15 medicines: now and past, no dose advice, a daily tick beside the habits"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-BOD-16",
+      "name": "Doctor visits",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/body.spec.ts: T-FR-BOD-16 T-FR-BOD-17 UJ-09 after a visit: notes, follow-up appointment, result with the lab range as typed, chart for the same unit"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-BOD-17",
+      "name": "Test results",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/body.spec.ts: T-FR-BOD-16 T-FR-BOD-17 UJ-09 after a visit: notes, follow-up appointment, result with the lab range as typed, chart for the same unit",
+        "tests/unit/body.test.ts: FR-BOD-13 FR-BOD-17 FR-BOD-14 averages say their days; words are not numbers; units must match; past means ended"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-BOD-18",
+      "name": "Readings",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/body.spec.ts: T-FR-BOD-18 readings: two values together, no judgement"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MND-01",
+      "name": "Goals",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/mind.spec.ts: T-FR-MND-01 T-FR-MND-02 T-FR-MND-03 a goal by milestones: how it is worked out, top goal on home, pause, achieve",
+        "tests/e2e/mind.spec.ts: T-FR-MND-01 tasks and habits link from either side"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MND-02",
+      "name": "Automatic goal progress",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/mind.spec.ts: T-FR-MND-01 T-FR-MND-02 T-FR-MND-03 a goal by milestones: how it is worked out, top goal on home, pause, achieve",
+        "tests/unit/mind.test.ts: FR-MND-02 progress by method, on any day",
+        "tests/unit/reference-rules.test.ts: FR-MND-02 FR-VIS-04: goals and wheel",
+        "tests/unit/rules-more.test.ts: FR-MND-02 FR-VIS-04 goals: no data is not zero, and progress stays between 0 and 1"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MND-03",
+      "name": "Top goal",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/mind.spec.ts: T-FR-MND-01 T-FR-MND-02 T-FR-MND-03 a goal by milestones: how it is worked out, top goal on home, pause, achieve"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MND-04",
+      "name": "Notes",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/mind.spec.ts: T-FR-MND-04 T-FR-PRF-04 notes: tags, a link both ways, archive, search"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MND-05",
+      "name": "Evening journal",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/mind.spec.ts: T-FR-MND-05 UJ-06 evening: journal beside the check-in, can be skipped, read and searched later",
+        "tests/unit/mind.test.ts: FR-MND-05 questions: two a day, always the same for a day, never the same pair two days running"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MND-06",
+      "name": "Weekly review",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/mind.spec.ts: T-FR-MND-06 T-FR-MND-07 T-FR-MND-08 UJ-07 reviews: figures from logs, frozen when saved, updated on request, too little said",
+        "tests/unit/mind.test.ts: FR-MND-06 FR-MND-07 FR-MND-08 review figures against logs"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MND-07",
+      "name": "Monthly review",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/mind.spec.ts: T-FR-MND-06 T-FR-MND-07 T-FR-MND-08 UJ-07 reviews: figures from logs, frozen when saved, updated on request, too little said",
+        "tests/unit/mind.test.ts: FR-MND-06 FR-MND-07 FR-MND-08 review figures against logs"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-MND-08",
+      "name": "Yearly review",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/mind.spec.ts: T-FR-MND-06 T-FR-MND-07 T-FR-MND-08 UJ-07 reviews: figures from logs, frozen when saved, updated on request, too little said",
+        "tests/unit/mind.test.ts: FR-MND-06 FR-MND-07 FR-MND-08 review figures against logs"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-WRK-01",
+      "name": "Work targets",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/work.spec.ts: T-FR-WRK-08 T-FR-WRK-01 the reminder comes first and stays; targets by number or milestones in a period"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-WRK-02",
+      "name": "Achievements",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/work.spec.ts: T-FR-WRK-02 T-FR-WRK-04 T-FR-WRK-05 UJ-11 achievement with a title and date, completed later; appraisal text and CV points"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-WRK-03",
+      "name": "Projects",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/work.spec.ts: T-FR-WRK-07 T-FR-WRK-06 T-FR-WRK-03 starting data: nothing ticked, approved one by one, then in the portfolio"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-WRK-04",
+      "name": "Appraisal summary",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/work.spec.ts: T-FR-WRK-02 T-FR-WRK-04 T-FR-WRK-05 UJ-11 achievement with a title and date, completed later; appraisal text and CV points",
+        "tests/unit/work.test.ts: FR-WRK-04 FR-WRK-05 FR-WRK-06 the user's own words"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-WRK-05",
+      "name": "CV points",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/work.spec.ts: T-FR-WRK-02 T-FR-WRK-04 T-FR-WRK-05 UJ-11 achievement with a title and date, completed later; appraisal text and CV points",
+        "tests/unit/work.test.ts: FR-WRK-04 FR-WRK-05 FR-WRK-06 the user's own words"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-WRK-06",
+      "name": "Portfolio view",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/work.spec.ts: T-FR-WRK-07 T-FR-WRK-06 T-FR-WRK-03 starting data: nothing ticked, approved one by one, then in the portfolio",
+        "tests/unit/work.test.ts: FR-WRK-04 FR-WRK-05 FR-WRK-06 the user's own words"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-WRK-07",
+      "name": "Starting work data",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/work.spec.ts: T-FR-WRK-07 T-FR-WRK-06 T-FR-WRK-03 starting data: nothing ticked, approved one by one, then in the portfolio",
+        "tests/unit/work.test.ts: FR-WRK-07 starting work data: 19 lab projects, no personal apps, no address or phone"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-WRK-08",
+      "name": "Confidentiality reminder",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/work.spec.ts: T-FR-WRK-08 T-FR-WRK-01 the reminder comes first and stays; targets by number or milestones in a period"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-WRK-09",
+      "name": "Skills and certificates",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/work.spec.ts: T-FR-WRK-09 T-FR-WRK-12 skills with evidence; one active plan, gaps, steps that become goals and tasks"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-WRK-10",
+      "name": "Feedback and 1:1 notes",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/work.spec.ts: T-FR-WRK-10 T-FR-WRK-11 a meeting: an action becomes a task in one tap, and finishing the task finishes the action"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-WRK-11",
+      "name": "Meeting follow-ups",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/work.spec.ts: T-FR-WRK-10 T-FR-WRK-11 a meeting: an action becomes a task in one tap, and finishing the task finishes the action"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-WRK-12",
+      "name": "Career plan",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/work.spec.ts: T-FR-WRK-09 T-FR-WRK-12 skills with evidence; one active plan, gaps, steps that become goals and tasks"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-PRF-01",
+      "name": "Important dates",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/mind.spec.ts: T-FR-PRF-01 T-FR-PRF-03 T-FR-DAY-15 dates and documents: calendar, prompts at their time, no ID numbers",
+        "tests/unit/mind.test.ts: FR-PRF-01 FR-PRF-03 yearly dates and expiry steps"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-PRF-02",
+      "name": "Emergency details",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/mind.spec.ts: T-FR-PRF-02 T-FR-BOD-14 emergency details: allergies from the medical list, readable offline"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-PRF-03",
+      "name": "Documents and expiry",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/mind.spec.ts: T-FR-PRF-01 T-FR-PRF-03 T-FR-DAY-15 dates and documents: calendar, prompts at their time, no ID numbers",
+        "tests/unit/mind.test.ts: FR-PRF-01 FR-PRF-03 yearly dates and expiry steps"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-PRF-04",
+      "name": "Contacts",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/mind.spec.ts: T-FR-MND-04 T-FR-PRF-04 notes: tags, a link both ways, archive, search"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-VIS-01",
+      "name": "Vision board",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/views.spec.ts: T-FR-VIS-01 board: add, move, resize, front, edit and delete by keyboard and buttons; a list; the other device sees it",
+        "tests/e2e/views.spec.ts: T-FR-VIS-01 4. a picture is saved as a small copy without its hidden location, and leaves with its piece"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-VIS-02",
+      "name": "Year in dots",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/views.spec.ts: T-FR-VIS-02 year in dots: mood or energy, an empty day is not a low day, a dot opens its day"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-VIS-03",
+      "name": "Goal map",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/views.spec.ts: T-FR-VIS-03 goal map: same goals as the list, branches open and close, fit; an outline on the phone"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-VIS-04",
+      "name": "Balance wheel",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/system.spec.ts: T-FR-SYS-11 T-FR-SYS-18 T-FR-VIS-04 settings: theme stays, glass size, areas, days opened",
+        "tests/e2e/views.spec.ts: T-FR-VIS-04 balance wheel: half goals, half habits, worked out in words; no data is not 0",
+        "tests/unit/reference-rules.test.ts: FR-MND-02 FR-VIS-04: goals and wheel",
+        "tests/unit/rules-more.test.ts: FR-MND-02 FR-VIS-04 goals: no data is not zero, and progress stays between 0 and 1",
+        "tests/unit/views.test.ts: FR-VIS-04 habits in the wheel: 28 days, without pauses and days before the start; today only when ticked"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-VIS-05",
+      "name": "Weekly letter",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/views.spec.ts: T-FR-VIS-05 T-FR-DAY-15 UJ-15 weekly letter: a card on home, written once, unchanged by later edits",
+        "tests/unit/views.test.ts: FR-VIS-05 weekly letter"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-HOF-01",
+      "name": "Capability list",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/work.spec.ts: T-FR-HOF-01 T-FR-HOF-02 capabilities: checks, a failure shows, my OK, and a request it cannot do"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-HOF-02",
+      "name": "Honest statuses",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/work.spec.ts: T-FR-HOF-01 T-FR-HOF-02 capabilities: checks, a failure shows, my OK, and a request it cannot do"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-HOF-03",
+      "name": "Prompt for Claude",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/work.spec.ts: T-FR-HOF-03 T-FR-HOF-04 T-FR-HOF-05 T-FR-HOF-06 T-FR-HOF-07 T-FR-HOF-08 UJ-10 from project to prompt to report and back",
+        "tests/unit/work.test.ts: FR-HOF-03 FR-HOF-04 the prompt"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-HOF-04",
+      "name": "Private data control",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/work.spec.ts: T-FR-HOF-03 T-FR-HOF-04 T-FR-HOF-05 T-FR-HOF-06 T-FR-HOF-07 T-FR-HOF-08 UJ-10 from project to prompt to report and back",
+        "tests/unit/work.test.ts: FR-HOF-03 FR-HOF-04 the prompt"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-HOF-05",
+      "name": "Import a report",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/work.spec.ts: T-FR-HOF-03 T-FR-HOF-04 T-FR-HOF-05 T-FR-HOF-06 T-FR-HOF-07 T-FR-HOF-08 UJ-10 from project to prompt to report and back",
+        "tests/unit/work.test.ts: FR-HOF-05 FR-HOF-06 FR-HOF-07 a report is checked before anything is shown"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-HOF-06",
+      "name": "Preview and approve",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/work.spec.ts: T-FR-HOF-03 T-FR-HOF-04 T-FR-HOF-05 T-FR-HOF-06 T-FR-HOF-07 T-FR-HOF-08 UJ-10 from project to prompt to report and back",
+        "tests/unit/work.test.ts: FR-HOF-05 FR-HOF-06 FR-HOF-07 a report is checked before anything is shown"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-HOF-07",
+      "name": "No duplicates",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/work.spec.ts: T-FR-HOF-03 T-FR-HOF-04 T-FR-HOF-05 T-FR-HOF-06 T-FR-HOF-07 T-FR-HOF-08 UJ-10 from project to prompt to report and back",
+        "tests/unit/work.test.ts: FR-HOF-05 FR-HOF-06 FR-HOF-07 a report is checked before anything is shown"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-HOF-08",
+      "name": "Results on the project",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/work.spec.ts: T-FR-HOF-03 T-FR-HOF-04 T-FR-HOF-05 T-FR-HOF-06 T-FR-HOF-07 T-FR-HOF-08 UJ-10 from project to prompt to report and back"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-SYS-01",
+      "name": "Google sign-in",
+      "implemented": true,
+      "tested": "successfully",
+      "deployed": false,
+      "verified_by_user": true,
+      "evidence": [
+        "tests/e2e/iphone.spec.ts: T-FR-SYS-01 T-FR-SYS-13 …",
+        "tests/e2e/signin.spec.ts: T-FR-SYS-01 sign in, say which device, sign out",
+        "tests/unit/signin.test.ts: T-FR-SYS-01 the visit asks for an ID token only, with a fresh state and nonce, back to the exact address",
+        "tests/unit/signin.test.ts: T-FR-SYS-01 a good answer is accepted once; replay is refused",
+        "tests/unit/signin.test.ts: T-FR-SYS-01 refused: %s",
+        "tests/unit/signin.test.ts: T-FR-SYS-01 refused: wrong state, too late, cancelled, broken token; other addresses are left alone"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "FR-SYS-02",
+      "name": "Private data",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/privacy.spec.ts: T-NFR-04 T-NFR-01 T-FR-SYS-02 private words never reach an address, the technical list or a foreign host; only allowed hosts are asked",
+        "tests/e2e/signin.spec.ts: T-FR-SYS-02 a refused account sees set-up and no records",
+        "tests/rules/roundtrip.test.ts: FR-SYS-02: another account is refused and its entry stays on its own device",
+        "tests/rules/roundtrip.test.ts: FR-SYS-07 FR-SYS-02: nobody else can restore or delete, and living records of the set in use can't be removed",
+        "tests/rules/rules.test.ts: FR-SYS-02 NFR-03: every type",
+        "tests/rules/rules.test.ts: FR-SYS-02: another account is refused on its own path too"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-SYS-03",
+      "name": "Laptop lock",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/signin.spec.ts: T-FR-SYS-03 a laptop locks after two hours, also after sleep, and clears the device",
+        "tests/e2e/signin.spec.ts: T-FR-SYS-03 a lock with waiting entries keeps them until they are sent",
+        "tests/e2e/signin.spec.ts: T-FR-SYS-03 a phone stays signed in",
+        "tests/unit/signin.test.ts: T-FR-SYS-03 the laptop warns one minute before two hours and locks at two hours, also after sleep",
+        "tests/unit/signin.test.ts: T-FR-SYS-03 nothing is cleared while an entry has not been sent"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-SYS-04",
+      "name": "Offline use",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/day.spec.ts: T-FR-SYS-04 T-FR-SYS-13 a half-typed task survives closing the app",
+        "tests/e2e/signin.spec.ts: T-FR-SYS-04 T-FR-SYS-05 offline entry waits, then reaches the other device",
+        "tests/e2e/system.spec.ts: T-FR-SYS-04 a refused entry is kept, explained, and can be sent again",
+        "tests/rules/roundtrip.test.ts: FR-SYS-04 FR-SYS-05: one record of every type goes up and comes down the same",
+        "tests/unit/data-more.test.ts: FR-SYS-04: an unfinished form survives closing the app",
+        "tests/unit/sync-random-1.test.ts: NFR-09 FR-SYS-04 FR-SYS-05: 600 random two-device runs, part 1 of 4"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-SYS-05",
+      "name": "Two devices",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/day.spec.ts: T-FR-DAY-12 T-FR-SYS-05 one tap is one glass, with undo; two devices add up",
+        "tests/e2e/signin.spec.ts: T-FR-SYS-04 T-FR-SYS-05 offline entry waits, then reaches the other device",
+        "tests/e2e/system.spec.ts: T-FR-SYS-05 the older version from another device can be seen and brought back",
+        "tests/rules/roundtrip.test.ts: FR-SYS-04 FR-SYS-05: one record of every type goes up and comes down the same",
+        "tests/rules/roundtrip.test.ts: FR-SYS-05 FR-SYS-14: edits on two devices, an atomic group, the bin and old versions",
+        "tests/unit/sync-random-1.test.ts: NFR-09 FR-SYS-04 FR-SYS-05: 600 random two-device runs, part 1 of 4"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-SYS-06",
+      "name": "Export",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/backup.spec.ts: T-FR-SYS-06 T-FR-SYS-07 T-FR-SYS-08 back up, change things, restore with a safety copy, and go back",
+        "tests/rules/roundtrip.test.ts: FR-SYS-06 FR-SYS-07 FR-SYS-10: backup, restore, going back and deleting everything under the real rules",
+        "tests/unit/backup.test.ts: FR-SYS-06 export"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-SYS-07",
+      "name": "Restore",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/backup.spec.ts: T-FR-SYS-06 T-FR-SYS-07 T-FR-SYS-08 back up, change things, restore with a safety copy, and go back",
+        "tests/e2e/backup.spec.ts: T-FR-SYS-07 4. a restore that is cut off changes nothing, survives closing, and can be continued",
+        "tests/rules/roundtrip.test.ts: FR-SYS-06 FR-SYS-07 FR-SYS-10: backup, restore, going back and deleting everything under the real rules",
+        "tests/rules/roundtrip.test.ts: FR-SYS-07 FR-SYS-02: nobody else can restore or delete, and living records of the set in use can't be removed",
+        "tests/unit/backup.test.ts: FR-SYS-07 restore"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-SYS-08",
+      "name": "Monthly backup card",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/backup.spec.ts: T-FR-SYS-06 T-FR-SYS-07 T-FR-SYS-08 back up, change things, restore with a safety copy, and go back",
+        "tests/e2e/backup.spec.ts: T-FR-SYS-08 T-FR-DAY-15 the monthly card: 30 days after the last one, done only by a download"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-SYS-09",
+      "name": "Undo and bin",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/system.spec.ts: T-FR-SYS-09 T-FR-SYS-14 bin, restore, old versions and undo of a restore",
+        "tests/rules/rules.test.ts: FR-SYS-09 FR-SYS-10: removing for good",
+        "tests/unit/data-more.test.ts: FR-SYS-09 NFR-12: every record type has a readable name",
+        "tests/unit/sync.test.ts: FR-SYS-09: bin, restore, undo, and removal after 30 days without a server"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-SYS-10",
+      "name": "Delete everything",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/backup.spec.ts: T-FR-SYS-10 delete everything: a copy offered, a fresh sign-in, the word, then nothing is left anywhere",
+        "tests/e2e/iphone.spec.ts: T-FR-SYS-10 installed app: the fresh sign-in before deleting is a visit to Google, and comes back to the same page",
+        "tests/rules/roundtrip.test.ts: FR-SYS-06 FR-SYS-07 FR-SYS-10: backup, restore, going back and deleting everything under the real rules",
+        "tests/rules/rules.test.ts: FR-SYS-09 FR-SYS-10: removing for good",
+        "tests/unit/backup.test.ts: FR-SYS-10 delete everything"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-SYS-11",
+      "name": "Light and dark",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/gallery.spec.ts: T-FR-SYS-11 T-NFR-07 T-NFR-08 gallery … …",
+        "tests/e2e/system.spec.ts: T-FR-SYS-11 T-FR-SYS-18 T-FR-VIS-04 settings: theme stays, glass size, areas, days opened",
+        "tests/e2e/theme.spec.ts: T-FR-SYS-11 no text keeps the old colour when the device changes theme",
+        "tests/unit/contrast.test.ts: T-NFR-07 T-FR-SYS-11 contrast in %s"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-SYS-12",
+      "name": "Mic button",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/body.spec.ts: T-NFR-07 T-NFR-08 T-FR-SYS-12 body screens … …: readable, no sideways scroll, no mic",
+        "tests/e2e/day.spec.ts: T-FR-SYS-12 mic: a notice first, a reminder beside it, never on work tasks, hidden when it cannot work",
+        "tests/e2e/money.spec.ts: T-NFR-07 T-NFR-08 T-FR-SYS-12 money screens … …: readable, no sideways scroll, no mic",
+        "tests/e2e/work.spec.ts: T-NFR-07 T-NFR-08 T-FR-SYS-12 work and handoff screens … …: readable, no sideways scroll, no mic"
+      ],
+      "notes": "Real speech was not tried."
+    },
+    {
+      "id": "FR-SYS-13",
+      "name": "Installable app",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/day.spec.ts: T-FR-SYS-04 T-FR-SYS-13 a half-typed task survives closing the app",
+        "tests/e2e/iphone.spec.ts: T-FR-SYS-01 T-FR-SYS-13 …",
+        "tests/e2e/update.spec.ts: T-FR-SYS-13 T-NFR-09 an update is offered, never taken over an open form, and used when the user says so"
+      ],
+      "notes": "Installing was not tried on a real phone."
+    },
+    {
+      "id": "FR-SYS-14",
+      "name": "Record history",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/money.spec.ts: T-NFR-09 T-FR-SYS-14 an edited entry keeps its earlier version, and deleting can be undone",
+        "tests/e2e/system.spec.ts: T-FR-SYS-09 T-FR-SYS-14 bin, restore, old versions and undo of a restore",
+        "tests/rules/roundtrip.test.ts: FR-SYS-05 FR-SYS-14: edits on two devices, an atomic group, the bin and old versions",
+        "tests/rules/rules.test.ts: FR-SYS-14: old versions",
+        "tests/unit/sync.test.ts: NFR-09 FR-SYS-14: a money edit keeps the earlier version with its time"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-SYS-15",
+      "name": "Drive links",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/views.spec.ts: T-FR-SYS-15 Drive links: https only, opened in Drive in a new tab, advice to keep files private, no request to Drive"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-SYS-16",
+      "name": "Search",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/views.spec.ts: T-FR-SYS-16 search: words in titles, notes, tags and journal, by area, date and tag, offline; nothing in the address",
+        "tests/unit/views.test.ts: FR-SYS-16 search"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-SYS-17",
+      "name": "Past days",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/unit/data-more.test.ts: FR-SYS-17: daily logs from 1 January 2027 to today; later corrections of the same day are fine",
+        "tests/unit/rules-more.test.ts: FR-SYS-17: logging from 1 January 2027 to today, and on days before that only for today itself"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "FR-SYS-18",
+      "name": "Days opened",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/system.spec.ts: T-FR-SYS-11 T-FR-SYS-18 T-FR-VIS-04 settings: theme stays, glass size, areas, days opened"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "NFR-01",
+      "name": "No AI at runtime",
+      "implemented": true,
+      "tested": "successfully",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/privacy.spec.ts: T-NFR-04 T-NFR-01 T-FR-SYS-02 private words never reach an address, the technical list or a foreign host; only allowed hosts are asked",
+        "tests/unit/checks.test.ts: NFR-01: the build check catches a planted AI library, address and key",
+        "tools/check-source.mjs",
+        "tools/check-build.mjs"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "NFR-02",
+      "name": "No running cost",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/unit/sync.test.ts: NFR-02: at the daily limit everything stays and syncs later",
+        "docs/limits-and-cost.md"
+      ],
+      "notes": "Free limits read on 28 December 2026. Use is estimated, not measured."
+    },
+    {
+      "id": "NFR-03",
+      "name": "Security",
+      "implemented": true,
+      "tested": "successfully",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/rules/rules.test.ts: FR-SYS-02 NFR-03: every type",
+        "tests/rules/rules.test.ts: NFR-03: bad envelopes and values",
+        "tests/unit/checks.test.ts: NFR-03: planted secrets and personal data are caught"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "NFR-04",
+      "name": "Privacy",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/privacy.spec.ts: T-NFR-04 T-NFR-01 T-FR-SYS-02 private words never reach an address, the technical list or a foreign host; only allowed hosts are asked"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "NFR-05",
+      "name": "Fast logging",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/gallery.spec.ts: T-NFR-05 T-NFR-08 a press that ends typing always counts, wherever the button is",
+        "tests/e2e/speed.spec.ts: T-NFR-05 T-NFR-06 a year of records, processor slowed four times: opens under 2 s, a log shows under 0.2 s"
+      ],
+      "notes": "Measured in Chromium with a processor slowed four times, not on a phone."
+    },
+    {
+      "id": "NFR-06",
+      "name": "Fast start",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/speed.spec.ts: T-NFR-05 T-NFR-06 a year of records, processor slowed four times: opens under 2 s, a log shows under 0.2 s"
+      ],
+      "notes": "Measured in Chromium with a processor slowed four times, not on a phone."
+    },
+    {
+      "id": "NFR-07",
+      "name": "Accessible",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/backup.spec.ts: T-NFR-07 T-NFR-08 backup and delete screens … …",
+        "tests/e2e/body.spec.ts: T-NFR-07 T-NFR-08 T-FR-SYS-12 body screens … …: readable, no sideways scroll, no mic",
+        "tests/e2e/day.spec.ts: T-NFR-07 T-NFR-08 day screens … …: no serious axe finding, no sideways scroll",
+        "tests/e2e/gallery.spec.ts: T-FR-SYS-11 T-NFR-07 T-NFR-08 gallery … …",
+        "tests/e2e/gallery.spec.ts: T-NFR-07 sheet: focus goes in, stays, asks before losing changes, and comes back",
+        "tests/e2e/gallery.spec.ts: T-NFR-07 keyboard: scale, choices, picker, chart points and single keys"
+      ],
+      "notes": "Automated checks and keyboard tests. VoiceOver on an iPhone was not tried."
+    },
+    {
+      "id": "NFR-08",
+      "name": "Works on every screen",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/backup.spec.ts: T-NFR-07 T-NFR-08 backup and delete screens … …",
+        "tests/e2e/body.spec.ts: T-NFR-07 T-NFR-08 T-FR-SYS-12 body screens … …: readable, no sideways scroll, no mic",
+        "tests/e2e/day.spec.ts: T-NFR-07 T-NFR-08 day screens … …: no serious axe finding, no sideways scroll",
+        "tests/e2e/gallery.spec.ts: T-FR-SYS-11 T-NFR-07 T-NFR-08 gallery … …",
+        "tests/e2e/gallery.spec.ts: T-NFR-05 T-NFR-08 a press that ends typing always counts, wherever the button is",
+        "tests/e2e/mind.spec.ts: T-NFR-07 T-NFR-08 mind and profile screens … …: readable, no sideways scroll"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "NFR-09",
+      "name": "Reliable data",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/money.spec.ts: T-NFR-07 T-NFR-09 an open sheet leaves with its page, but asks first when something typed would be lost",
+        "tests/e2e/money.spec.ts: T-NFR-09 T-FR-SYS-14 an edited entry keeps its earlier version, and deleting can be undone",
+        "tests/e2e/privacy.spec.ts: T-FR-DAY-05 T-FR-MON-03 T-NFR-09 text is only ever text: a script in a record does not run",
+        "tests/e2e/update.spec.ts: T-FR-SYS-13 T-NFR-09 an update is offered, never taken over an open form, and used when the user says so",
+        "tests/unit/data-more.test.ts: NFR-09 T-NFR-09 migration: each step runs once, in order, and nothing else changes",
+        "tests/unit/sync-random-1.test.ts: NFR-09 FR-SYS-04 FR-SYS-05: 600 random two-device runs, part 1 of 4"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "NFR-10",
+      "name": "Correct days",
+      "implemented": true,
+      "tested": "successfully",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/unit/reference-rules.test.ts: FR-MON-04 NFR-10: income dates clamp to month end",
+        "tests/unit/rules-more.test.ts: NFR-10 days and times"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "NFR-11",
+      "name": "Easy to maintain",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/unit/checks.test.ts: NFR-11: generated files match schema.json, and the README exists",
+        "README.md",
+        "tools/check-source.mjs (structure rules)"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "NFR-12",
+      "name": "Honest interface",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/unit/data-more.test.ts: FR-SYS-09 NFR-12: every record type has a readable name",
+        "tests/unit/report.test.ts: NFR-15 NFR-12 the completion report lists all 121 requirements with evidence, and claims nothing the owner did not say",
+        "tests/unit/rules-more.test.ts: NFR-12 words and numbers: Indian grouping, real minus sign, paise only when needed",
+        "tests/unit/sync.test.ts: NFR-12: a new entry is never shown without its waiting mark, not even for a moment"
+      ],
+      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+    },
+    {
+      "id": "NFR-13",
+      "name": "Data portability",
+      "implemented": true,
+      "tested": "successfully",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/unit/backup.test.ts: NFR-13 1: every kind of record, the bin and earlier versions, with counts, versions of the format and a checksum",
+        "docs/export-format.md"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "NFR-14",
+      "name": "No consequential decisions",
+      "implemented": true,
+      "tested": "successfully",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/unit/mind.test.ts: T-NFR-14 no text gives advice, a diagnosis or a judgement"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "NFR-15",
+      "name": "One release",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/unit/report.test.ts: NFR-15 NFR-12 the completion report lists all 121 requirements with evidence, and claims nothing the owner did not say",
+        "docs/completion-report.json"
+      ],
+      "notes": "True only once the release is published."
+    }
+  ],
+  "rules": {
+    "emulator_tested": true,
+    "types_tested": 53,
+    "published_by_user": true
+  },
+  "real_devices": [
+    {
+      "device": "Android phone",
+      "context": "browser",
+      "result": "not tested",
+      "confirmed_by_user": false
+    },
+    {
+      "device": "Android phone",
+      "context": "installed",
+      "result": "not tested",
+      "confirmed_by_user": false
+    },
+    {
+      "device": "iPhone",
+      "context": "Safari",
+      "result": "not tested",
+      "confirmed_by_user": false
+    },
+    {
+      "device": "iPhone",
+      "context": "installed",
+      "result": "Google sign-in works from the Home Screen icon, on the test page",
+      "confirmed_by_user": true
+    },
+    {
+      "device": "Laptop",
+      "context": "browser",
+      "result": "Google sign-in works on the test page",
+      "confirmed_by_user": true
+    }
+  ],
+  "limitations": [
+    "Not tried on real devices yet: dictation, screen readers and pinch zoom. The owner has signed in on a laptop and a phone with the test page only. Tests use Chromium and WebKit on Linux and a stand-in for Google.",
+    "Changes from another device appear on opening or within about two minutes, not at once.",
+    "After a laptop locks, opening it again needs the internet.",
+    "Dictation is the browser's own. Where it does not work, the button disappears and the keyboard's microphone can be used.",
+    "`ritangkar.github.io` is shared with the owner's other sites. A fault in one of them could expose records saved on a device.",
+    "Records are not encrypted separately from Google's own protection. Backup files are not encrypted.",
+    "Jarvis can't know whether a downloaded backup was kept.",
+    "An entry that never reached the cloud is lost with its device.",
+    "Two different devices that are both offline can each log the same rent by hand. \"Mark paid\" on both makes one expense, typing it twice makes two.",
+    "Some category colours look alike to colour-blind people, so every chart has labels and a table.",
+    "The weekly letter and the brain dump follow fixed rules. They do not understand language.",
+    "Food values are typical or estimated.",
+    "After \"Delete everything\", a new start needs the security rules published once more, because Google gives a new user ID."
+  ],
+  "remaining_issues": [
+    "Release to main after the owner's sign-off."
+  ],
+  "approved_exceptions": [],
+  "costs": {
+    "plan": "Spark",
+    "billing_account": false,
+    "confirmed_by_user": true
+  }
+}

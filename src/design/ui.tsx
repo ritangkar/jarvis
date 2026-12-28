@@ -161,6 +161,7 @@ export function Sheet({ title, onClose, dirty, children, footer, wide }: { title
     return () => { openForms.value--; if (d.open) d.close(); (back.current as HTMLElement | null)?.focus?.(); };
   }, []);
   const close = (): void => { if (dirty) setAsk(true); else onClose(); };
+  const left = useRef(leaving.value); useEffect(() => { if (left.current !== leaving.value) { left.current = leaving.value; close(); } }, [leaving.value]);
   return <dialog ref={ref} class={`sheet ${wide ? 'wide' : ''}`} aria-labelledby={id} onCancel={e => { e.preventDefault(); close(); }} onClick={e => { if (e.target === ref.current) close(); }}>
     <header><h2 id={id}>{title}</h2><IconButton label="Close" icon="x" onClick={close} /></header>
     <div class="in-sheet">{children}</div>
@@ -169,6 +170,8 @@ export function Sheet({ title, onClose, dirty, children, footer, wide }: { title
 }
 /** How many forms are open. An update never reloads the app while this is above 0. */
 export const openForms = signal(0);
+/** Goes up when the page under an open sheet has changed: the sheet closes, or asks first when something typed would be lost. */
+export const leaving = signal(0);
 
 // ---------- snackbar ----------
 interface Snack { id: number; text: string; undo?: () => Promise<void> | void; action?: string }
@@ -187,7 +190,8 @@ export function Snackbar() {
 
 // ---------- states ----------
 export function SyncMark({ waiting, attention, phase, last }: { waiting: number; attention: number; phase: string; last: number | null }) {
-  const [icon, text, warn]: [IconName, string, boolean] = attention ? ['triangle-alert', `Needs attention (${attention})`, true]
+  const [icon, text, warn]: [IconName, string, boolean] = phase === 'deleting' || phase === 'gone' ? ['triangle-alert', 'Deleted elsewhere', true]
+    : attention ? ['triangle-alert', `Needs attention (${attention})`, true]
     : waiting ? [phase === 'offline' ? 'cloud-off' : 'cloud-upload', `Saved here · Waiting (${waiting})`, false]
     : phase === 'quota' ? ['cloud-off', 'Daily limit reached', true] : phase === 'refused' ? ['triangle-alert', "Can't reach your records", true]
     : last ? ['cloud-check', 'Synced', false] : ['cloud', 'Saved here', false];
@@ -218,7 +222,7 @@ export class ErrorBoundary extends Component<{ children: Kids; onError?: (name: 
   }
 }
 export const Tabs = ({ items, current, label }: { items: [string, string][]; current: string; label: string }) => {
-  const ref = useRef<HTMLElement>(null); useEffect(() => { const el = ref.current?.querySelector<HTMLElement>('[aria-current]'); if (el && ref.current) ref.current.scrollLeft = el.offsetLeft - 60; }, [current]);
+  const ref = useRef<HTMLElement>(null); useEffect(() => { const el = ref.current?.querySelector<HTMLElement>('[aria-current]'); if (el && ref.current) ref.current.scrollLeft = el.previousElementSibling ? el.offsetLeft - ref.current.offsetLeft - 60 : 0; }, [current]);
   return <nav class="tabs" aria-label={label} ref={ref}>{items.map(([href, t]) => <a href={href} aria-current={href === current ? 'page' : undefined}>{t}</a>)}</nav>;
 };
 export const saidDate = (d: string, today: string): string => (d === today ? 'Today' : d === addDays(today, -1) ? 'Yesterday' : d === addDays(today, 1) ? 'Tomorrow' : d.slice(0, 4) === today.slice(0, 4) ? dateMid(d) : dateYear(d));

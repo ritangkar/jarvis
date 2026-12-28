@@ -1,12 +1,10 @@
 import { test as base } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
-import { expect, noSideScroll, test } from './help';
+import { axeClean, expect, noSideScroll, test } from './help';
 
 test('T-NFR-07 T-NFR-08 sign-in and test page: no serious axe finding, no sideways scroll, both themes', async ({ world }) => {
   for (const theme of ['light', 'dark'] as const) for (const signedIn of [false, true]) {
     const p = await world.device({ width: 320, height: 640, theme, signedIn }); await p.goto(''); await expect(p.getByRole('heading', { level: 1 })).toBeVisible(); await p.waitForTimeout(200);
-    await noSideScroll(p); const r = await new AxeBuilder({ page: p }).analyze();
-    expect(r.violations.filter(v => ['serious', 'critical'].includes(v.impact ?? '')).map(v => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+    await noSideScroll(p); await axeClean(p);
   }
 });
 base('T-FR-SYS-13 installable, and opens with no internet', async ({ browser }) => {

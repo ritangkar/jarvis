@@ -45,7 +45,7 @@ function badField(kind: string, value: unknown, f: string): string | null {
     case 'strs': return Array.isArray(value) && value.length <= LIST_LIMIT && value.every(s => typeof s === 'string' && s.length <= 200) ? null : `Check ${w}.`;
     default:
       if (value === null || typeof value !== 'object') return `Check ${w}.`;
-      return Object.keys(value).length > (kind === 'Json' ? 2000 : LIST_LIMIT) ? `Too many entries in ${w}: at most ${LIST_LIMIT}.` : null;
+      return Object.keys(value).length > (kind === 'Json' ? 2000 : kind === 'Exceptions' ? 4000 : LIST_LIMIT) ? `Too many entries in ${w}: at most ${LIST_LIMIT}.` : null;
   }
 }
 

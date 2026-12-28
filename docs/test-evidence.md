@@ -16,3 +16,95 @@ Words used: Implemented, Tested successfully, Tested with limitations, Not teste
 | Install file and opening offline | Tested with limitations: desktop Chromium | FR-SYS-13 |
 | Contrast of all text colours in both themes | Tested successfully | NFR-07, FR-SYS-11 |
 | Real Google sign-in on Android, iPhone and laptop | Not tested | FR-SYS-01, FR-SYS-13 |
+| All jobs of the workflow, with Chromium and WebKit (Safari's engine) on Linux | Tested successfully for the published version `f044197` | NFR-01, NFR-03 |
+| The published page has the new version and its content policy | Tested successfully by the workflow | FR-SYS-13 |
+| Bin, restore, old versions, refused entries, settings in a browser | Tested with limitations: stand-in cloud | FR-SYS-05, 09, 11, 14, 18 |
+| Shared parts at 320, 390, 768, 1024, 1366 and 1920 px in both themes: no sideways scroll, targets at least 44 px (habit dots 24 px wide), no serious axe finding at 390 and 1366 | Tested successfully | NFR-07, NFR-08, UI-01 to UI-11 |
+| Keyboard use of sheets, choices, picker and charts | Tested successfully | NFR-07 |
+
+A fault found and fixed: a new entry could show "Synced" for a split second before "Waiting" (NFR-12). A unit test now covers it.
+
+## Live page against the real Google and Firebase settings, without an account (28 December 2026)
+
+| Check | Result |
+|---|---|
+| Firebase key, approved domain, Google sign-in on, matching client ID | Tested successfully |
+| The database exists and refuses someone who is not signed in | Tested successfully |
+| Installed app: Google accepts the return address and opens its sign-in page | Tested with limitations: iPhone imitated in WebKit |
+| Browser window: Google opens its sign-in page | Tested successfully. It failed until the owner added one address in Google Cloud |
+| Return from Google in the installed app, right and wrong answers | Tested with limitations: Google is a stand-in. Found and fixed: the app opened on "Nothing here" |
+| Signing in with a real account | Works on laptop and mobile, says the owner |
+
+## Part 5, day and habits (28 December 2026, Chromium in the cloud container, stand-in cloud)
+
+FR-DAY-01 to FR-DAY-15, FR-HAB-01 to FR-HAB-03, FR-SYS-12 and FR-SYS-17: **Tested with limitations** (each acceptance point has a browser or unit test; not on a real phone; speech is a stand-in). FR-DAY-01, 02, 13 and 15 are completed in later parts.
+
+| Speed, one year of records, processor slowed four times | Result |
+|---|---|
+| Opening after the first visit | about 0.3 s, limit 2 s (NFR-06) |
+| A glass of water shown | under 0.1 s, limit 0.2 s (NFR-05) |
+
+Found in Safari's engine and fixed: with reduced motion switched on, some text kept the other theme's colour after a theme change (up to 91 elements, now none). `tests/e2e/theme.spec.ts` guards it.
+
+## Part 6, money (28 December 2026, Chromium in the cloud container, stand-in cloud, invented figures)
+
+FR-MON-01 to FR-MON-15: **Tested with limitations** (every acceptance point has a unit or browser test; not on a real phone).
+
+| Check | Result |
+|---|---|
+| The PRD's example on screen: ₹2,000, after ₹500 spent ₹1,500 | Tested successfully |
+| The document's explanation example: rent ₹500 dearer, ₹2,000 to ₹1,944 | Tested successfully |
+| 400 random months: the listed amounts always add up to the figure used | Tested successfully |
+| 2,000 random ledgers: net worth changes by income minus spending plus corrections | Tested successfully |
+| "Mark paid" on two offline devices | One expense |
+| No mic on any money screen | Tested successfully |
+
+## Part 7, body (28 December 2026, Chromium in the cloud container, stand-in cloud, invented figures)
+
+FR-BOD-01 to FR-BOD-18: **Tested with limitations** (each acceptance point has a unit or browser test; not on a real phone).
+
+Counts from the owner's own list: 1,672 foods (165 Bengali, 847 marked as estimates), 60 exercises, 6 plans. Values were written by the owner's project; see `docs/food-data.md`.
+
+A fault found and fixed: after typing, a press on a button near the bottom could be swallowed by the returning quick-log bar, so nothing was saved. `tests/e2e/gallery.spec.ts` guards it (it fails without the fix).
+
+## Parts 8 and 9, mind, profile, work, handoff (28 December 2026, Chromium in the cloud container, stand-in cloud, invented records)
+
+FR-MND-01 to 08, FR-PRF-01 to 04, FR-WRK-01 to 12, FR-HOF-01 to 08: **Tested with limitations** (each acceptance point has a unit or browser test; not on a real phone).
+
+| Check | Result |
+|---|---|
+| Every review figure against a week worked out by hand | Tested successfully |
+| 32 broken, unknown, oversized or hostile reports refused with a reason | Tested successfully |
+| A report's text with a script in it is shown as text and does not run | Tested successfully |
+| A report can't set "verified operational", change another record or be applied twice | Tested successfully |
+| Undo of an import after a later edit shows both versions | Tested successfully |
+| No text in the app gives advice or a judgement (NFR-14) | Tested successfully, by a list of words |
+
+## Part 10, views and search (28 December 2026, Chromium in the cloud container, stand-in cloud, invented records)
+
+FR-VIS-01 to 05, FR-SYS-15 and FR-SYS-16: **Tested with limitations** (each acceptance point has a unit or browser test; pinch zoom only by its buttons; not on a real phone).
+
+| Check | Result |
+|---|---|
+| 312 weekly letters from random weeks: 60 to 120 words, every sentence is a template filled with logged values, never last week's wording | Tested successfully |
+| A 1 MB or larger photo with a hidden place in it: saved copy at most 200 KB, the place is gone | Tested successfully |
+| Board by keyboard, mouse and touch, and on a second device | Tested successfully |
+
+Found by looking at the screens, not by a test: labels of the wheel and the goal map had no theme colour. Fixed; the screen tests now check every drawn label.
+
+## Part 11, backup, restore, deleting (28 December 2026)
+
+FR-SYS-06, 07, 08, 10 and NFR-04, NFR-13: **Tested with limitations** (stand-in for Google sign-in; the database rules are the real ones, in Google's emulator).
+
+| Check | Result |
+|---|---|
+| Export, then restore into an empty account: identical records and versions, all 53 types | Tested successfully, also under the real rules |
+| Restore broken off at every step, by lost connection, daily limit or a lost answer: nothing changes, and it can be continued | Tested successfully |
+| Changed, cut, foreign, newer or invalid files | Refused with a reason |
+| Go back to before the restore; the old set is removed after 7 days | Tested successfully |
+| Delete everything, broken off again and again: nothing left in any set, and another device brings nothing back | Tested successfully, also under the real rules |
+| Private words in web addresses, the technical list or requests | None found |
+| A script typed into records | Shown as text, never run |
+| An app update is offered, waits while a form is open, and loads when the user says so | Tested successfully, with a real service worker in Chromium |
+
+Found by the privacy test and fixed: a sheet opened by an address stayed open over the next page. Sheets now close with their page, and ask first when something typed would be lost.

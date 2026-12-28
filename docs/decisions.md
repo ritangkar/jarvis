@@ -16,6 +16,28 @@ Handoff `JRV-A1-20261228-001`, package `JRV-A2-20261228-001`. Decisions from the
 | B-10 | Undo takes back only its own change | A second glass of water added in between is kept |
 | B-11 | After sign-out or a lock, the page starts again | Nothing private stays in memory |
 | B-12 | One screen covers "finish set-up" and "belongs to someone else" | The database refuses both in the same way, so the app can't tell them apart |
+| B-13 | A repeating task may hold 4,000 marks (done, moved), other lists 200 | A daily task would otherwise stop working after 200 days |
+| B-14 | "Later" on one repeat makes an undated copy and skips that one | A single occurrence can't live in the backlog |
+| B-15 | Morning planning waits for the first sync and never opens over something being typed | The day may already be planned on another device |
+| B-16 | Default categories have fixed IDs and become records only when changed | Two new devices can't create them twice, and a new device can't overwrite a renamed one |
+| B-17 | "Mark paid" always gives the same bill and day the same ID | Two devices make one expense. The package suggested a "possible duplicate" prompt, which is no longer needed for this case. A rent typed by hand as well is still a second expense |
+| B-18 | An entry dated before an account's opening day does not move that account | It is already inside the opening balance |
+| B-19 | Paying a bill that was not kept back (due after income, or on a card) counts as today's spending | Follows the tested rule; the form says so |
+| B-20 | "Not needed this time" passes over an old due date | Otherwise an unneeded bill would stay overdue for ever |
+| B-21 | Deleting a category with more than 100 entries saves them one by one, not as one group | The cloud takes at most 100 at once. On the device it is still all or nothing |
+| B-22 | A workout in progress stays on its device until it is finished | It changes with every tap; the finished session syncs once |
+| B-23 | A food value that is partly unknown in a recipe is logged as unknown | "At least" can't be added up honestly |
+| B-24 | A year of trends is drawn as weekly averages | 365 bars are not readable on a phone |
+| B-25 | A note's link to a goal, project, person or visit is an ordinary https link to this app | The note format has no other link field, and exports stay readable |
+| B-26 | Capability statuses in the app come from tests that name the requirement; "deployed" is written only by the publishing build | No status is typed by hand |
+| B-27 | Career months from the portfolio become the first and last day of the month | The portfolio gives no days; the preview says so. Achievements need a day from the user |
+| B-28 | The request box carries its text to the prompt form in memory | Words typed there never appear in an address |
+| B-29 | The weekly letter is written on the first look after Monday and saved at once | "Never changes later" needs a fixed moment. A week without any entry gets no letter |
+| B-30 | One vision board a year | Its address stays the same on all devices |
+| B-31 | In the balance wheel today counts for a habit only once it is ticked | Otherwise every morning would lower the figure |
+| B-32 | Sets of records are numbered (`main`, `s1`, `s2`) | A restore or "Delete everything" finds every set without a list, also after a break |
+| B-33 | A device that has synced before never begins a new store when the cloud is empty | It would otherwise bring back what was deleted on another device. It shows the last copy and asks |
+| B-34 | Deleting everything needs a Google sign-in from the same run of the app, not older than 10 minutes | Someone holding an unlocked phone can't do it |
 
 ## Known rare case
 

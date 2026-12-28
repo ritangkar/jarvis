@@ -41,3 +41,4 @@ export const litres = (ml: number): string => (ml < 1000 ? `${group(ml)} ml` : `
 export const kg = (grams: number): string => `${plain(grams / 1000, 1)} kg`;
 export const pct = (x: number): string => `${Math.round(x * 100)}%`;
 export const joinAnd = (a: string[]): string => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
+export const cm = (mm: number): string => `${plain(mm / 10, 1)} cm`;

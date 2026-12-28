@@ -2,7 +2,7 @@
 
 A private planner for one person: day, habits, money, body, mind and work in one web app. It works offline, syncs between devices, and is free to run.
 
-**App:** https://ritangkar.github.io/jarvis/ · **Status:** being built, see [docs/progress.md](docs/progress.md)
+**App:** https://ritangkar.github.io/jarvis/ · **Status:** version 1.0.0, see [docs/progress.md](docs/progress.md)
 
 The code is public. The records are not: they live in the owner's own Firebase database, and [security rules](firebase/firestore.rules.template) let in one Google account only. There is no AI, tracking, email or notification in the app.
 
@@ -37,8 +37,17 @@ A copy without the settings in `.env.example` opens but can't sign in. The publi
 | `src/design` | Colours, type and shared parts |
 | `src/areas` | The screens, one folder per area |
 | `firebase` | Security rules. The owner publishes them by hand; the user ID is filled in on the device |
-| `docs` | Progress, decisions, test evidence |
+| `docs` | Progress, decisions, test evidence, [limits and cost](docs/limits-and-cost.md), [set-up checklist](docs/setup-checklist.md), [backup file](docs/export-format.md), [limitations and ideas](docs/limitations.md) |
 
 `main` publishes automatically after all checks pass. Work happens on `build`.
+
+## Publish a change
+
+1. Change `schema.json` or the rules template? Run `npm run generate`, then the owner publishes the new rules in the Firebase console **before** the app is released. After that: `node tools/rules-first.mjs --published`.
+2. Run the checks above, push to `build`, and wait for the workflow. The job "Live page and real settings" also looks at the real Firebase settings, without an account.
+3. Merge `build` into `main`. The workflow publishes and checks that the live page has the new version.
+4. `node tools/report.mjs --released <commit>` updates the completion report.
+
+If something goes wrong: revert the merge on `main` and push. Records are not touched by a release; the app keeps old versions and a bin, and a restore can be taken back for 7 days.
 
 Licences of included parts: Instrument Sans and Instrument Serif (OFL), Lucide icons (ISC).

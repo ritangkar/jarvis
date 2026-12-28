@@ -1,0 +1,555 @@
+{
+ "site": "https://ritangkar.github.io/",
+ "items": [
+  {
+   "type": "project",
+   "title": "Revenue Detective",
+   "source": "Portfolio, Engineering Lab",
+   "data": {
+    "title": "Revenue Detective",
+    "kind": "poc",
+    "status": "done",
+    "summary": "Answers “why did revenue fall?” with ranked, evidenced causes instead of dashboard archaeology.",
+    "skills": [
+     "Root-cause analysis",
+     "Rules & thresholds",
+     "Spring Boot"
+    ],
+    "links": [
+     {
+      "label": "Code",
+      "url": "https://github.com/ritangkar/ecommerce-revenue-detective"
+     }
+    ]
+   }
+  },
+  {
+   "type": "project",
+   "title": "Recommendation Engine",
+   "source": "Portfolio, Engineering Lab",
+   "data": {
+    "title": "Recommendation Engine",
+    "kind": "poc",
+    "status": "done",
+    "summary": "Hybrid recommender where every suggestion carries the reason it was made.",
+    "skills": [
+     "Hybrid recsys",
+     "Explainability",
+     "Spring Boot"
+    ],
+    "links": [
+     {
+      "label": "Code",
+      "url": "https://github.com/ritangkar/personalized-recommendation-engine"
+     }
+    ]
+   }
+  },
+  {
+   "type": "project",
+   "title": "Product Search Engine",
+   "source": "Portfolio, Engineering Lab",
+   "data": {
+    "title": "Product Search Engine",
+    "kind": "poc",
+    "status": "done",
+    "summary": "Structured filters plus a hand-written BM25 ranker over a 124-product catalog.",
+    "skills": [
+     "BM25",
+     "Information retrieval",
+     "Spring Boot"
+    ],
+    "links": [
+     {
+      "label": "Code",
+      "url": "https://github.com/ritangkar/smart-product-search-engine"
+     }
+    ]
+   }
+  },
+  {
+   "type": "project",
+   "title": "Research Agent",
+   "source": "Portfolio, Engineering Lab",
+   "data": {
+    "title": "Research Agent",
+    "kind": "poc",
+    "status": "done",
+    "summary": "A plan → search → evaluate → synthesise pipeline that cites evidence or admits it has too little.",
+    "skills": [
+     "Agent pipeline",
+     "Evidence grading",
+     "Citation validation"
+    ],
+    "links": [
+     {
+      "label": "Code",
+      "url": "https://github.com/ritangkar/personal-research-agent"
+     }
+    ]
+   }
+  },
+  {
+   "type": "project",
+   "title": "API Performance Lab",
+   "source": "Portfolio, Engineering Lab",
+   "data": {
+    "title": "API Performance Lab",
+    "kind": "poc",
+    "status": "done",
+    "summary": "Reproducible before/after benchmarks for indexing, caching, pagination and parallelism.",
+    "skills": [
+     "Indexing",
+     "Caching",
+     "Pagination",
+     "Concurrency"
+    ],
+    "links": [
+     {
+      "label": "Code",
+      "url": "https://github.com/ritangkar/api-performance-lab"
+     }
+    ]
+   }
+  },
+  {
+   "type": "project",
+   "title": "Commerce API Security Lab",
+   "source": "Portfolio, Engineering Lab",
+   "data": {
+    "title": "Commerce API Security Lab",
+    "kind": "poc",
+    "status": "done",
+    "summary": "A defensive commerce API: rate limiting, JWT, RBAC, ownership checks and audit logging, mapped to OWASP.",
+    "skills": [
+     "Spring Security",
+     "JWT",
+     "OWASP API Top 10"
+    ],
+    "links": [
+     {
+      "label": "Code",
+      "url": "https://github.com/ritangkar/commerce-api-security-lab"
+     }
+    ]
+   }
+  },
+  {
+   "type": "project",
+   "title": "Churn Prediction API",
+   "source": "Portfolio, Engineering Lab",
+   "data": {
+    "title": "Churn Prediction API",
+    "kind": "poc",
+    "status": "done",
+    "summary": "A from-scratch logistic regression returning churn probability, risk tier and top contributing factors.",
+    "skills": [
+     "Logistic regression",
+     "Explainable ML",
+     "Retention"
+    ],
+    "links": [
+     {
+      "label": "Code",
+      "url": "https://github.com/ritangkar/customer-churn-prediction-api"
+     }
+    ]
+   }
+  },
+  {
+   "type": "project",
+   "title": "Transfer Network Analysis",
+   "source": "Portfolio, Engineering Lab",
+   "data": {
+    "title": "Transfer Network Analysis",
+    "kind": "poc",
+    "status": "done",
+    "summary": "Graph analysis of a synthetic transfer market: PageRank, corridors, fee outliers, flurries and boomerangs.",
+    "skills": [
+     "PageRank",
+     "Graph analysis",
+     "Outlier detection"
+    ],
+    "links": [
+     {
+      "label": "Code",
+      "url": "https://github.com/ritangkar/football-transfer-network"
+     }
+    ]
+   }
+  },
+  {
+   "type": "project",
+   "title": "Dynamic Pricing Simulator",
+   "source": "Portfolio, Engineering Lab",
+   "data": {
+    "title": "Dynamic Pricing Simulator",
+    "kind": "poc",
+    "status": "done",
+    "summary": "Rule-based pricing from demand, inventory, competitor and seasonality — bounded by margin and move-size guardrails.",
+    "skills": [
+     "Pricing rules",
+     "Guardrails",
+     "Elasticity"
+    ],
+    "links": [
+     {
+      "label": "Code",
+      "url": "https://github.com/ritangkar/dynamic-pricing-simulator"
+     }
+    ]
+   }
+  },
+  {
+   "type": "project",
+   "title": "Fulfillment Optimizer",
+   "source": "Portfolio, Engineering Lab",
+   "data": {
+    "title": "Fulfillment Optimizer",
+    "kind": "poc",
+    "status": "done",
+    "summary": "Chooses the cheapest SLA-aware fulfilment plan across a warehouse network, splitting shipments when needed.",
+    "skills": [
+     "Haversine",
+     "SLA",
+     "Order management"
+    ],
+    "links": [
+     {
+      "label": "Code",
+      "url": "https://github.com/ritangkar/inventory-fulfillment-optimizer"
+     }
+    ]
+   }
+  },
+  {
+   "type": "project",
+   "title": "Product Discovery Engine",
+   "source": "Portfolio, Engineering Lab",
+   "data": {
+    "title": "Product Discovery Engine",
+    "kind": "poc",
+    "status": "done",
+    "summary": "Turns a natural-language shopping query into structured filters, with a trace of where each value came from.",
+    "skills": [
+     "Query understanding",
+     "Validation",
+     "NL → filters"
+    ],
+    "links": [
+     {
+      "label": "Code",
+      "url": "https://github.com/ritangkar/product-discovery-engine"
+     }
+    ]
+   }
+  },
+  {
+   "type": "project",
+   "title": "Catalog Quality Auditor",
+   "source": "Portfolio, Engineering Lab",
+   "data": {
+    "title": "Catalog Quality Auditor",
+    "kind": "poc",
+    "status": "done",
+    "summary": "Seven deterministic checks that score catalog data quality: duplicates, gaps, mismatches and suspicious claims.",
+    "skills": [
+     "Data quality",
+     "Validation",
+     "PIM"
+    ],
+    "links": [
+     {
+      "label": "Code",
+      "url": "https://github.com/ritangkar/ai-catalog-quality-auditor"
+     }
+    ]
+   }
+  },
+  {
+   "type": "project",
+   "title": "FAQ Generator",
+   "source": "Portfolio, Engineering Lab",
+   "data": {
+    "title": "FAQ Generator",
+    "kind": "poc",
+    "status": "done",
+    "summary": "Generates FAQs strictly from supplied product data and flags any answer the data does not support.",
+    "skills": [
+     "Grounding",
+     "Hallucination guard",
+     "Content"
+    ],
+    "links": [
+     {
+      "label": "Code",
+      "url": "https://github.com/ritangkar/product-faq-generator"
+     }
+    ]
+   }
+  },
+  {
+   "type": "project",
+   "title": "SEO Description Generator",
+   "source": "Portfolio, Engineering Lab",
+   "data": {
+    "title": "SEO Description Generator",
+    "kind": "poc",
+    "status": "done",
+    "summary": "A staged content pipeline that generates SEO copy and checks it against the product facts.",
+    "skills": [
+     "SEO",
+     "Factuality check",
+     "Pipeline"
+    ],
+    "links": [
+     {
+      "label": "Code",
+      "url": "https://github.com/ritangkar/seo-product-description-generator"
+     }
+    ]
+   }
+  },
+  {
+   "type": "project",
+   "title": "Review Summarizer",
+   "source": "Portfolio, Engineering Lab",
+   "data": {
+    "title": "Review Summarizer",
+    "kind": "poc",
+    "status": "done",
+    "summary": "Extracts sentiment, themes and recurring complaints, with every finding tied to review IDs.",
+    "skills": [
+     "Themes",
+     "Citations",
+     "Voice of customer"
+    ],
+    "links": [
+     {
+      "label": "Code",
+      "url": "https://github.com/ritangkar/product-review-summarizer"
+     }
+    ]
+   }
+  },
+  {
+   "type": "project",
+   "title": "SEO Score Calculator",
+   "source": "Portfolio, Engineering Lab",
+   "data": {
+    "title": "SEO Score Calculator",
+    "kind": "poc",
+    "status": "done",
+    "summary": "A fully deterministic six-part SEO score with no LLM.",
+    "skills": [
+     "SEO",
+     "Scoring",
+     "Deterministic"
+    ],
+    "links": [
+     {
+      "label": "Code",
+      "url": "https://github.com/ritangkar/product-seo-score-calculator"
+     }
+    ]
+   }
+  },
+  {
+   "type": "project",
+   "title": "Match Intelligence",
+   "source": "Portfolio, Engineering Lab",
+   "data": {
+    "title": "Match Intelligence",
+    "kind": "poc",
+    "status": "done",
+    "summary": "Turns raw match rows into team form and plain-English insights.",
+    "skills": [
+     "Analytics",
+     "Insights",
+     "Spring Boot"
+    ],
+    "links": [
+     {
+      "label": "Code",
+      "url": "https://github.com/ritangkar/football-match-intelligence"
+     }
+    ]
+   }
+  },
+  {
+   "type": "project",
+   "title": "SAP Commerce Developer Toolkit",
+   "source": "Portfolio, Engineering Lab",
+   "data": {
+    "title": "SAP Commerce Developer Toolkit",
+    "kind": "poc",
+    "status": "done",
+    "summary": "A live, browser-only toolkit with two SAP Commerce generators: an OCC Controller Generator & Tester and an ImpEx Generator.",
+    "skills": [
+     "OCC",
+     "ImpEx",
+     "Code generation",
+     "React · TypeScript"
+    ],
+    "links": [
+     {
+      "label": "Code",
+      "url": "https://github.com/ritangkar/sap-commerce-code-generator"
+     }
+    ]
+   }
+  },
+  {
+   "type": "project",
+   "title": "SAP Commerce MCP",
+   "source": "Portfolio, Engineering Lab",
+   "data": {
+    "title": "SAP Commerce MCP",
+    "kind": "poc",
+    "status": "done",
+    "summary": "A read-only MCP server that lets Claude or another MCP client inspect a local SAP Commerce instance through HAC, in natural language.",
+    "skills": [
+     "MCP",
+     "Read-only",
+     "HAC",
+     "FlexibleSearch"
+    ],
+    "links": [
+     {
+      "label": "Code",
+      "url": "https://github.com/ritangkar/sap-commerce-mcp"
+     }
+    ]
+   }
+  },
+  {
+   "type": "project",
+   "title": "Enterprise commerce patterns",
+   "source": "Public repository, name and link only",
+   "data": {
+    "title": "Enterprise commerce patterns",
+    "kind": "project",
+    "status": "done",
+    "links": [
+     {
+      "label": "Code",
+      "url": "https://github.com/ritangkar/enterprise-commerce-patterns"
+     }
+    ]
+   }
+  },
+  {
+   "type": "project",
+   "title": "Conversational commerce",
+   "source": "Public repository, name and link only",
+   "data": {
+    "title": "Conversational commerce",
+    "kind": "project",
+    "status": "done",
+    "links": [
+     {
+      "label": "Code",
+      "url": "https://github.com/ritangkar/conversational-commerce"
+     }
+    ]
+   }
+  },
+  {
+   "type": "careerEntry",
+   "title": "Business Technology Analyst, Deloitte US-India",
+   "source": "Portfolio, Experience (months only; days are the first and last of the month)",
+   "data": {
+    "role": "Business Technology Analyst",
+    "organisation": "Deloitte US-India",
+    "start": "2018-08-01",
+    "end": "2020-10-31",
+    "summary": "Delivered SAP Commerce / Hybris across B2B, B2C and MLM e-commerce engagements in 10–20 member teams."
+   }
+  },
+  {
+   "type": "careerEntry",
+   "title": "Consultant, Birlasoft",
+   "source": "Portfolio, Experience (months only; days are the first and last of the month)",
+   "data": {
+    "role": "Consultant",
+    "organisation": "Birlasoft",
+    "start": "2020-10-01",
+    "end": "2022-05-31",
+    "summary": "Developed and maintained SAP Commerce solutions across analysis, design, implementation and releases."
+   }
+  },
+  {
+   "type": "careerEntry",
+   "title": "Senior Consultant, Birlasoft",
+   "source": "Portfolio, Experience (months only; days are the first and last of the month)",
+   "data": {
+    "role": "Senior Consultant",
+    "organisation": "Birlasoft",
+    "start": "2022-05-01",
+    "end": "2024-03-31",
+    "summary": "Supported the move from a legacy JSP storefront to Spartacus / headless, adapting backend and OCC interactions."
+   }
+  },
+  {
+   "type": "careerEntry",
+   "title": "Senior Associate, PwC India",
+   "source": "Portfolio, Experience (months only; days are the first and last of the month)",
+   "data": {
+    "role": "Senior Associate",
+    "organisation": "PwC India",
+    "start": "2024-04-01",
+    "summary": "Lead solution design, estimation, code review, releases and client-facing technical discussions for a large B2B SAP Commerce platform."
+   }
+  },
+  {
+   "type": "achievement",
+   "title": "JDK 17 → 21 migration",
+   "source": "Portfolio, published text",
+   "needsDate": true,
+   "data": {
+    "title": "JDK 17 → 21 migration",
+    "result": "Independently led the JDK 17 → 21 migration within a Commerce upgrade; the approach was adopted by other projects."
+   }
+  },
+  {
+   "type": "achievement",
+   "title": "Winning idea at the PwC India AI Hackathon",
+   "source": "Portfolio, published text",
+   "needsDate": true,
+   "data": {
+    "title": "Winning idea at the PwC India AI Hackathon",
+    "result": "The Multi-Agent Executive Business Copilot was recognised for its business and client impact. It remains a concept and is not deployed."
+   }
+  },
+  {
+   "type": "achievement",
+   "title": "Enterprise AI Commerce Assistant",
+   "source": "Portfolio, published text",
+   "needsDate": true,
+   "data": {
+    "title": "Enterprise AI Commerce Assistant",
+    "result": "Built and led an enterprise AI commerce assistant (Angular, Java, multi-agent orchestration, RAG) deployed for a client."
+   }
+  },
+  {
+   "type": "achievement",
+   "title": "Reusable notification architecture",
+   "source": "Portfolio, published text",
+   "needsDate": true,
+   "data": {
+    "title": "Reusable notification architecture",
+    "result": "Established a reusable notification architecture (business events, business processes, notification actions) for WhatsApp, SMS and email."
+   }
+  },
+  {
+   "type": "achievement",
+   "title": "Cashier and POS capability",
+   "source": "Portfolio, published text",
+   "needsDate": true,
+   "data": {
+    "title": "Cashier and POS capability",
+    "result": "Implemented a Commerce-based cashier/POS capability linking store transactions to accounts, orders and loyalty."
+   }
+  }
+ ]
+}

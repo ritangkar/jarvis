@@ -1,0 +1,38 @@
+// Private notes with tags and links to other records (FR-MND-04).
+import { useState } from 'preact/hooks';
+import { Button, Card, Empty, Err, IconButton, Item, Picker, Sheet, TextField } from '../../design/ui';
+import { Icon } from '../../design/icon';
+import type { AnyRec, Rec } from '../../data/db';
+import type { NoteData } from '../../data/schema.gen';
+import type { Link } from '../../data/shapes';
+import { store, today } from '../../app/boot';
+import { go, href } from '../../app/router';
+import { localDay } from '../../rules/dates';
+import { dateShort, plural, sentence } from '../../rules/format';
+import { closeSheet, openSheet } from '../shared/sheets';
+import { badLink, cleanLinks, LinkList, LinksEditor, MicButton, useForm } from '../shared/form';
+import { save, trySave } from '../shared/data';
+import { KINDS, titleOf } from '../shared/names';
+import { isRecordLink, localHref, recordLink } from './service';
+import { MindPage } from './tabs';
+
+export const cleanTags = (t: string): string[] => [...new Set(t.split(/[,\s]+/).map(x => x.replace(/^#/, '').trim().toLowerCase()).filter(Boolean))].slice(0, 20);
+export const NoteRow = ({ n }: { n: Rec<'note'> }) => <Item href={href(n.data.kind === 'note' ? `mind/notes/${n.id}` : `work/feedback/${n.id}`)} icon="file-text" title={titleOf(n)} detail={[dateShort(localDay(new Date(n.createdAt))), ...(n.data.tags ?? []).map(t => `#${t}`)].join(' · ')} />;
+const TARGETS = ['goal', 'project', 'contact', 'visit'] as const;
+export function RecordLinks({ links, onLinks }: { links: Link[]; onLinks: (l: Link[]) => void }) {
+  const [open, setOpen] = useState(false), mine = links.filter(isRecordLink), opts = TARGETS.flatMap(t => (store.all(t) as AnyRec[]).map(r => ({ id: r.id, label: titleOf(r), detail: KINDS[t].name, icon: KINDS[t].icon })));
+  return <div class="field"><span class="lab">About</span>{mine.length > 0 && <div class="chips">{mine.map(l => <span class="chip withx">{l.label}<IconButton label={`Unlink ${l.label}`} icon="x" onClick={() => onLinks(links.filter(x => x !== l))} /></span>)}</div>}{open ? <Picker label="Goals, projects, people and visits" auto options={opts} empty="Nothing to link yet." onPick={id => { const r = TARGETS.map(t => store.find(t, id)).find(Boolean) as AnyRec; if (!mine.some(l => l.url.includes(id))) onLinks([...links, recordLink(r, titleOf(r))]); setOpen(false); }} /> : <div><Button small icon="link" onClick={() => setOpen(true)}>Link a goal, project, person or visit</Button></div>}</div>;
+}
+export const openNote = (id?: string, about?: AnyRec): void => openSheet(() => <NoteForm id={id} about={about} />);
+function NoteForm({ id, about }: { id?: string; about?: AnyRec }) {
+  const old = store.find('note', id)?.data, form = useForm({ title: old?.title ?? '', text: old?.text ?? '', tags: (old?.tags ?? []).join(' '), links: old?.links ?? (about ? [recordLink(about, titleOf(about))] : []) as Link[] }, id || about ? undefined : 'new-note'), { v, set } = form, [err, setErr] = useState<string | null>(null); if (!form.ready) return null; const close = (): void => { form.clear(); closeSheet(); };
+  const submit = async (): Promise<void> => { const text = v.text.trim() || v.title.trim(); if (!text) { setErr('Write something first.'); return; } const bad = badLink(v.links); if (bad) { setErr(bad); return; } const data: Record<string, unknown> = { ...old, text, kind: old?.kind ?? 'note', title: v.title.trim(), tags: cleanTags(v.tags), links: cleanLinks(v.links) }; if (!data.title) delete data.title; if (!(data.tags as string[]).length) delete data.tags; if (!data.links) delete data.links; const e = await trySave(store.commit([{ put: { type: 'note', id, data: data as unknown as NoteData } }]), id ? 'Saved.' : 'Note added.'); if (e) setErr(e); else close(); };
+  const web = v.links.filter(l => !isRecordLink(l)), recs = v.links.filter(isRecordLink);
+  return <Sheet wide title={id ? 'Edit note' : 'New note'} dirty={form.dirty} onClose={close} footer={<Button kind="main" onClick={() => void submit()}>{id ? 'Save' : 'Add'}</Button>}><TextField label="Title (optional)" value={v.title} onValue={title => set({ title })} /><TextField label="Note" area auto value={v.text} onValue={text => { set({ text }); setErr(null); }} /><MicButton onText={t => set({ text: v.text ? `${v.text} ${t}` : t })} /><TextField label="Tags" value={v.tags} onValue={tags => set({ tags })} placeholder="ideas home" hint="Separate them with a space." /><RecordLinks links={v.links} onLinks={links => set({ links })} /><LinksEditor links={web} onLinks={l => set({ links: [...recs, ...l] })} />{err && <Err>{err}</Err>}</Sheet>;
+}
+export function Notes({ id }: { id?: string }) {
+  const [q, setQ] = useState(''), [tag, setTag] = useState(''), [old, setOld] = useState(false), all = store.all('note').filter(n => n.data.kind === 'note'), one = all.find(n => n.id === id);
+  if (id) { if (!one) return <MindPage at="mind/notes" main="Not found."><Empty>This note is not here any more.</Empty></MindPage>; const d = one.data, recs = (d.links ?? []).filter(isRecordLink); return <MindPage at="mind/notes" date={<a href={href('mind/notes')}>Notes</a>} main={d.title ? `${d.title}.` : `${sentence(titleOf(one))}`}><Card><div class="stack"><p class="prewrap">{d.text}</p>{d.tags && <p class="small muted">{d.tags.map(t => `#${t}`).join(' ')}</p>}{recs.length > 0 && <ul>{recs.map(l => <li><a class="link" href={localHref(l)}><Icon name="link" small />{l.label}</a></li>)}</ul>}<LinkList links={(d.links ?? []).filter(l => !isRecordLink(l))} /><div class="actions"><Button icon="pen-line" onClick={() => openNote(id)}>Edit</Button><Button icon="archive" onClick={() => void save(store.edit('note', id, x => ({ ...x, archived: !x.archived })), d.archived ? 'Back in your notes.' : 'Archived.')}>{d.archived ? 'Bring back' : 'Archive'}</Button><Button icon="trash-2" kind="danger" onClick={() => void save(store.remove(id), 'Moved to the bin.').then(x => x && go('mind/notes'))}>Delete</Button></div><a class="link" href={href(`history/${id}`)}>Earlier versions</a></div></Card></MindPage>; }
+  const live = all.filter(n => Boolean(n.data.archived) === old), tags = [...new Set(live.flatMap(n => n.data.tags ?? []))].sort(), words = q.toLowerCase().split(/\s+/).filter(Boolean), list = live.filter(n => (!tag || n.data.tags?.includes(tag)) && words.every(w => `${n.data.title ?? ''} ${n.data.text} ${(n.data.tags ?? []).join(' ')}`.toLowerCase().includes(w))).sort((a, b) => b.editedAt - a.editedAt); void today.value;
+  return <MindPage at="mind/notes" main={live.length ? `${plural(live.length, old ? 'archived note' : 'note')}.` : old ? 'No archived notes.' : 'No notes yet.'}><div class="stack"><div class="rowx wrap"><div class="grow"><TextField label="Search notes" value={q} onValue={setQ} /></div></div><div class="chips">{tags.map(t => <button type="button" class="chip" aria-pressed={tag === t} onClick={() => setTag(tag === t ? '' : t)}>#{t}</button>)}<button type="button" class="chip" aria-pressed={old} onClick={() => { setOld(!old); setTag(''); }}>Archived</button></div><div><Button kind="main" icon="plus" onClick={() => openNote()}>Add a note</Button></div>{list.length ? <div class="cols even">{list.slice(0, 120).map(n => <Card key={n.id} title={<a class="plainlink" href={href(`mind/notes/${n.id}`)}>{titleOf(n)}</a>} aside={dateShort(localDay(new Date(n.editedAt)))}>{n.data.title && <p class="small clamp">{n.data.text}</p>}{n.data.tags && <p class="tiny muted">{n.data.tags.map(t => `#${t}`).join(' ')}</p>}</Card>)}</div> : <Empty>{live.length ? 'Nothing found.' : 'Anything worth keeping goes here.'}</Empty>}</div></MindPage>;
+}

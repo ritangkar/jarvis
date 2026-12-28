@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import template from '../../firebase/firestore.rules.template?raw';
 import { authPort } from '../auth/session';
 import { fillRules } from '../auth/rules-text';
-import { guessKind, isInstalled, type DeviceKind } from '../auth/local';
+import { guessKind, isInstalled, readLocal, type DeviceKind } from '../auth/local';
 import { Button, Err, Remind, Segmented } from '../design/ui';
 import { busy, chooseDevice, lock, lockState, lockWarning, online, signIn, signInError, signOut, stay, store, sync, syncNow, today, uid } from './boot';
 import { plural } from '../rules/format';
@@ -24,7 +24,8 @@ export function SignInParts() {
     {signInError.value && <Button small onClick={() => void signIn(installed ? 'popup' : 'visit')}>Try another way</Button>}
   </div>;
 }
-export const SignIn = () => <Solo><Mark /><h1>Jarvis <em>Your day, in one place.</em></h1><p class="muted">Private to one person. Sign in with your own Google account.</p><SignInParts /></Solo>;
+const BYE: Record<string, string> = { all: 'Everything was deleted: your records, your sign-in account for Jarvis, and what was on this device.', account: 'Your records are deleted. Your sign-in account for Jarvis could not be removed: delete it in the Firebase console, under Authentication.', elsewhere: 'This device is cleared.' };
+export const SignIn = () => <Solo><Mark />{readLocal<string>('farewell') && <p class="note-line" role="status">{BYE[readLocal<string>('farewell')!]} To start again later, sign in and publish the security rules once more.</p>}<h1>Jarvis <em>Your day, in one place.</em></h1><p class="muted">Private to one person. Sign in with your own Google account.</p><SignInParts /></Solo>;
 
 export function Refused() {
   const [said, setSaid] = useState(''), [checking, setChecking] = useState(false), [open, setOpen] = useState(false);

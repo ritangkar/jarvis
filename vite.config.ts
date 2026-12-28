@@ -16,7 +16,8 @@ export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, process.cwd(), 'VITE_'), ...process.env };
   return {
     base: '/jarvis/',
-    define: { __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '1.0.0'), __BUILT_AT__: JSON.stringify(new Date().toISOString()), __COMMIT__: JSON.stringify((process.env.GITHUB_SHA ?? 'local').slice(0, 7)) },
+    define: { __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '1.0.0'), __BUILT_AT__: JSON.stringify(new Date().toISOString()), __COMMIT__: JSON.stringify((process.env.GITHUB_SHA ?? 'local').slice(0, 7)),
+      ...(mode === 'test' ? { 'import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID': JSON.stringify('1-test.apps.googleusercontent.com') } : {}) },
     build: { target: 'es2022', sourcemap: false, assetsInlineLimit: 0, modulePreload: { polyfill: false } },
     server: { host: '127.0.0.1', port: 5173 }, preview: { host: '127.0.0.1', port: 4173 },
     plugins: [

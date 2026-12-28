@@ -30,7 +30,9 @@ class HttpCloud implements Cloud {
   dropRecords(set: string, ids: string[]) { return call<void>('dropRecords', { set, ids }); }
   dropVersions(set: string, ids: string[]) { return call<void>('dropVersions', { set, ids }); }
   writeBatch(set: string, recs: AnyRec[], versions: Version[]) { return call<void>('writeBatch', { set, recs, versions }); }
-  sets() { return call<string[]>('sets'); }
+  isEmpty(set: string) { return call<boolean>('isEmpty', { set }); }
+  async clearSet(set: string, tick?: (n: number) => void) { await call<void>('clearSet', { set }); tick?.(1); }
+  dropState() { return call<void>('dropState'); }
 }
 export async function testPort(): Promise<AuthPort | null> {
   const c = cfg(); if (c.emulator) return (await import('../auth/firebase')).createFirebase({ emulator: c.emulator });
