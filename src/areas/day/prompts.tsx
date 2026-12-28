@@ -6,6 +6,7 @@ import type { Prompt } from '../../rules/prompts';
 import { addDays, FIRST_DAY, weekStart } from '../../rules/dates';
 import { dateMid, dateMonth, dateYear, plural, rupees } from '../../rules/format';
 import { dateSoon, expiryStep } from '../../rules/mind';
+import { letterDue, letterOf } from '../views/letter';
 import { emisToBill, unpaidBills } from '../../rules/book';
 import { openEmi, openIncomeDue, openPay } from '../money/forms';
 import { store } from '../../app/boot';
@@ -30,4 +31,5 @@ function profile(day: string): HomePrompt[] {
   for (const v of store.all('visit')) { const f = v.data.followUp, a = store.find('appointment', v.data.appointmentId); if (f && f >= day && f <= addDays(day, 7) && !(a && a.deletedAt === null)) out.push({ key: `followup:${v.id}:${f}`, order: 10, date: f, icon: 'stethoscope', text: `Follow-up with ${v.data.doctor || v.data.reason} is on ${dateMid(f)}.`, action: open('#/body/medical/visits') }); }
   return out;
 }
-export const morePrompts = (day: string): HomePrompt[] => [...money(day), ...body(day), ...profile(day)];
+function letter(day: string): HomePrompt[] { const w = letterDue(day); return w && !letterOf(w) ? [{ key: `letter:${w}`, order: 12, icon: 'mail', text: "Last week's letter is ready.", action: <a class="btn small main" href="#/views/letter">Read it</a> }] : []; }
+export const morePrompts = (day: string): HomePrompt[] => [...money(day), ...body(day), ...profile(day), ...letter(day)];

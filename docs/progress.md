@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Parts 1 and 3 to 9 done. Part 2 waits for the owner. The owner agreed on 28 December 2026 to go on with all remaining parts before the iPhone result; stop before the release. **Next action:** see the end of this page.
+**Now:** Parts 1 and 3 to 10 done. Part 2 waits for the owner. The owner agreed on 28 December 2026 to go on with all remaining parts before the iPhone result; stop before the release. **Next action:** see the end of this page.
 
 | Part | State |
 |---|---|
@@ -13,7 +13,8 @@
 | 7 Body | Done: foods (1,672), meals, own foods, recipes, targets, water, routines, sessions, records, measurements, check-in, trends, medicines, allergies, visits, results, readings |
 | 8 Mind and profile | Done: goals, progress from logs, top goal, notes, journal, reviews, dates, contacts, documents, emergency |
 | 9 Work and handoff | Done: targets, achievements, projects, summaries, skills, feedback, meetings, career plan, starting data, capability list, prompts, report import |
-| 10 and 11 | Not started |
+| 10 Views and search | Done: vision board with picture copies, year in dots, goal map, balance wheel, weekly letter, search, request box |
+| 11 Backup, full check, release | In work |
 
 ## Open defects
 

@@ -218,7 +218,7 @@ export class ErrorBoundary extends Component<{ children: Kids; onError?: (name: 
   }
 }
 export const Tabs = ({ items, current, label }: { items: [string, string][]; current: string; label: string }) => {
-  const ref = useRef<HTMLElement>(null); useEffect(() => { const el = ref.current?.querySelector<HTMLElement>('[aria-current]'); if (el && ref.current) ref.current.scrollLeft = el.offsetLeft - 60; }, [current]);
+  const ref = useRef<HTMLElement>(null); useEffect(() => { const el = ref.current?.querySelector<HTMLElement>('[aria-current]'); if (el && ref.current) ref.current.scrollLeft = el.previousElementSibling ? el.offsetLeft - ref.current.offsetLeft - 60 : 0; }, [current]);
   return <nav class="tabs" aria-label={label} ref={ref}>{items.map(([href, t]) => <a href={href} aria-current={href === current ? 'page' : undefined}>{t}</a>)}</nav>;
 };
 export const saidDate = (d: string, today: string): string => (d === today ? 'Today' : d === addDays(today, -1) ? 'Yesterday' : d === addDays(today, 1) ? 'Tomorrow' : d.slice(0, 4) === today.slice(0, 4) ? dateMid(d) : dateYear(d));

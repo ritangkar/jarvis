@@ -32,6 +32,9 @@ Handoff `JRV-A1-20261228-001`, package `JRV-A2-20261228-001`. Decisions from the
 | B-26 | Capability statuses in the app come from tests that name the requirement; "deployed" is written only by the publishing build | No status is typed by hand |
 | B-27 | Career months from the portfolio become the first and last day of the month | The portfolio gives no days; the preview says so. Achievements need a day from the user |
 | B-28 | The request box carries its text to the prompt form in memory | Words typed there never appear in an address |
+| B-29 | The weekly letter is written on the first look after Monday and saved at once | "Never changes later" needs a fixed moment. A week without any entry gets no letter |
+| B-30 | One vision board a year | Its address stays the same on all devices |
+| B-31 | In the balance wheel today counts for a habit only once it is ticked | Otherwise every morning would lower the figure |
 
 ## Known rare case
 

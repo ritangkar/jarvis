@@ -79,3 +79,15 @@ FR-MND-01 to 08, FR-PRF-01 to 04, FR-WRK-01 to 12, FR-HOF-01 to 08: **Tested wit
 | A report can't set "verified operational", change another record or be applied twice | Tested successfully |
 | Undo of an import after a later edit shows both versions | Tested successfully |
 | No text in the app gives advice or a judgement (NFR-14) | Tested successfully, by a list of words |
+
+## Part 10, views and search (28 December 2026, Chromium in the cloud container, stand-in cloud, invented records)
+
+FR-VIS-01 to 05, FR-SYS-15 and FR-SYS-16: **Tested with limitations** (each acceptance point has a unit or browser test; pinch zoom only by its buttons; not on a real phone).
+
+| Check | Result |
+|---|---|
+| 312 weekly letters from random weeks: 60 to 120 words, every sentence is a template filled with logged values, never last week's wording | Tested successfully |
+| A 1 MB or larger photo with a hidden place in it: saved copy at most 200 KB, the place is gone | Tested successfully |
+| Board by keyboard, mouse and touch, and on a second device | Tested successfully |
+
+Found by looking at the screens, not by a test: labels of the wheel and the goal map had no theme colour. Fixed; the screen tests now check every drawn label.
