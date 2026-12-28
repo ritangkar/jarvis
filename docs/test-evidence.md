@@ -139,5 +139,5 @@ Found by the privacy test and fixed: a sheet opened by an address stayed open ov
 | The + in six areas | Tested with limitations: the same | V4-10 |
 | Text contrast in both themes | Tested successfully | V4-11 |
 | axe and sideways scroll on every screen, light and dark, phone and laptop | Tested with limitations: automatic checks find only part of the problems | V4-11 |
-| Tests of 1.0 to 3.0 | 22 were changed because Today or the tabs changed on purpose; none was removed | all |
+| Tests of 1.0 to 3.0 | 18 were changed because Today or the tabs changed on purpose; none was removed | all |
 | Real iPhone, real Android phone | Not tested | all |

@@ -409,7 +409,7 @@ h1:focus-visible{outline:none}
 
 /* ---------- pages ---------- */
 main .sheet .chip:not([aria-pressed=true]){background:var(--sunk)}main .sheet .confirm .chip:not([aria-pressed=true]){background:var(--card)}
-.quick button{font-size:.8125rem;min-width:0;padding-inline:2px}@media(max-width:359px){.quick{grid-template-columns:repeat(2,minmax(0,1fr))}.quick button{min-height:52px;grid-template-columns:28px auto;justify-content:start;padding-inline:12px;font-size:.9375rem}}
+.quick{gap:6px}.quick button{font-size:.8125rem;letter-spacing:-.02em;min-width:0;padding-inline:0}@media(max-width:385px){.quick{grid-template-columns:repeat(2,minmax(0,1fr))}.quick button{min-height:52px;grid-template-columns:28px auto;justify-content:start;padding-inline:12px;font-size:.9375rem}}
 .card>p+.btn,.card>.rows+.btn,.card>.bar+p{margin-top:12px}
 .meal+.meal{margin-top:12px;}.meal header{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:4px;align-items:center}.sec .card .meal h3{margin:0}.meal .ib{margin-right:-10px}
 .link.past{min-height:44px;margin:-10px 0 0 36px;font-weight:400;color:var(--muted);font-size:.875rem}
