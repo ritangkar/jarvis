@@ -7,4 +7,4 @@
 - **Boards:** the talk stays beside the figures on each page.
 - **Colours:** Blue, Gold, Daylight.
 - **Motion:** draws once, counts once, then stands still. The inner ring moves only while Jarvis speaks. Off with Reduce Motion.
-- **References:** unslop by Damir Sokolovsky (CC BY 4.0) for the method; Motion and Anime.js for ideas about movement. No code from them is used.
+- **References:** unslop by Damir Sokolovsky (CC BY 4.0) for the method; Motion and Anime.js for ideas about movement; awesome-design-md by VoltAgent (MIT) for principles: surface steps and thin lines, light large figures, one strong action. No code or branding from them is used.
