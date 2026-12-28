@@ -187,7 +187,8 @@ export function Snackbar() {
 
 // ---------- states ----------
 export function SyncMark({ waiting, attention, phase, last }: { waiting: number; attention: number; phase: string; last: number | null }) {
-  const [icon, text, warn]: [IconName, string, boolean] = attention ? ['triangle-alert', `Needs attention (${attention})`, true]
+  const [icon, text, warn]: [IconName, string, boolean] = phase === 'deleting' || phase === 'gone' ? ['triangle-alert', 'Deleted elsewhere', true]
+    : attention ? ['triangle-alert', `Needs attention (${attention})`, true]
     : waiting ? [phase === 'offline' ? 'cloud-off' : 'cloud-upload', `Saved here · Waiting (${waiting})`, false]
     : phase === 'quota' ? ['cloud-off', 'Daily limit reached', true] : phase === 'refused' ? ['triangle-alert', "Can't reach your records", true]
     : last ? ['cloud-check', 'Synced', false] : ['cloud', 'Saved here', false];

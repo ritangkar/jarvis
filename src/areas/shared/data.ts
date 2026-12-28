@@ -14,7 +14,7 @@ export function useTypes(types: RecType[]): boolean {
   return ok || store.isLoaded(types);
 }
 /** The first sync of this start is over, or can't happen. Questions that another device may have answered wait for it. */
-export const settled = (): boolean => { void connected.value; return !online.value || Boolean(sync?.lastDone.value) || ['refused', 'quota', 'other', 'update'].includes(sync?.phase.value ?? ''); };
+export const settled = (): boolean => { void connected.value; return !online.value || Boolean(sync?.lastDone.value) || ['refused', 'quota', 'other', 'update', 'deleting', 'gone'].includes(sync?.phase.value ?? ''); };
 export const FULL = 'This device is out of space. Free some space, then try again. Nothing was saved just now.';
 export function sayError(e: unknown): string {
   const n = (e as Error).name, inner = (e as { inner?: Error }).inner?.name;

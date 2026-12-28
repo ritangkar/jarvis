@@ -54,7 +54,7 @@ export async function boot(): Promise<void> {
     history.replaceState(null, '', location.pathname); // the token leaves the address before anything else runs
     const r = readReturn(hash, clientId(), Date.now());
     if (r && 'error' in r) signInError.value = r.error;
-    else if (r) { phase.value = 'starting'; await finish(async () => (await authPort()).withToken(r.idToken)); if (phase.value !== 'starting') { watch(); return; } }
+    else if (r) { phase.value = 'starting'; await finish(async () => (await authPort()).withToken(r.idToken)); if (readLocal('erase')) location.hash = '#/erase'; if (phase.value !== 'starting') { watch(); return; } }
   }
   const known = readLocal<string>('session'), locked = readLocal<boolean>('locked') === true;
   if (!known) { if (locked) lockState.value = 'cleared'; phase.value = locked ? 'locked' : 'signIn'; }
@@ -74,7 +74,7 @@ async function enter(id: string): Promise<void> {
     await (await authPort()).signOut().catch(() => {}); phase.value = 'signIn'; return;
   }
   await store.setKv('owner', id); await store.count();
-  uid.value = id; writeLocal('session', id); writeLocal('locked', null); writeLocal('active', Date.now()); touched = Date.now(); lockState.value = null; needsSignIn.value = false;
+  uid.value = id; writeLocal('farewell', null); writeLocal('session', id); writeLocal('locked', null); writeLocal('active', Date.now()); touched = Date.now(); lockState.value = null; needsSignIn.value = false;
   phase.value = 'ready';
   void navigator.storage?.persist?.().catch(() => false);
 }
@@ -90,12 +90,19 @@ function connect(id: string, port: Awaited<ReturnType<typeof authPort>>): void {
 /** Changes when a new sync object exists, so screens read the right one. */
 export const connected = signal(0);
 
+/** When Google was last asked in this run of the app. Deleting everything needs a recent one. */
+export const freshSignIn = signal<number | null>(null);
+/** Asks Google again who this is: a window in a browser, a full-page visit in the installed app. */
+export async function confirmOwner(): Promise<void> {
+  if (isInstalled() && clientId()) { location.assign(startVisit(clientId(), REDIRECT_URI, Date.now())); return; }
+  await (await authPort()).confirmAgain(); freshSignIn.value = Date.now();
+}
 async function finish(get: () => Promise<string>): Promise<void> {
   busy.value = true; signInError.value = '';
   try {
     const id = await get(), port = await authPort();
     await enter(id); if ((phase.value as Phase) !== 'ready') return;
-    connect(id, port); void syncNow();
+    freshSignIn.value = Date.now(); connect(id, port); void syncNow();
   } catch (e) {
     const port = await authPort().catch(() => null);
     signInError.value = port ? port.message(e) : "You're offline. Signing in needs the internet."; logEvent(`signin ${(e as { code?: string }).code ?? 'error'}`);
@@ -123,6 +130,11 @@ function clearNow(): Promise<void> {
     });
   })().finally(() => { clearing = null; });
   return clearing;
+}
+/** After everything was deleted: nothing of Jarvis stays on this device, not even its settings. */
+export async function wipeDevice(why: 'all' | 'account' | 'elsewhere'): Promise<void> {
+  useLog(null); const port = await authPort().catch(() => null); store?.close(); await store?.db.delete(); await port?.signOut().catch(() => {});
+  for (const k of Object.keys(localStorage)) if (k.startsWith('jarvis.')) localStorage.removeItem(k); writeLocal('farewell', why); history.replaceState(null, '', location.pathname); location.reload(); // a change of only the # part would not load again
 }
 export async function lock(): Promise<void> {
   writeLocal('locked', true); lockWarning.value = false; phase.value = 'locked'; store?.forget();

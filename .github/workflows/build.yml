@@ -54,18 +54,18 @@ jobs:
       - run: JAVA25="$JAVA_HOME/bin/java" npm run test:rules
 
   browser:
-    name: Browser tests (${{ matrix.browser }})
+    name: Browser tests (${{ matrix.browser }}, part ${{ matrix.part }} of 3)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container: { image: 'mcr.microsoft.com/playwright:v1.66.1-noble', options: --user root --ipc=host } # the browsers are already inside
-    strategy: { fail-fast: false, matrix: { browser: [chromium, webkit] } }
+    strategy: { fail-fast: false, matrix: { browser: [chromium, webkit], part: [1, 2, 3] } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
       - run: npm ci
       - run: npm run build:test
-      - run: npm run test:e2e -- --trace off --project=${{ matrix.browser }}
+      - run: npm run test:e2e -- --trace off --project=${{ matrix.browser }} --shard=${{ matrix.part }}/3
         env: { HOME: /root, JARVIS_WEBKIT: "${{ matrix.browser == 'webkit' && '1' || '' }}" }
 
   live:
@@ -99,7 +99,7 @@ jobs:
       - name: Rules first
         run: node tools/rules-first.mjs
       - name: Check and build with the five settings
-        run: node tools/check-settings.mjs && npm run build
+        run: node tools/check-settings.mjs && node tools/capabilities.mjs --check && npm run build
         env:
           VITE_FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
           VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.FIREBASE_AUTH_DOMAIN }}

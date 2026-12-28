@@ -11,7 +11,7 @@ import type { LogRow } from '../../data/db';
 import { save, store, today, useTypes } from '../shared/data';
 import { allAreas, areas, newArea, setSettings, settings } from '../shared/settings';
 import { addDays, localDay, localTime } from '../../rules/dates';
-import { dateShort, plain, plural } from '../../rules/format';
+import { dateShort, group, plain, plural } from '../../rules/format';
 
 export const MORE: [string, string, IconName, string][] = [
   ['calendar', 'Calendar', 'calendar', 'Week, month and backlog'], ['habits', 'Habits', 'repeat', 'Streaks and rest days'], ['mind/goals', 'Goals', 'target', 'What you are working towards'], ['mind/notes', 'Notes', 'file-text', 'Anything worth keeping'],
@@ -21,6 +21,8 @@ export const MORE: [string, string, IconName, string][] = [
 ];
 export const More = () => <><Headline main="Everything else." /><Card><nav aria-label="All areas" class="rows">{MORE.map(([p, t, i, d]) => <Item href={`#/${p}`} icon={i} title={t} detail={d} />)}</nav></Card></>;
 
+/** From the cost sheet: 455 for checks and repeats, and every record once per laptop sign-in. */
+const readsADay = (records: number): number => 455 + 2 * records;
 const KINDS: [DeviceKind, string][] = [['phone', 'Phone'], ['tablet', 'Tablet'], ['laptop', 'Laptop']];
 export function Settings() {
   const ready = useTypes(['settings', 'day']), [glass, setGlass] = useState<number | null>(null), [size, setSize] = useState<{ n: number; mb: number } | null>(null), [log, setLog] = useState<LogRow[] | null>(null);
@@ -36,8 +38,9 @@ export function Settings() {
         {!isInstalled() && <InstallHelp />}<Switch label="Single-key shortcuts" detail="On a keyboard. Press ? for the list" value={keysOn.value} onValue={setKeys} /></div></Card>
       <Card title="Sync" aside={<SyncNow />}><div class="stack-s"><p class="small muted">{sync?.lastDone.value ? `Last synced at ${localTime(new Date(sync.lastDone.value))}` : 'Not synced since Jarvis was opened'}</p><Item href="#/sync" icon="cloud-upload" title="Waiting entries" detail={store.attention.value ? `${store.attention.value} need attention` : plural(store.waiting.value, 'entry', 'entries')} />
         <div class="actions"><Button small icon="refresh-cw" onClick={() => void syncNow().then(() => toast(sync?.phase.value === 'idle' ? 'Synced.' : "Couldn't sync now. Your entries are saved here."))}>Sync now</Button><Button small icon="log-out" onClick={() => void signOut()}>Sign out</Button></div></div></Card>
-      <Card title="Use"><div class="rows"><Item icon="calendar-days" title={`${opened(7)} of the last 7 days`} detail={`${opened(30)} of the last 30. Days you opened Jarvis, shown only to you`} /><Item icon="layout-grid" title={size ? plural(size.n, 'record') : 'Counting…'} detail={size ? `About ${plain(size.mb, 1)} MB of the free 1,024 MB, with earlier versions` : ''} /></div></Card></div>
+      <Card title="Use"><div class="rows"><Item icon="calendar-days" title={`${opened(7)} of the last 7 days`} detail={`${opened(30)} of the last 30. Days you opened Jarvis, shown only to you`} /><Item icon="layout-grid" title={size ? plural(size.n, 'record') : 'Counting…'} detail={size ? `About ${plain(size.mb, 1)} MB of the free 1,024 MB, with earlier versions` : ''} />{size && <Item icon="cloud" title={`About ${group(readsADay(size.n))} reads a day`} detail={`${Math.round(readsADay(size.n) / 500)}% of the 50,000 that Google gives free each day. An estimate, with two laptop sign-ins a day`} />}</div>{size && size.n >= 15000 && <Remind>There are more than 15,000 records. In a year or two the laptop would need to load only recent years, or the free daily reads run out. That change is not in this version: see the notes for later in the project's documents.</Remind>}</Card></div>
     <div class="stack"><Card title="Set-up check"><SetupCheck /></Card>
+      <Card title="Your data"><div class="rows"><Item href="#/backup" icon="download" title="Backup and restore" detail="A file you keep" /><Item href="#/erase" icon="trash-2" title="Delete account and data" detail="Removes everything, after a backup" /></div></Card>
       <Card title="Privacy"><ul class="stack-s small">{PRIVACY.map(t => <li>{t}</li>)}</ul></Card>
       <Card title="About"><div class="stack-s small"><p>Version {__APP_VERSION__} ({__COMMIT__}), {dateShort(localDay(new Date(__BUILT_AT__)))} {__BUILT_AT__.slice(0, 4)}</p><p>Food values are typical or estimated. Labels, recipes and brands differ.</p><p>Includes Instrument Sans and Instrument Serif (SIL Open Font Licence) and Lucide icons (ISC licence).</p>
         <button type="button" class="link" onClick={() => void store.events().then(setLog)}>Technical list</button>{log && <><p class="muted">The last {log.length} technical events. Codes only, no records.</p><textarea class="in" readOnly rows={8} aria-label="Technical list" value={log.map(l => `${new Date(l.at).toISOString()} ${l.app} ${l.screen || 'home'} ${l.code}`).join('\n')} /><Button small icon="copy" onClick={() => void navigator.clipboard?.writeText(log.map(l => `${new Date(l.at).toISOString()} ${l.app} ${l.screen || 'home'} ${l.code}`).join('\n')).then(() => toast('Copied.'))}>Copy</Button></>}</div></Card></div>

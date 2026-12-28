@@ -35,6 +35,9 @@ Handoff `JRV-A1-20261228-001`, package `JRV-A2-20261228-001`. Decisions from the
 | B-29 | The weekly letter is written on the first look after Monday and saved at once | "Never changes later" needs a fixed moment. A week without any entry gets no letter |
 | B-30 | One vision board a year | Its address stays the same on all devices |
 | B-31 | In the balance wheel today counts for a habit only once it is ticked | Otherwise every morning would lower the figure |
+| B-32 | Sets of records are numbered (`main`, `s1`, `s2`) | A restore or "Delete everything" finds every set without a list, also after a break |
+| B-33 | A device that has synced before never begins a new store when the cloud is empty | It would otherwise bring back what was deleted on another device. It shows the last copy and asks |
+| B-34 | Deleting everything needs a Google sign-in from the same run of the app, not older than 10 minutes | Someone holding an unlocked phone can't do it |
 
 ## Known rare case
 

@@ -4,9 +4,11 @@ import type { IconName } from '../../design/icon';
 import { Button } from '../../design/ui';
 import type { Prompt } from '../../rules/prompts';
 import { addDays, FIRST_DAY, weekStart } from '../../rules/dates';
-import { dateMid, dateMonth, dateYear, plural, rupees } from '../../rules/format';
+import { dateMid, dateMonth, dateYear, joinAnd, plural, rupees } from '../../rules/format';
 import { dateSoon, expiryStep } from '../../rules/mind';
 import { letterDue, letterOf } from '../views/letter';
+import { backupDue } from '../system/backup-due';
+import { settings } from '../shared/settings';
 import { emisToBill, unpaidBills } from '../../rules/book';
 import { openEmi, openIncomeDue, openPay } from '../money/forms';
 import { store } from '../../app/boot';
@@ -32,4 +34,10 @@ function profile(day: string): HomePrompt[] {
   return out;
 }
 function letter(day: string): HomePrompt[] { const w = letterDue(day); return w && !letterOf(w) ? [{ key: `letter:${w}`, order: 12, icon: 'mail', text: "Last week's letter is ready.", action: <a class="btn small main" href="#/views/letter">Read it</a> }] : []; }
-export const morePrompts = (day: string): HomePrompt[] => [...money(day), ...body(day), ...profile(day), ...letter(day)];
+function backup(day: string): HomePrompt[] { const b = backupDue(day); return b ? [{ key: `backup:${b.last ?? 'first'}:${b.round}`, order: 7, icon: 'download', text: b.last ? `The last backup was on ${dateYear(b.last)}.` : 'There is no backup yet.', action: <a class="btn small main" href="#/backup">Back up now</a> }] : []; }
+/** What is still missing after the first steps, one line, gone when dismissed. */
+function setup(): HomePrompt[] {
+  if (settings().setupDone) return []; const acc = accounts().length > 0, left: [string, string][] = [...(!acc ? [['an account', '#/money/accounts']] : !store.all('incomePlan').length ? [['your income date', '#/money/accounts']] : []), ...(!store.all('habit').length ? [['a habit', '#/habits']] : []), ...(!settings().topGoalId ? [['a top goal', '#/mind/goals']] : [])] as [string, string][]; const some = acc || store.all('task').length + store.all('habit').length > 0;
+  return some && left.length ? [{ key: `setup:${left.map(l => l[0]).join()}`, order: 13, icon: 'list-checks', text: `Still to set up: ${joinAnd(left.map(l => l[0]))}.`, action: <a class="btn small main" href={left[0]![1]}>Open</a> }] : [];
+}
+export const morePrompts = (day: string): HomePrompt[] => [...money(day), ...body(day), ...profile(day), ...letter(day), ...backup(day), ...setup()];

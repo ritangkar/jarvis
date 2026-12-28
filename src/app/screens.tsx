@@ -13,6 +13,7 @@ type Load = () => Promise<ComponentType<{ parts: string[] }>>;
 const day = () => import('../areas/day/index');
 const system = () => import('../areas/system/index');
 const PAGES: Record<string, Load> = {
+  backup: async () => (await import('../areas/system/backup')).BackupPage, erase: async () => (await import('../areas/system/backup')).Erase,
   views: async () => (await import('../areas/views/index')).Views, search: async () => (await import('../areas/search/index')).Search,
   work: async () => (await import('../areas/work/index')).Work, handoff: async () => (await import('../areas/handoff/index')).Handoff, capabilities: async () => (await import('../areas/handoff/capabilities')).Capabilities,
   mind: async () => (await import('../areas/mind/index')).Mind, profile: async () => (await import('../areas/profile/index')).Profile,

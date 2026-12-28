@@ -91,3 +91,17 @@ FR-VIS-01 to 05, FR-SYS-15 and FR-SYS-16: **Tested with limitations** (each acce
 | Board by keyboard, mouse and touch, and on a second device | Tested successfully |
 
 Found by looking at the screens, not by a test: labels of the wheel and the goal map had no theme colour. Fixed; the screen tests now check every drawn label.
+
+## Part 11, backup, restore, deleting (28 December 2026)
+
+FR-SYS-06, 07, 08, 10 and NFR-04, NFR-13: **Tested with limitations** (stand-in for Google sign-in; the database rules are the real ones, in Google's emulator).
+
+| Check | Result |
+|---|---|
+| Export, then restore into an empty account: identical records and versions, all 53 types | Tested successfully, also under the real rules |
+| Restore broken off at every step, by lost connection, daily limit or a lost answer: nothing changes, and it can be continued | Tested successfully |
+| Changed, cut, foreign, newer or invalid files | Refused with a reason |
+| Go back to before the restore; the old set is removed after 7 days | Tested successfully |
+| Delete everything, broken off again and again: nothing left in any set, and another device brings nothing back | Tested successfully, also under the real rules |
+| Private words in web addresses, the technical list or requests | None found |
+| A script typed into records | Shown as text, never run |

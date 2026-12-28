@@ -11,6 +11,8 @@ import { JarvisDb } from '../../src/data/db';
 import { Store, type Op } from '../../src/data/store';
 import { Sync } from '../../src/data/sync';
 import { TYPES, type RecType } from '../../src/data/schema.gen';
+import { makeBackup } from '../../src/data/backup';
+import { begin, carryOn, eraseCloud, goBack } from '../../src/data/restore';
 import { SAMPLES } from '../samples';
 
 const OWNER = 'ownerUid123', PROJECT = 'demo-roundtrip', apps: FirebaseApp[] = []; let env: RulesTestEnvironment, n = 0;
@@ -43,4 +45,13 @@ test('FR-SYS-05 FR-SYS-14: edits on two devices, an atomic group, the bin and ol
 });
 test('FR-SYS-02: another account is refused and its entry stays on its own device', async () => {
   const s = device('stranger99'); await s.store.add('task', { title: 'x' }); await s.sync.run(); expect([s.sync.phase.value, s.store.waiting.value]).toEqual(['refused', 1]);
+});
+test('FR-SYS-06 FR-SYS-07 FR-SYS-10: backup, restore, going back and deleting everything under the real rules', async () => {
+  await env.clearFirestore(); const a = device(), types = Object.keys(TYPES) as RecType[]; await a.store.commit(types.map(t => ({ put: { type: t, day: '2027-01-08', data: SAMPLES[t] } } as unknown as Op))); const t = await a.store.add('txn', { kind: 'expense', amount: 5000 }, '2027-01-08'); await a.sync.run(); await a.store.edit('txn', t.ids[0]!, x => ({ ...x, amount: 6000 })); const g = await a.store.add('task', { title: 'gone' }); await a.sync.run(); await a.store.remove(g.ids[0]!); await a.sync.run(); expect(a.store.waiting.value).toBe(0);
+  const back = (await makeBackup(a.store, a.cloud)).backup; expect(back.versions.length).toBeGreaterThan(0); await a.store.add('task', { title: 'after' }); await a.sync.run(); await begin(a.store, a.cloud, back); await carryOn(a.store, a.cloud, a.sync, () => {}); expect((await a.cloud.state())!.activeSet).toBe('s1'); expect((await makeBackup(a.store, a.cloud)).backup.checksum).toBe(back.checksum);
+  const b = device(); await b.sync.run(); expect((await makeBackup(b.store, b.cloud)).backup.checksum).toBe(back.checksum); await goBack(a.store, a.cloud, a.sync); expect((await a.store.db.records.toArray()).some(r => (r.data as { title?: string }).title === 'after')).toBe(true);
+  await eraseCloud(a.cloud, () => {}); expect(await a.cloud.state()).toBeNull(); for (const s of ['main', 's1', 's2']) expect(await a.cloud.isEmpty(s)).toBe(true); await b.store.add('task', { title: 'late' }); await b.sync.run(); expect(b.sync.phase.value).toBe('gone'); expect(await a.cloud.isEmpty('s1')).toBe(true);
+}, 60_000);
+test('FR-SYS-07 FR-SYS-02: nobody else can restore or delete, and living records of the set in use can\'t be removed', async () => {
+  await env.clearFirestore(); const a = device(), x = device('someoneElse'); const t = await a.store.add('task', { title: 'mine' }); await a.sync.run(); const theirs = new FirestoreCloud((x.cloud as unknown as { fs: never }).fs, OWNER); for (const f of [() => theirs.setState({ schema: 1, activeSet: 's1', deleting: true }), () => theirs.clearSet('main'), () => theirs.dropState(), () => theirs.isEmpty('main')]) await expect(f()).rejects.toMatchObject({ code: 'refused' }); await expect(a.cloud.clearSet('main')).rejects.toMatchObject({ code: 'refused' }); await expect(a.cloud.dropState()).rejects.toMatchObject({ code: 'refused' }); expect(await a.cloud.isEmpty('main')).toBe(false); expect(t.ids).toHaveLength(1);
 });

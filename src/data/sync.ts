@@ -4,10 +4,12 @@ import { signal } from '@preact/signals';
 import { SCHEMA_VERSION, TYPES } from './schema.gen';
 import type { AnyRec, OutItem, Version } from './db';
 import { applyPaths, mergeOut, type MergeResult } from './merge';
-import { CloudError, type Cloud, type CloudCode, type MetaState } from './cloud';
+import { CloudError, setName, setNo, type Cloud, type CloudCode, type MetaState } from './cloud';
 import { linkIdsOf, type Store } from './store';
 
-export type SyncPhase = 'idle' | 'working' | CloudCode | 'update' | 'never';
+/** deleting: everything is being removed. gone: it was removed from another device. */
+export type SyncPhase = 'idle' | 'working' | CloudCode | 'update' | 'never' | 'deleting' | 'gone';
+export const KEEP_OLD_SET = 7 * 864e5;
 const DAY = 864e5, OVERLAP = 60_000, LONG_AWAY = 25 * DAY;
 class SetChanged extends Error {}
 
@@ -32,8 +34,10 @@ export class Sync {
   private async round(): Promise<void> {
     this.phase.value = 'working';
     try {
-      const meta = await this.cloud.state({ schema: SCHEMA_VERSION, activeSet: 'main', deleting: false });
-      if (!meta) throw new CloudError('other', 'no state');
+      // Only a device that never synced may begin a new store: otherwise it would bring back what was deleted elsewhere.
+      const meta = await this.cloud.state(await this.store.kv<string>('set') === undefined ? { schema: SCHEMA_VERSION, activeSet: 'main', deleting: false } : undefined);
+      if (!meta) { this.phase.value = 'gone'; return; }
+      if (meta.deleting) { this.phase.value = 'deleting'; return; }
       if (meta.schema > SCHEMA_VERSION) { this.phase.value = 'update'; return; } // an older app must not write newer data
       const set = await this.store.kv<string>('set'), last = await this.store.kv<number>('lastSync');
       const away = last !== undefined && this.store.env.now() - last > LONG_AWAY;
@@ -41,7 +45,7 @@ export class Sync {
       if ((set !== undefined && set !== meta.activeSet) || away) await this.startOver();
       await this.store.setKv('set', meta.activeSet);
       await this.receive(meta.activeSet);
-      await this.purge(meta.activeSet);
+      await this.purge(meta.activeSet); await this.dropOldSets(meta);
       const now = this.store.env.now();
       await this.store.setKv('lastSync', now); this.lastDone.value = now; this.phase.value = 'idle';
     } catch (e) {
@@ -161,6 +165,12 @@ export class Sync {
     const year = env.now() - 366 * DAY;
     const stale = (await db.versions.where('editedAt').below(year).filter(v => TYPES[v.type].versions !== 'forever').limit(200).primaryKeys());
     if (stale.length) { await this.cloud.dropVersions(set, stale); await db.versions.bulkDelete(stale); }
+  }
+
+  /** What was replaced by a restore is kept for 7 days, then removed. Looked at once a day. Starting a restore renews the date, so one under way is safe. */
+  private async dropOldSets(meta: MetaState): Promise<void> {
+    const now = this.store.env.now(), seen = await this.store.kv<number>('setsSeen') ?? 0; if (now - seen < DAY || meta.changedAt === undefined || now - meta.changedAt < KEEP_OLD_SET) return;
+    const at = setNo(meta.activeSet); for (let n = 0; n <= at + 1; n++) if (n !== at && !(await this.cloud.isEmpty(setName(n)))) await this.cloud.clearSet(setName(n)); await this.store.setKv('setsSeen', now);
   }
 
   /** Earlier copies that only the cloud has, for example on a new phone. */

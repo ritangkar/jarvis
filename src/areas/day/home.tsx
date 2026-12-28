@@ -1,7 +1,7 @@
 // Home (FR-DAY-01): the sentence, four figures, prompts, plan, habits. Areas that come later join through facts.ts.
 import { useEffect, useRef } from 'preact/hooks';
 import { Button, Card, Headline, Loading, openForms, PromptCard, StatCard } from '../../design/ui';
-import { nowMs, online, store, sync, today } from '../../app/boot';
+import { nowMs, online, store, sync, today, wipeDevice } from '../../app/boot';
 import { href } from '../../app/router';
 import { HeadActions, SyncNow } from '../../app/shell';
 import { addDays, FIRST_DAY, isDate, localTime } from '../../rules/dates';
@@ -49,7 +49,7 @@ export function Home() {
   const f = facts(day), line = dayHeadline(f), left = leftovers(day, planData());
   const plan = <><DayPlan day={day} /><Extras day={day} /><HabitsCard day={day} /><MedsCard day={day} /><CheckinCard day={day} /><JournalCard day={day} /></>;
   return <><Headline date={<>{dateLong(day)}<SyncNow /></>} main={line.main} second={line.second} actions={<HeadActions />} />
-    {!online.value && <p class="note-line">You're offline. Everything you log is saved here and will sync later.</p>}{online.value && sync?.phase.value === 'quota' && <p class="note-line">Google's free daily limit is used up. Your entries are saved on this device and will sync after it resets.</p>}
+    {!online.value && <p class="note-line">You're offline. Everything you log is saved here and will sync later.</p>}{['deleting', 'gone'].includes(sync?.phase.value ?? '') && <GoneCard />}{online.value && sync?.phase.value === 'quota' && <p class="note-line">Google's free daily limit is used up. Your entries are saved on this device and will sync after it resets.</p>}
     <div class="cols"><div class="stack"><Figures day={day} /><Prompts day={day} />{!f.anything && !settings().setupDone && <FirstSteps />}{left.length > 0 && dayOf(day).planned && <Card title="Left over" aside={String(left.length)}><LeftoverRows list={left} /></Card>}{!dayOf(day).planned && worthPlanning(day) && <Button icon="list-checks" onClick={openPlanning}>Plan the day</Button>}</div>
       {wide.value ? <><Card title="Timeline" aside={<a class="link" href={href('calendar')}>Calendar</a>}><Timeline days={[day]} /></Card><div class="stack">{plan}</div></> : <div class="stack">{plan}</div>}</div></>;
 }
@@ -67,6 +67,8 @@ function FoodStat({ day }: { day: string }) {
   const k = kcalOn(day), w = waterOn(day), t = targets(day), water = w === null ? 'No water yet' : t?.waterMl ? `Water ${plain(w / 1000, 2)} of ${litres(t.waterMl)}` : `${litres(w)} of water`;
   return <StatCard href={href('body/food')} value={k ? sayTotal(k) : '–'} label={`${k ? (t?.kcal ? `of ${group(t.kcal)} kcal. ` : 'kcal. ') : 'No food yet. '}${water}`} ring={k && t?.kcal ? k.sum / t.kcal : w !== null && t?.waterMl ? w / t.waterMl : null} colour="var(--ok)" />;
 }
+/** Everything was deleted from another device. What is still here goes only when the user says so. */
+const GoneCard = () => <Card title="Your records were deleted from another device"><p>What you see is the last copy on this device. It can't be synced any more.</p><div class="actions foot"><a class="btn" href={href('backup')}>Download it first</a><Button kind="danger" onClick={() => void wipeDevice('elsewhere')}>Clear this device</Button></div></Card>;
 function GoalStat() {
   const g = goals().find(x => x.id === settings().topGoalId), p = g ? progress(g) : null; if (!g) return <StatCard href={href('mind/goals')} value="–" label="Choose a top goal" ring={null} colour="var(--warn)" />;
   return <StatCard href={href(`mind/goals/${g.id}`)} value={p === null ? '–' : pct(p)} label={p === null ? `${g.data.title}. ${sayProgress(p, g)}` : g.data.title} ring={p} colour="var(--warn)" />;

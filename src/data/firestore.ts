@@ -1,7 +1,7 @@
 // The real cloud: Cloud Firestore through the small "lite" library. Only this file and auth/ import Firebase.
 import type { FirebaseApp } from 'firebase/app';
 import {
-  collection, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore, limit, orderBy, query, runTransaction, serverTimestamp, setDoc,
+  collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs, getFirestore, limit, orderBy, query, runTransaction, serverTimestamp, setDoc,
   startAfter, Timestamp, where, writeBatch, type DocumentData, type Firestore, type QueryDocumentSnapshot, type Transaction,
 } from 'firebase/firestore/lite';
 import type { AnyRec, Version } from './db';
@@ -40,11 +40,11 @@ export class FirestoreCloud implements Cloud {
   state(create?: MetaState): Promise<MetaState | null> {
     return wrap(async () => {
       const s = await getDoc(this.meta());
-      if (s.exists()) { const d = s.data(); return { schema: d.schema, activeSet: d.activeSet, deleting: d.deleting }; }
+      if (s.exists()) { const d = s.data(); return { schema: d.schema, activeSet: d.activeSet, deleting: d.deleting, changedAt: d.changedAt?.toMillis?.() }; }
       if (!create) return null;
       return runTransaction(this.fs, async tx => { // two devices may both be first
         const again = await tx.get(this.meta());
-        if (again.exists()) { const d = again.data(); return { schema: d.schema, activeSet: d.activeSet, deleting: d.deleting }; }
+        if (again.exists()) { const d = again.data(); return { schema: d.schema, activeSet: d.activeSet, deleting: d.deleting, changedAt: d.changedAt?.toMillis?.() }; }
         tx.set(this.meta(), { ...create, changedAt: serverTimestamp() }); return create;
       });
     });
@@ -87,6 +87,12 @@ export class FirestoreCloud implements Cloud {
     await this.inBatches(recs, (b, r) => b.set(doc(this.recs(set), r.id), { ...plain(r), syncedAt: serverTimestamp() }));
     await this.inBatches(versions, (b, v) => b.set(doc(this.vers(set), v.opId), { ...plain(v), syncedAt: serverTimestamp() }));
   }
-  /** Set names are kept by the app in the device store and in meta/state; the lite library cannot list them. */
-  async sets(): Promise<string[]> { const s = await this.state(); return s ? [s.activeSet] : []; }
+  async isEmpty(set: string): Promise<boolean> { for (const c of [this.recs(set), this.vers(set)]) if (!(await wrap(() => getDocs(query(c, limit(1))))).empty) return false; return true; }
+  async clearSet(set: string, tick?: (removed: number) => void): Promise<void> {
+    let n = 0; for (const c of [this.recs(set), this.vers(set)]) for (;;) {
+      const snap = await wrap(() => getDocs(query(c, limit(BATCH)))); if (snap.empty) break;
+      await wrap(() => { const b = writeBatch(this.fs); snap.docs.forEach(d => b.delete(d.ref)); return b.commit(); }); n += snap.size; tick?.(n);
+    }
+  }
+  dropState(): Promise<void> { return wrap(() => deleteDoc(this.meta())); }
 }
