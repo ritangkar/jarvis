@@ -4,15 +4,17 @@ Replaces the colours, the navigation and the Today screen of `docs/v2/DESIGN.md`
 
 ## Colour (`src/design/tokens.css`)
 
-| Role | Light | Dark | Used for |
+| Role | Light (stone) | Dark (steel) | Used for |
 |---|---|---|---|
-| Page `--bg` | `#ECE9E3` | `#161412` | warm stone |
-| Card `--card` | `#FBFAF7` | `#201E1B` | one style, no border, no shadow |
-| Sunk `--sunk` | `#F1EEE8` | `#2B2824` | fields and quiet buttons in a card |
-| Text `--ink`, `--sec`, `--muted` | `#25221E` `#47433D` `#5D5850` | `#F0EDE8` `#CBC6BE` `#ADA79D` | charcoal, all of the same warm hue |
-| Brick `--btn`, `--now` | `#8C3A25` | `#E08B70`, `#EE967C` | the one thing to press, and now. Nothing else |
+| Page `--bg` | `#F1EFEB` | `#0D1012` | |
+| Card `--card` | `#FFFEFC` | `#161B1E` | one style, with a hairline of light (`--edge`) |
+| Sunk `--sunk` | `#F4F2EE` | `#20272B` | fields, quiet buttons, the square behind an icon |
+| Text `--ink`, `--sec`, `--muted` | `#25221E` `#47433D` `#5D5850` | `#EFF2F3` `#C5CDD1` `#99A5AB` | one hue inside each theme |
+| Brick `--btn`, `--now` | `#8C3A25` | `#B34C31`, `#F0957A` | the one thing to press, and now. Nothing else |
 | Steel `--accent`, `--pick` | `#2B424C` | `#C9D8DD` | what was chosen, ticked or measured |
 | `--ok` `--warn` `--over` | `#1F5A40` `#6E460E` `#8A1C33` | `#8FD3AE` `#E9BE80` `#F4A3AE` | always with words |
+
+Dark was warm grey in 4.0. The owner found it cheap, and rightly: warm grey turns muddy near black. 4.1 went back to steel.
 
 Every text pair reaches 4.5:1 and every control 3:1 (`tests/unit/contrast.test.ts`).
 
@@ -46,6 +48,14 @@ In this order, which the owner can change in Settings: focus, at a glance, daily
 | `LineChart expectedFrom` | `charts.tsx` | dotted line and the words "Expected, not logged" |
 | `PlanRow say, extra` | `plan-view.tsx` | the same task row in Focus and in the plan |
 | Quick actions by area | `command.tsx` | four that fit the area and the everyday four |
+
+## Rows and cells (4.1)
+
+- A row that opens a form ends with a pencil, one that leads to a page with an arrow. A row with neither does nothing.
+- All areas: one card for each area, two even columns, icon, name and one live fact of up to 16 letters. Always an even number, so no card has a hole.
+- Loose words are never links. What can be pressed has a shape, an icon or a mark.
+- One brick button on a screen; in lists the same action is quiet.
+- Corners are continuous, with a larger radius where the browser draws them.
 
 ## Where two of the owner's rules met
 

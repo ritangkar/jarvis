@@ -8,6 +8,7 @@ import { TYPES, type RecType } from '../../data/schema.gen';
 import type { CustomField, EvidenceRef, Fx, Step } from '../../data/shapes';
 import { newId, randomId, type Op } from '../../data/store';
 import { store, today } from '../../app/boot';
+import { go } from '../../app/router';
 import { CURRENCIES, toRupees } from '../../rules/ahead';
 import { group, plural, rupees } from '../../rules/format';
 import { MAX_BYTES, smallCopy } from '../views/picture';
@@ -38,7 +39,7 @@ const blobOf = (r: Rec<'image'>): Blob => { const s = atob(r.data.b64), a = new 
 export function download(name: string, body: Blob | string, type = 'text/plain'): void { const a = document.createElement('a'); a.href = URL.createObjectURL(typeof body === 'string' ? new Blob([body], { type: `${type};charset=utf-8` }) : body); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 120_000); }
 export function FileRows({ ids, onDrop }: { ids?: string[]; onDrop?: (id: string) => void }) {
   const l = useFiles(ids); if (!ids?.length) return null; if (!l) return <Loading rows={1} />;
-  return <div class="rows">{ids.map((id, i) => { const r = l.find(x => x.id === id), pdf = r?.data.mime === 'application/pdf', name = r?.data.name ?? `Copy ${i + 1}`; return r ? <div class="rowx" key={id}><div class="grow"><Item onClick={() => (pdf ? download(name, blobOf(r)) : openSheet(() => <Sheet wide title={name} onClose={closeSheet} footer={<Button icon="download" onClick={() => download(name, blobOf(r))}>Download</Button>}><img class="shot" src={`data:${r.data.mime};base64,${r.data.b64}`} alt={name} /></Sheet>))} icon={pdf ? 'file-text' : 'image'} title={name} detail={`${pdf ? 'PDF' : 'Picture'}, ${group(Math.round((r.data.b64.length * 0.75) / 1024))} KB`} /></div>{onDrop && <IconButton label={`Remove ${name}`} icon="x" onClick={() => onDrop(id)} />}</div> : <p class="small muted" key={id}>{`Copy ${i + 1} is not on this device.`}</p>; })}</div>;
+  return <div class="rows">{ids.map((id, i) => { const r = l.find(x => x.id === id), pdf = r?.data.mime === 'application/pdf', name = r?.data.name ?? `Copy ${i + 1}`; return r ? <div class="rowx" key={id}><div class="grow"><Item cue="open" onClick={() => (pdf ? download(name, blobOf(r)) : openSheet(() => <Sheet wide title={name} onClose={closeSheet} footer={<Button icon="download" onClick={() => download(name, blobOf(r))}>Download</Button>}><img class="shot" src={`data:${r.data.mime};base64,${r.data.b64}`} alt={name} /></Sheet>))} icon={pdf ? 'file-text' : 'image'} title={name} detail={`${pdf ? 'PDF' : 'Picture'}, ${group(Math.round((r.data.b64.length * 0.75) / 1024))} KB`} /></div>{onDrop && <IconButton label={`Remove ${name}`} icon="x" onClick={() => onDrop(id)} />}</div> : <p class="small muted" key={id}>{`Copy ${i + 1} is not on this device.`}</p>; })}</div>;
 }
 
 // ---------- words and lines ----------
@@ -103,3 +104,8 @@ function Bulk({ title, rows, acts }: { title: string; rows: BulkRow[]; acts: Bul
       <div class="rows">{shown.map(r => <TickRow key={r.id} done={on.has(r.id)} title={<span class="keep">{r.title}</span>} label={r.title} detail={r.detail} right={r.value} onToggle={() => setOn(s => { const x = new Set(s); if (x.has(r.id)) x.delete(r.id); else x.add(r.id); return x; })} />)}</div>{list.length > shown.length && <p class="small muted">The first 200 of {list.length}. Search to see others.</p>}</>}</Sheet>;
 }
 export { AmountField };
+/** Beside every "Edit" on a record's own page. It goes to the bin at once, and Undo brings it back. */
+export function RemoveButton({ id, to, small }: { id: string; to?: string; small?: boolean }) {
+  const drop = (): void => { const r = (Object.keys(TYPES) as RecType[]).flatMap(t => store.withBin(t) as AnyRec[]).find(x => x.id === id); void save(store.remove(id), `${r ? titleOf(r) : 'It'} moved to the bin.`).then(d => { if (d && to) go(to); }); };
+  return <Button small={small} icon="trash-2" kind="danger" onClick={drop}>Delete</Button>;
+}

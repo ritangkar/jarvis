@@ -1,3 +1,5 @@
+import { saves } from '../../src/rules/insight';
+import { freeIn, goalState, heldIn, twinId } from '../../src/rules/book';
 import { expect, test } from 'vitest';
 import { ALL_PAGES, KEYS, MODULES, pageName, placeOf } from '../../src/app/map';
 import { greeting, marks, nextUp, running, type Mark } from '../../src/rules/strip';
@@ -15,4 +17,17 @@ test('V4-7 what is on now and what comes next', () => {
 test('V4-7 a mark knows the record it stands for, and an appointment from a task', () => {
   const at = new Date(2027, 1, 10, 9, 0).getTime(), l = marks({ day: '2027-02-10', today: '2027-02-10', now: 600, items: [{ id: 'series_1', occ: '2027-02-10', kind: 'series', title: 'Run', time: '07:00', done: false, steps: [] }, { id: 'appointment_1', kind: 'appointment', title: 'Dentist', time: '16:00', done: false, steps: [] }] as never, money: [{ date: '2027-02-10', at, amount: 100, name: 'Tea', id: 'txn_1' }] });
   expect(l.map(x => [x.id, x.occ, x.appt])).toEqual([['series_1', '2027-02-10', undefined], ['txn_1', undefined, undefined], ['appointment_1', undefined, true]]);
+});
+
+const al = (id: string, day: string, d: object) => ({ id, day, createdAt: 1, data: { goalId: 'g', ...d } }) as never;
+test('V4.1 money for a goal can stand in a fund or deposit: it counts as saved, but not as new money of this period', () => {
+  const g = { id: 'g', day: null, createdAt: 1, data: { name: 'Emergency', target: 100000, planned: 20000, status: 'active' } } as never;
+  const fd = al('1', '2027-02-05', { kind: 'setAside', amount: 60000, account: 'asset_fd' }), bank = al('2', '2027-02-06', { kind: 'setAside', amount: 5000, account: 'account_b' }), s = goalState(g, [fd, bank], '2027-02-01');
+  expect([s.saved, s.inPeriod, s.plannedNow, s.reserved]).toEqual([65000, 5000, 20000, { asset_fd: 60000, account_b: 5000 }]); expect(saves([fd, bank], 'g')).toEqual([{ day: '2027-02-06', amount: 5000 }]);
+  // Moved from the bank into the deposit: saved and the period stay the same.
+  const moved = [fd, bank, al('3', '2027-02-07', { kind: 'release', amount: 5000, account: 'account_b', txnId: 't' }), al('4', '2027-02-07', { kind: 'setAside', amount: 5000, account: 'asset_fd', txnId: 't' })], m = goalState(g, moved, '2027-02-01'); expect([m.saved, m.inPeriod, m.reserved]).toEqual([65000, 5000, { asset_fd: 65000, account_b: 0 }]);
+});
+test('V4.1 one deposit can serve several goals, never beyond its value', () => {
+  const l = [al('1', '2027-02-05', { kind: 'setAside', amount: 60000, account: 'asset_fd' }), { id: '2', day: '2027-02-05', createdAt: 1, data: { goalId: 'h', kind: 'setAside', amount: 30000, account: 'asset_fd' } } as never]; expect(heldIn(l, 'asset_fd')).toBe(90000); expect(freeIn(100000, l, 'asset_fd')).toBe(10000); expect(freeIn(80000, l, 'asset_fd')).toBe(0);
+  expect([twinId('txn_swap_a1_out'), twinId('txn_swap_a1_in'), twinId('txn_a1')]).toEqual(['txn_swap_a1_in', 'txn_swap_a1_out', null]);
 });

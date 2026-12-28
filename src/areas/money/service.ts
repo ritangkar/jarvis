@@ -5,7 +5,7 @@ import type { Done, Op } from '../../data/store';
 import { newId } from '../../data/store';
 import type { IconName } from '../../design/icon';
 import { store, today } from '../../app/boot';
-import { accountsOf, entries, goalState, ledger, nextIncome, safeView, type Book, type Cat, type DueItem, type Entry, type SafeView } from '../../rules/book';
+import { accountsOf, assetState, entries, goalState, isAsset, ledger, twinId, nextIncome, safeView, type Book, type Cat, type DueItem, type Entry, type SafeView } from '../../rules/book';
 import { balances } from '../../rules/money';
 import { FEES, FIRST_CATEGORIES, OTHER } from '../../rules/keywords';
 import { addDays } from '../../rules/dates';
@@ -16,6 +16,11 @@ export const view = (day = today.value): SafeView => safeView(book(), day);
 export const history = (): Entry[] => entries({ txns: store.all('txn') });
 export const accounts = (archived = false) => store.all('account').filter(a => Boolean(a.data.archived) === archived).sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0) || a.createdAt - b.createdAt);
 export const accountName = (id: string | null | undefined): string => store.find('account', id)?.data.name ?? 'No account';
+/** Funds, deposits and other things of value that count in net worth. Money lent to a person is not among them. */
+export const assets = () => store.all('asset').filter(a => !a.data.archived && a.data.kind !== 'lent').sort((a, b) => a.data.name.localeCompare(b.data.name));
+export const assetValue = (id: string): number => assetState(id, { valuations: store.all('valuation'), txns: store.all('txn') }, today.value).value;
+export const KIND_NAMES: Record<string, string> = { fund: 'Mutual fund', fd: 'Fixed deposit', rd: 'Recurring deposit', deposit: 'Other deposit', shares: 'Shares', retirement: 'Retirement', gold: 'Gold', property: 'Property', other: 'Other' };
+export const placeName = (id: string | null | undefined): string => (isAsset(id) ? store.find('asset', id)?.data.name ?? 'Removed investment' : accountName(id));
 export const balanceNow = (): Record<string, number> => { const b = book(); return balances(accountsOf(b), ledger(b), today.value); };
 export const defaultAccount = (): string => { const a = accounts(); return (a.find(x => x.data.isDefault) ?? a.find(x => x.data.everyday) ?? a[0])?.id ?? ''; };
 export const isEveryday = (id: string | null | undefined): boolean => { const a = store.find('account', id)?.data; return Boolean(a?.everyday && a.type !== 'card' && !a.archived); };
@@ -54,7 +59,7 @@ export const emiOp = (e: { id: string; due: string; card: string; name: string }
 
 /** Taking an entry away also takes back what hangs on it: goal money and the income month. */
 export function removeOps(id: string): Op[] {
-  const ops: Op[] = [{ bin: id }]; for (const a of store.all('allocation')) if (a.data.txnId === id) ops.push({ bin: a.id });
+  const ops: Op[] = [{ bin: id }], twin = twinId(id); if (twin && store.find('txn', twin)?.deletedAt === null) ops.push({ bin: twin }); for (const a of store.all('allocation')) if (a.data.txnId === id) ops.push({ bin: a.id });
   for (const p of store.all('incomePlan')) { const m = Object.entries(p.data.satisfied ?? {}).find(([, s]) => s.txnId === id)?.[0]; if (m) ops.push({ edit: p.id, change: ((d: { satisfied?: object }) => ({ ...d, satisfied: Object.fromEntries(Object.entries(d.satisfied ?? {}).filter(([k]) => k !== m)) })) as never }); }
   return ops;
 }
@@ -72,6 +77,19 @@ export const releaseOps = (goal: string, amount: number, account: string, day: s
 /** Money that was not set aside before is set aside in the same step, so the goal counts it once. */
 export function moveOps(goal: string, amount: number, from: string, to: string, day: string): Op[] {
   const held = Math.max(0, goalNow(goal).reserved[from] ?? 0), id = newId('txn'), more = Math.max(0, amount - held); return [...(more ? asideOps(goal, more, from, day) : []), txnOp({ kind: 'transfer', amount, from, to, goalId: goal, note: store.find('savingsGoal', goal)?.data.name }, day, id), alloc(goal, 'moved', amount, day, from, id)];
+}
+/** Into or out of an investment. The goal's money follows it, so what is saved stays the same and is counted once. */
+export function moveAssetOps(goal: string, amount: number, from: string, to: string, day: string): Op[] {
+  const held = Math.max(0, goalNow(goal).reserved[from] ?? 0), id = newId('txn'), more = Math.max(0, amount - held), note = store.find('savingsGoal', goal)?.data.name, into = isAsset(to);
+  return [...(more ? asideOps(goal, more, from, day) : []), txnOp({ kind: into ? 'invest' : 'divest', amount, ...(into ? { from, assetId: to } : { to, assetId: from }), goalId: goal, note }, day, id), alloc(goal, 'release', amount, day, from, id), alloc(goal, 'setAside', amount, day, to, id)];
+}
+/** Paid from an investment: it is taken out into an account and spent there. */
+export function spendAssetOps(goal: string, amount: number, asset: string, account: string, cat: string, note: string, day: string): Op[] {
+  const id = newId('txn'); return [txnOp({ kind: 'divest', amount, to: account, assetId: asset, goalId: goal, note }, day), txnOp({ kind: 'expense', amount, from: account, category: cat, note, goalId: goal, settles: true }, day, id), alloc(goal, 'spent', amount, day, asset, id)];
+}
+/** From one investment into another. No account is touched. */
+export function swapOps(from: string, to: string, amount: number, day: string): Op[] {
+  const key = newId('txn').slice(4); return [txnOp({ kind: 'divest', amount, assetId: from, note: `To ${placeName(to)}` }, day, `txn_swap_${key}_out`), txnOp({ kind: 'invest', amount, assetId: to, note: `From ${placeName(from)}` }, day, `txn_swap_${key}_in`)];
 }
 export function spendOps(goal: string, amount: number, from: string, cat: string, note: string, day: string): Op[] {
   const held = Math.max(0, goalNow(goal).reserved[from] ?? 0), part = Math.min(amount, held), rest = amount - part, id = newId('txn'), ops: Op[] = [];

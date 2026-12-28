@@ -19,6 +19,11 @@
       "id": "V4-11",
       "name": "Charts",
       "description": "What is expected is dotted and says so"
+    },
+    {
+      "id": "V4.1",
+      "name": "Correcting and deleting, goals in investments",
+      "description": "Edit and delete on every record; goal money in funds and deposits; value moved between investments"
     }
   ]
 }

@@ -16,7 +16,7 @@ export function Headline({ date, main, second, actions, children, crumb }: { dat
   // A page with a name: the name is large, the sentence beside it says what matters now. Both are the title for screen readers.
   // A page about one record keeps its sentence as the title. One or two words are a name, not a sentence, so they have no full stop.
   const named = typeof date === 'string' && date !== '', bare = !named && typeof main === 'string' && /^[^ ]+( [^ ]+)?\.$/.test(main) && !second ? main.slice(0, -1) : main;
-  return <header class={`head ${named ? 'plainly' : ''}`}><div class="date">{named ? crumb : date}</div>{actions && <div class="acts">{actions}</div>}{children}<h1 tabIndex={-1}>{named ? <><span class="name">{date}</span> <span class="mean">{main}{second && <> {second}</>}</span></> : <>{bare}{second && <> <em>{second}</em></>}</>}</h1></header>;
+  return <header class={`head ${named ? 'plainly' : ''}`}><div class="date">{named ? crumb : date}</div>{actions && <div class="acts">{actions}</div>}{children}<h1 tabIndex={-1}>{named ? <><span class="name">{date}</span> {(main || second) && <span class="mean">{main}{second && <> {second}</>}</span>}</> : <>{bare}{second && <> <em>{second}</em></>}</>}</h1></header>;
 }
 /** A section: its title stands above, the content sits on the one card style. hero = the page's figure, straight on the page. */
 export function Card({ title, aside, hero, cls = '', children, id }: { title?: Kids; aside?: Kids; hero?: boolean; cls?: string; children?: Kids; id?: string }) {
@@ -81,8 +81,9 @@ export function HabitRow({ name, detail, done, onToggle, days, onDay }: { name: 
   return <div class="habit"><TickRow done={done} onToggle={onToggle} title={name} detail={detail} />
     <div class="dots7" role="group" aria-label={`${name}, this week`}>{days.map(d => <button type="button" key={d.day} disabled={d.off || !onDay} aria-pressed={d.done} aria-label={`${dateMid(d.day)}: ${d.done ? 'done' : d.rest ? 'paused' : 'not done'}`} class={`${d.done ? 'on' : ''} ${d.rest ? 'rest' : ''} ${d.today ? 'is-today' : ''}`} onClick={() => onDay?.(d.day)}><span aria-hidden="true">{dateMid(d.day)[0]}</span><i /></button>)}</div></div>;
 }
-export function Item({ href, onClick, icon, colour, title, detail, value, valueNote, children }: { href?: string; onClick?: () => void; icon?: IconName; colour?: string; title: Kids; detail?: Kids; value?: Kids; valueNote?: Kids; children?: Kids }) {
-  const inner = <>{icon && <Tile icon={icon} colour={colour} />}<span class="body">{title}{detail && <small>{detail}</small>}</span>{value && <span class="val">{value}{valueNote && <small>{valueNote}</small>}</span>}{children}</>;
+/** A row that opens something says so: a pencil when it can be changed there, an arrow when it leads to a page. */
+export function Item({ href, onClick, icon, colour, title, detail, value, valueNote, children, cue = href ? 'open' : onClick ? 'edit' : 'none' }: { cue?: 'edit' | 'open' | 'none'; href?: string; onClick?: () => void; icon?: IconName; colour?: string; title: Kids; detail?: Kids; value?: Kids; valueNote?: Kids; children?: Kids }) {
+  const inner = <>{icon && <Tile icon={icon} colour={colour} />}<span class="body">{title}{detail && <small>{detail}</small>}</span>{value && <span class="val">{value}{valueNote && <small>{valueNote}</small>}</span>}{children}{!children && cue !== 'none' && <Icon name={cue === 'edit' ? 'pen-line' : 'chevron-right'} small cls="cue" />}</>;
   return href ? <a class="item" href={href}>{inner}</a> : onClick ? <button type="button" class="item" onClick={onClick}>{inner}</button> : <div class="item">{inner}</div>;
 }
 

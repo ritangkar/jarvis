@@ -66,6 +66,12 @@ Handoff `JRV-A1-20261228-001`, package `JRV-A2-20261228-001`. Decisions from the
 | B-60 | A task is shown once on Today: in Focus or in the plan | Two boxes for one task look like two tasks |
 | B-61 | A repeating task that is due again today counts as today's | Ticking it closed the missed day instead |
 | B-62 | The order of Today is kept in the settings record, inside the field 3.0 already added | No new security rules |
+| B-63 | Every row that opens a form has a pencil, every record page has Edit and Delete (owner, 28 December 2026) | Editing was possible by pressing a row, but nothing said so |
+| B-64 | Deleting a goal, loan, EMI, bill or investment asks once whether its money entries stay. Undo and the bin bring all of it back together | Balances must not change by surprise |
+| B-65 | Money for a savings goal can stand in a fund, FD, RD or other asset. It is marked, not moved, and never more than the free value | Asked for. An investment that was there already is saved money, but not new saving of this period, so safe to spend does not rise |
+| B-66 | Moving value between two investments is two linked entries that touch no account | Net worth stays, and both sides are changed or deleted together |
+| B-67 | Cards can't be chosen for setting aside or investing | What is owed can't be saved |
+| B-68 | Dark theme is steel again, light stays stone; All areas shows cells with a live fact (owner, 28 December 2026, with a picture of the old page) | Warm grey near black looked muddy, and loose words did not look like links |
 
 ## Known rare case
 

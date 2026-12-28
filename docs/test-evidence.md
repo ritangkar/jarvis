@@ -141,3 +141,12 @@ Found by the privacy test and fixed: a sheet opened by an address stayed open ov
 | axe and sideways scroll on every screen, light and dark, phone and laptop | Tested with limitations: automatic checks find only part of the problems | V4-11 |
 | Tests of 1.0 to 3.0 | 18 were changed because Today or the tabs changed on purpose; none was removed | all |
 | Real iPhone, real Android phone | Not tested | all |
+
+## Version 4.1.0, 28 December 2026 (cloud container, Chromium)
+
+| Test | Result | Part |
+|---|---|---|
+| Unit tests: 281 | Tested successfully | all |
+| Goals in deposits and funds, corrections, deleting with and without entries, undo, the bin, value between investments | Tested with limitations: Chromium and invented records | V4.1 |
+| Edit and Delete on things, projects, books, paths, documents, trips and contacts | Tested with limitations: the same | V4.1 |
+| All 218 browser tests, both themes | Tested with limitations: a stand-in for Google, no real phone | all |
