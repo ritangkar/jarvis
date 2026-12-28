@@ -1,7 +1,7 @@
 // Home (FR-DAY-01): the sentence, four figures, prompts, plan, habits. Areas that come later join through facts.ts.
 import { useEffect, useRef } from 'preact/hooks';
 import { Button, Card, Headline, Loading, openForms, PromptCard, StatCard } from '../../design/ui';
-import { connected, nowMs, online, store, sync, today } from '../../app/boot';
+import { nowMs, online, store, sync, today } from '../../app/boot';
 import { href } from '../../app/router';
 import { HeadActions, SyncNow } from '../../app/shell';
 import { addDays, FIRST_DAY, isDate, localTime } from '../../rules/dates';
@@ -9,7 +9,7 @@ import { dateLong, group, litres, pct, plain, plural } from '../../rules/format'
 import { dayHeadline, type DayFacts } from '../../rules/headline';
 import { itemsOn, leftovers } from '../../rules/plan';
 import { dismiss, snooze, visiblePrompts } from '../../rules/prompts';
-import { useTypes } from '../shared/data';
+import { settled, useTypes } from '../shared/data';
 import { dayOf } from '../shared/day';
 import { setSettings, settings } from '../shared/settings';
 import { wide } from '../shared/wide';
@@ -41,9 +41,9 @@ function facts(day: string): DayFacts {
   return { money: v && v.safe.state !== 'missing' ? v.safe : null, overdueBills: any ? unpaidBills(b, addDays(day, -1)) : [], now: localTime(new Date(nowMs.value)), appointments: items.filter(i => i.kind === 'appointment').map(i => ({ title: i.title, time: i.time! })), tasksLeft: tasks.filter(i => !i.done).length, tasksAll: tasks.length, habitsLeft: h.all - h.done, anything: p.tasks.length + p.series.length + p.appointments.length + habits().length > 0 || any };
 }
 export function Home() {
-  const ready = useTypes(PLAN_TYPES), day = today.value, offered = useRef(''); void connected.value;
+  const ready = useTypes(PLAN_TYPES), day = today.value, offered = useRef('');
   // Another device may have planned already, so the question waits for the first sync. It never covers something being typed.
-  const settled = !online.value || Boolean(sync?.lastDone.value) || ['refused', 'quota', 'other', 'update'].includes(sync?.phase.value ?? ''), offer = ready && settled && !dayOf(day).planned && worthPlanning(day);
+  const offer = ready && settled() && !dayOf(day).planned && worthPlanning(day);
   useEffect(() => { if (!offer || offered.current === day || openForms.value || document.activeElement?.matches('input,textarea')) return; offered.current = day; openPlanning(); }, [offer, day]);
   if (!ready) return <><h1 class="vh">Today</h1><Loading /></>;
   const f = facts(day), line = dayHeadline(f), left = leftovers(day, planData());

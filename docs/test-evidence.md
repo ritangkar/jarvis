@@ -66,3 +66,16 @@ FR-BOD-01 to FR-BOD-18: **Tested with limitations** (each acceptance point has a
 Counts from the owner's own list: 1,672 foods (165 Bengali, 847 marked as estimates), 60 exercises, 6 plans. Values were written by the owner's project; see `docs/food-data.md`.
 
 A fault found and fixed: after typing, a press on a button near the bottom could be swallowed by the returning quick-log bar, so nothing was saved. `tests/e2e/gallery.spec.ts` guards it (it fails without the fix).
+
+## Parts 8 and 9, mind, profile, work, handoff (28 December 2026, Chromium in the cloud container, stand-in cloud, invented records)
+
+FR-MND-01 to 08, FR-PRF-01 to 04, FR-WRK-01 to 12, FR-HOF-01 to 08: **Tested with limitations** (each acceptance point has a unit or browser test; not on a real phone).
+
+| Check | Result |
+|---|---|
+| Every review figure against a week worked out by hand | Tested successfully |
+| 32 broken, unknown, oversized or hostile reports refused with a reason | Tested successfully |
+| A report's text with a script in it is shown as text and does not run | Tested successfully |
+| A report can't set "verified operational", change another record or be applied twice | Tested successfully |
+| Undo of an import after a later edit shows both versions | Tested successfully |
+| No text in the app gives advice or a judgement (NFR-14) | Tested successfully, by a list of words |

@@ -28,6 +28,10 @@ Handoff `JRV-A1-20261228-001`, package `JRV-A2-20261228-001`. Decisions from the
 | B-22 | A workout in progress stays on its device until it is finished | It changes with every tap; the finished session syncs once |
 | B-23 | A food value that is partly unknown in a recipe is logged as unknown | "At least" can't be added up honestly |
 | B-24 | A year of trends is drawn as weekly averages | 365 bars are not readable on a phone |
+| B-25 | A note's link to a goal, project, person or visit is an ordinary https link to this app | The note format has no other link field, and exports stay readable |
+| B-26 | Capability statuses in the app come from tests that name the requirement; "deployed" is written only by the publishing build | No status is typed by hand |
+| B-27 | Career months from the portfolio become the first and last day of the month | The portfolio gives no days; the preview says so. Achievements need a day from the user |
+| B-28 | The request box carries its text to the prompt form in memory | Words typed there never appear in an address |
 
 ## Known rare case
 

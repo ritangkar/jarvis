@@ -28,7 +28,8 @@ function CrudForm({ o }: { o: CrudOptions<RecType> }) {
   const form = useForm<V>(first, old || o.draft === false ? undefined : `new-${o.type}`), { v, set } = form, [err, setErr] = useState<{ key: string; text: string } | null>(null); if (!form.ready) return null;
   const close = (): void => { form.clear(); closeSheet(); }, change = (c: V): void => { set(c); setErr(null); };
   const submit = async (): Promise<void> => {
-    let data: V = old ? { ...(old.data as unknown as V) } : {}, day: string | null | undefined = o.dated ? null : undefined;
+    // Starting values without a field of their own, such as a status, are kept too.
+    let data: V = old ? { ...(old.data as unknown as V) } : Object.fromEntries(Object.entries(o.initial ?? {}).filter(([k, x]) => x !== '' && x !== undefined && !o.fields.some(f => f.key === k))), day: string | null | undefined = o.dated ? null : undefined;
     for (const f of o.fields) {
       if (f.show && !f.show(v)) { delete data[f.key]; continue; } let x = v[f.key]; if (typeof x === 'string') x = x.trim(); const empty = x === '' || x === null || x === undefined;
       if (f.need && empty) { setErr({ key: f.key, text: f.need }); return; }

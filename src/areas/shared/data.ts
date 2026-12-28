@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { RecType } from '../../data/schema.gen';
 import type { Done } from '../../data/store';
-import { store, today } from '../../app/boot';
+import { connected, online, store, sync, today } from '../../app/boot';
 import { toast } from '../../design/ui';
 import { logEvent } from '../../data/log';
 export { store, today };
@@ -13,6 +13,8 @@ export function useTypes(types: RecType[]): boolean {
   useEffect(() => { let on = true; if (!store.isLoaded(types)) void store.load(types).then(() => on && set(true)); else set(true); return () => { on = false; }; }, [types.join()]);
   return ok || store.isLoaded(types);
 }
+/** The first sync of this start is over, or can't happen. Questions that another device may have answered wait for it. */
+export const settled = (): boolean => { void connected.value; return !online.value || Boolean(sync?.lastDone.value) || ['refused', 'quota', 'other', 'update'].includes(sync?.phase.value ?? ''); };
 export const FULL = 'This device is out of space. Free some space, then try again. Nothing was saved just now.';
 export function sayError(e: unknown): string {
   const n = (e as Error).name, inner = (e as { inner?: Error }).inner?.name;
