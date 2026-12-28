@@ -128,3 +128,16 @@ Found by the privacy test and fixed: a sheet opened by an address stayed open ov
 | Browser tests, all screens in both themes | 157 of 157 passed in Chromium here; Chromium and WebKit passed on GitHub |
 | Found by the release checks and fixed: the bottom bar stayed hidden after typing (Safari engine), a slowly opening page took the focus out of a field, a window opened over the next page | Each has its own test that fails on the old code (V2-09 to V2-11) |
 | New behaviour (`tests/e2e/v2.spec.ts`) | Tested with limitations: not on a real phone |
+
+## Version 4.0.0, 28 December 2026 (cloud container, Chromium)
+
+| Test | Result | Part |
+|---|---|---|
+| Unit tests: 279, branches of the rules 95.6% | Tested successfully | all |
+| Every page of the map opens and shows its place | Tested with limitations: Chromium and an invented set of records | V4-6 |
+| Today: one task in one place, kept suggestions, one-press logging, attention, own order, the strip | Tested with limitations: the same | V4-7 |
+| The + in six areas | Tested with limitations: the same | V4-10 |
+| Text contrast in both themes | Tested successfully | V4-11 |
+| axe and sideways scroll on every screen, light and dark, phone and laptop | Tested with limitations: automatic checks find only part of the problems | V4-11 |
+| Tests of 1.0 to 3.0 | 22 were changed because Today or the tabs changed on purpose; none was removed | all |
+| Real iPhone, real Android phone | Not tested | all |

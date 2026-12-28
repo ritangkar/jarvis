@@ -60,6 +60,12 @@ Handoff `JRV-A1-20261228-001`, package `JRV-A2-20261228-001`. Decisions from the
 | B-54 | A backup of single areas can only be added, never put in place of everything | It would otherwise delete the areas that are not in it |
 | B-55 | Revision follows the published SM-2 idea with three factors the owner can change | Fixed and explainable |
 | B-56 | Exchange rates are typed by the owner | No paid or outside service, and the rate that was really paid |
+| B-57 | Version 4 (owner, 28 December 2026): full UI and UX redesign on top of 3.0. Rules in `docs/v4/DESIGN.md`, findings in `docs/v4/AUDIT.md` | Asked for. No record type, field, address or calculation of money changed, so the security rules are those of 3.0 |
+| B-58 | Warm stone, charcoal and brick replace the steel background; steel stays for what is chosen or measured | Asked for in 4.0; one hue for all greys, as asked before |
+| B-59 | Seven areas with sections instead of 14 places and rows of 15 tabs. All addresses stay | Nothing has to be remembered |
+| B-60 | A task is shown once on Today: in Focus or in the plan | Two boxes for one task look like two tasks |
+| B-61 | A repeating task that is due again today counts as today's | Ticking it closed the missed day instead |
+| B-62 | The order of Today is kept in the settings record, inside the field 3.0 already added | No new security rules |
 
 ## Known rare case
 

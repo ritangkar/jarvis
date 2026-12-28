@@ -45,6 +45,18 @@ Asked for on 28 December 2026. 59 parts, listed with their tests in `docs/v3/fea
 | Vault, reviews, earlier years | Done |
 | Search, quality, changes, own fields, several at once, backup in parts, system | Done |
 
+## Version 4.0.0 (on `build`, goes live together with 3.0.0)
+
+Redesign asked for on 28 December 2026. What was wrong: `docs/v4/AUDIT.md`. Rules: `docs/v4/DESIGN.md`.
+
+| Part | State |
+|---|---|
+| Colours, tokens, required fields, dates, charts, reminders | Done |
+| Seven areas, sections, All areas, the + by area | Done |
+| Today | Done |
+| Money, Body, Mind, Work, Life, Insights, Settings | Done |
+| Phone 320 to 390 px, landscape, tablet, laptop, wide screen | Checked in a browser, not on a real phone |
+
 ## Next action
 
 1. The owner publishes the new security rules (`firebase/firestore.rules.template` with their own user ID). They accept everything the old ones did, so version 2.0.0 keeps working.

@@ -1,0 +1,24 @@
+{
+  "features": [
+    {
+      "id": "V4-6",
+      "name": "The way around",
+      "description": "Seven areas with sections, one map for sidebar, tabs, page names, keys and search"
+    },
+    {
+      "id": "V4-7",
+      "name": "Today",
+      "description": "Greeting, strip that opens records, focus, glance, check-in, attention, plan, further ahead; own order"
+    },
+    {
+      "id": "V4-10",
+      "name": "The + by area",
+      "description": "Four actions that fit the area and the everyday four"
+    },
+    {
+      "id": "V4-11",
+      "name": "Charts",
+      "description": "What is expected is dotted and says so"
+    }
+  ]
+}
