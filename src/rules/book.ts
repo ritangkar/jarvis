@@ -149,7 +149,7 @@ export function assetState(id: string, b: Pick<Book, 'valuations' | 'txns'>, on:
 export interface Worth { total: number; assets: number; debts: number; accounts: number; invested: number; loans: number }
 export function worthOn(b: Book, on: string): Worth {
   const e = ledger(b).filter(t => t.date <= on), open = b.accounts.filter(a => a.data.openingDate <= on), bal = Object.values(balances(accountsOf({ accounts: open }), e, on)), plus = bal.filter(v => v > 0).reduce((s, v) => s + v, 0), minus = -bal.filter(v => v < 0).reduce((s, v) => s + v, 0);
-  const invested = b.assets.reduce((s, a) => s + assetState(a.id, b, on).value, 0), loans = b.debts.filter(d => d.data.kind === 'loan' && d.data.openingDate <= on).reduce((s, d) => s + loanLeft(d, e), 0);
+  const invested = b.assets.reduce((s, a) => s + assetState(a.id, b, on).value, 0), loans = b.debts.filter(d => d.data.kind !== 'cardEmi' && d.data.openingDate <= on).reduce((s, d) => s + loanLeft(d, e), 0);
   return { total: plus + invested - minus - loans, assets: plus + invested, debts: minus + loans, accounts: plus - minus, invested, loans };
 }
 /** Month ends from the first account to today. */

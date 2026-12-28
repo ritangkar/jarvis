@@ -11,6 +11,8 @@ import { itemsOfMeal, mealAt, MEALS, NUTRIENTS, recipeServing, sayTotal, total, 
 import type { Food } from '../../search/foods';
 import { waterOn } from '../day/service';
 import { addWater } from '../day/quick';
+import { usualMeals } from '../../rules/often';
+import { randomId } from '../../data/store';
 import { closeSheet, openSheet } from '../shared/sheets';
 import { useForm } from '../shared/form';
 import { save, sayError, trySave } from '../shared/data';
@@ -42,7 +44,12 @@ function MealSheet({ day, first }: { day: string; first: Meal }) {
     try { const d = await addMeal(day, item), k = total(Object.values(mealsOn(day)), 'kcal'); toast(`${food!.name} added. ${sayTotal(k, 'kcal')} ${day === today.value ? 'today' : 'that day'}.`, d.undo); setFood(null); } catch (e) { setErr(sayError(e)); }
   };
   return <Sheet title={day === today.value ? 'Log a meal' : `Log for ${dateMid(day)}`} onClose={closeSheet} footer={food ? <Button onClick={() => setFood(null)}>Choose another food</Button> : <><Button onClick={() => openFood()}>Add my own food</Button><Button kind="main" onClick={closeSheet}>Done</Button></>}>
-    <div class="chips" role="group" aria-label="Meal">{MEALS.map(([m, n]) => <button type="button" class="chip" aria-pressed={m === meal} onClick={() => setMeal(m)}>{n}</button>)}</div>{food ? <Amount key={food.id} food={food} onAdd={a => void add(a)} label={`Add to ${MEALS.find(m => m[0] === meal)![1].toLowerCase()}`} /> : <FoodPicker auto onPick={setFood} />}{err && <Err>{err}</Err>}</Sheet>;
+    <div class="chips" role="group" aria-label="Meal">{MEALS.map(([m, n]) => <button type="button" class="chip" aria-pressed={m === meal} onClick={() => setMeal(m)}>{n}</button>)}</div>{!food && <Usual day={day} meal={meal} />}{food ? <Amount key={food.id} food={food} onAdd={a => void add(a)} label={`Add to ${MEALS.find(m => m[0] === meal)![1].toLowerCase()}`} /> : <FoodPicker auto onPick={setFood} />}{err && <Err>{err}</Err>}</Sheet>;
+}
+/** A whole meal again with one press (ADD-01), with the numbers it had then. */
+function Usual({ day, meal }: { day: string; meal: Meal }) {
+  const l = usualMeals(store.all('mealDay').map(d => ({ day: d.day!, items: d.data.items ?? {} })), meal, day); if (!l.length) return null;
+  return <div class="field"><span class="lab">The same again</span><div class="rows">{l.map(u => <Item key={u.label + u.items.map(i => i.name).join()} title={u.items.map(i => i.name).join(', ')} detail={`${u.label} · ${u.kcal === null ? 'energy partly unknown' : `${group(u.kcal)} kcal`}`}><Button small kind="main" onClick={() => void save(store.commit([editMeals(day, m => ({ ...m, ...Object.fromEntries(u.items.map((i, n) => [`m${randomId(8)}`, { ...i, meal, at: Date.now() + n }])) }))]), `${plural(u.items.length, 'food')} added to ${MEALS.find(x => x[0] === meal)![1].toLowerCase()}.`).then(x => { if (x) closeSheet(); })}>Log<span class="vh"> {u.items.map(i => i.name).join(', ')} again</span></Button></Item>)}</div></div>;
 }
 /** An item that is logged already keeps its own values: they scale with the amount, and never follow later edits of the food. */
 const openItem = (day: string, id: string): void => openSheet(() => <ItemSheet day={day} id={id} />);

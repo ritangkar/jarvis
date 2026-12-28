@@ -61,10 +61,10 @@ function AreaEditor() {
 }
 function SetupCheck() {
   const [kept, setKept] = useState<boolean | null>(null); useEffect(() => { void navigator.storage?.persisted?.().then(setKept, () => {}); }, []);
-  const p = sync?.phase.value ?? 'never', gap = Math.round(Math.abs(sync?.clockGap.value ?? 0) / 60000);
+  const p = sync?.phase.value ?? 'never', ms = sync?.clockGap.value ?? null, gap = ms === null ? null : Math.round(Math.abs(ms) / 60000);
   const rows: [boolean | null, string, string][] = [
     [uid.value ? true : false, 'Signed in', 'With your Google account'], [p === 'idle' ? true : p === 'refused' ? false : null, 'Database', p === 'idle' ? 'Reachable, and only for you' : p === 'refused' ? 'It refused this account. Repeat Part C of the set-up guide' : online.value ? 'Not checked yet' : 'Offline now'],
-    [offlineReady.value || null, 'Opens without internet', offlineReady.value ? 'Yes' : 'Getting ready'], [kept, 'Kept by this browser', kept ? 'Yes' : 'The browser may clear it when space runs low. Installing Jarvis helps'], [gap <= 5, 'Clock', gap <= 5 ? 'Right' : `About ${gap} minutes off. Correct the time on this device`],
+    [offlineReady.value || null, 'Opens without internet', offlineReady.value ? 'Yes' : 'Getting ready'], [kept, 'Kept by this browser', kept ? 'Yes' : 'The browser may clear it when space runs low. Installing Jarvis helps'], [gap === null ? null : gap <= 5, 'Clock', gap === null ? 'Compared with Google when the next entry syncs' : gap <= 5 ? 'Right, compared with Google' : `About ${group(gap)} minutes off. Correct the time on this device`],
   ];
   return <div class="rows">{rows.map(([ok, t, d]) => <Item icon={ok ? 'circle-check' : ok === false ? 'triangle-alert' : 'info'} title={t} detail={d} />)}</div>;
 }

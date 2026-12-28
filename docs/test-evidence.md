@@ -108,3 +108,11 @@ FR-SYS-06, 07, 08, 10 and NFR-04, NFR-13: **Tested with limitations** (stand-in 
 | An app update is offered, waits while a form is open, and loads when the user says so | Tested successfully, with a real service worker in Chromium |
 
 Found by the privacy test and fixed: a sheet opened by an address stayed open over the next page. Sheets now close with their page, and ask first when something typed would be lost.
+
+## Version 1.1.0, 28 December 2026
+
+| Check | Result |
+|---|---|
+| Unit and data tests | 221 of 221 passed |
+| Browser tests in Chromium, all screens in both themes | 144 of 144 passed |
+| ADD-01 to ADD-05 in `tests/e2e/additions.spec.ts` and `tests/unit/additions.test.ts` | Tested with limitations: invented data, no real bank file, no real phone |

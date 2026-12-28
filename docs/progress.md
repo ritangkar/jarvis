@@ -20,7 +20,13 @@
 
 None known.
 
+## Version 1.1.0 (on `build`, not released)
+
+- Gaps closed: a measured clock check, notes on bills and loans, the letter on the weekly review, deleted links marked, categories changed inside the list, fuller welcome steps, Enter right after the last letter.
+- Added by the owner: ADD-01 to ADD-05 (see B-35).
+- The security rules did not change.
+
 ## Next action
 
-1. The owner uses the full app on laptop, iPhone and Android and says what works. Write it into `docs/owner-checks.json`, then `node tools/report.mjs --released <commit on main>`.
-2. Fix what the owner finds on `build`; ask before the next merge to `main`.
+1. With the owner's go-ahead: merge `build` into `main`, wait for the workflow, then `node tools/report.mjs --released <commit>`.
+2. The owner tries a real bank file and the new screens, and says what works. Write it into `docs/owner-checks.json`.
