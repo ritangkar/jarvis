@@ -1,0 +1,64 @@
+// Home (FR-DAY-01): the sentence, four figures, prompts, plan, habits. Areas that come later join through facts.ts.
+import { useEffect, useRef } from 'preact/hooks';
+import { Button, Card, Headline, Loading, openForms, PromptCard, StatCard } from '../../design/ui';
+import { connected, nowMs, online, store, sync, today } from '../../app/boot';
+import { href } from '../../app/router';
+import { HeadActions, SyncNow } from '../../app/shell';
+import { addDays, FIRST_DAY, isDate, localTime } from '../../rules/dates';
+import { dateLong, litres, plural } from '../../rules/format';
+import { dayHeadline, type DayFacts } from '../../rules/headline';
+import { itemsOn, leftovers } from '../../rules/plan';
+import { dismiss, snooze, visiblePrompts } from '../../rules/prompts';
+import { useTypes } from '../shared/data';
+import { dayOf } from '../shared/day';
+import { setSettings, settings } from '../shared/settings';
+import { wide } from '../shared/wide';
+import { HabitsCard, openHabit } from '../habits/index';
+import { habitCount, habits } from '../habits/service';
+import { openEditor } from './editor';
+import { DayPlan } from './plan-view';
+import { LeftoverRows, openPlanning, worthPlanning } from './planning';
+import { Timeline } from './timeline';
+import { PLAN_TYPES, planData, waterOn } from './service';
+import { addWater } from './quick';
+import { morePrompts, type HomePrompt } from './prompts';
+
+function facts(day: string): DayFacts {
+  const p = planData(), items = itemsOn(day, p), tasks = items.filter(i => i.kind !== 'appointment'), h = habitCount(day);
+  return { money: null, overdueBills: [], now: localTime(new Date(nowMs.value)), appointments: items.filter(i => i.kind === 'appointment').map(i => ({ title: i.title, time: i.time! })), tasksLeft: tasks.filter(i => !i.done).length, tasksAll: tasks.length, habitsLeft: h.all - h.done, anything: p.tasks.length + p.series.length + p.appointments.length + habits().length > 0 };
+}
+export function Home() {
+  const ready = useTypes(PLAN_TYPES), day = today.value, offered = useRef(''); void connected.value;
+  // Another device may have planned already, so the question waits for the first sync. It never covers something being typed.
+  const settled = !online.value || Boolean(sync?.lastDone.value) || ['refused', 'quota', 'other', 'update'].includes(sync?.phase.value ?? ''), offer = ready && settled && !dayOf(day).planned && worthPlanning(day);
+  useEffect(() => { if (!offer || offered.current === day || openForms.value || document.activeElement?.matches('input,textarea')) return; offered.current = day; openPlanning(); }, [offer, day]);
+  if (!ready) return <><h1 class="vh">Today</h1><Loading /></>;
+  const f = facts(day), line = dayHeadline(f), left = leftovers(day, planData());
+  const plan = <><DayPlan day={day} /><HabitsCard day={day} /></>;
+  return <><Headline date={<>{dateLong(day)}<SyncNow /></>} main={line.main} second={line.second} actions={<HeadActions />} />
+    {!online.value && <p class="note-line">You're offline. Everything you log is saved here and will sync later.</p>}{online.value && sync?.phase.value === 'quota' && <p class="note-line">Google's free daily limit is used up. Your entries are saved on this device and will sync after it resets.</p>}
+    <div class="cols"><div class="stack"><Figures day={day} /><Prompts day={day} />{!f.anything && !settings().setupDone && <FirstSteps />}{left.length > 0 && dayOf(day).planned && <Card title="Left over" aside={String(left.length)}><LeftoverRows list={left} /></Card>}{!dayOf(day).planned && worthPlanning(day) && <Button icon="list-checks" onClick={openPlanning}>Plan the day</Button>}</div>
+      {wide.value ? <><Card title="Timeline" aside={<a class="link" href={href('calendar')}>Calendar</a>}><Timeline days={[day]} /></Card><div class="stack">{plan}</div></> : <div class="stack">{plan}</div>}</div></>;
+}
+function Figures({ day }: { day: string }) {
+  const h = habitCount(day), w = waterOn(day);
+  return <><Card hero title="Safe to spend today"><div class="big">–</div><p class="small">Add an everyday account and your income date to see it.</p><a class="link" href={href('money')}>Set up money</a></Card>
+    <div class="stats"><StatCard href={href('habits')} value={habits().length ? `${h.done} of ${h.all}` : '–'} label={habits().length ? 'habits done' : 'Add a habit'} ring={habits().length && h.all ? h.done / h.all : null} /><StatCard href={href('body')} value={w === null ? '–' : litres(w)} label={w === null ? 'No water yet' : 'water'} ring={null} colour="var(--ok)" /><StatCard href={href('mind/goals')} value="–" label="Choose a top goal" ring={null} colour="var(--warn)" /></div></>;
+}
+const FirstSteps = () => <Card title="Start with one thing"><div class="stack-s"><Button icon="circle-check" onClick={() => openEditor(null, { date: today.value })}>Add a task</Button><Button icon="repeat" onClick={() => openHabit()}>Add a habit</Button><a class="btn" href={href('dump')}>Write a brain dump</a><Button small onClick={() => void setSettings(s => ({ ...s, setupDone: true }))}>I'll do it later</Button></div></Card>;
+
+const answer = (f: (p: NonNullable<ReturnType<typeof settings>['prompts']>) => NonNullable<ReturnType<typeof settings>['prompts']>): void => void setSettings(s => ({ ...s, prompts: f(s.prompts ?? {}) }));
+function Prompts({ day }: { day: string }) {
+  const own: HomePrompt[] = store.attention.value ? [{ key: `sync:${day}`, order: 1, icon: 'triangle-alert', text: `${plural(store.attention.value, 'entry', 'entries')} could not be sent.`, action: <a class="btn small main" href={href('sync')}>Have a look</a> }] : [];
+  const all = visiblePrompts([...own, ...morePrompts(day)], settings().prompts ?? {}, day); if (!all.length) return null;
+  const card = (p: HomePrompt) => <PromptCard key={p.key} icon={p.icon} text={p.text} action={p.action} onSnooze={n => answer(s => snooze(s, p.key, n, day, Date.now()))} onDismiss={() => answer(s => dismiss(s, p.key, Date.now()))} />;
+  return <section class="stack" aria-label="For your attention">{all.slice(0, 3).map(card)}{all.length > 3 && <details class="more"><summary class="link">{all.length - 3} more</summary><div class="stack">{all.slice(3).map(card)}</div></details>}</section>;
+}
+/** Any day, for looking back and correcting (FR-SYS-17). */
+export function DayPage({ parts }: { parts: string[] }) {
+  const ready = useTypes(PLAN_TYPES), t = today.value, d = isDate(parts[0]) ? parts[0] : t; if (!ready) return <Loading />;
+  const can = d <= t && (d >= FIRST_DAY || d === t), w = waterOn(d);
+  return <><Headline date={d === t ? 'Today' : d > t ? 'Coming up' : 'Looking back'} main={`${dateLong(d)}.`} actions={<HeadActions />} /><div class="rowx wrap"><a class="btn small" href={href(`day/${addDays(d, -1)}`)}>Day before</a>{d !== t && <a class="btn small" href={href(`day/${t}`)}>Today</a>}<a class="btn small" href={href(`day/${addDays(d, 1)}`)}>Day after</a></div>
+    <div class="g2 gap"><DayPlan day={d} title="Plan" />{can ? <div class="stack"><HabitsCard day={d} /><Card title="Water" aside={w === null ? undefined : litres(w)}>{w === null && <p class="muted">No water logged.</p>}<WaterRow day={d} /></Card></div> : <Card title="Logging">{d > t ? "You can't log for a day that hasn't come yet." : 'Records start on 1 January 2027.'}</Card>}</div></>;
+}
+const WaterRow = ({ day }: { day: string }) => <Button small icon="droplet" onClick={() => void addWater(day)}>Add a glass</Button>;

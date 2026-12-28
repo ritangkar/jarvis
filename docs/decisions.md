@@ -16,6 +16,9 @@ Handoff `JRV-A1-20261228-001`, package `JRV-A2-20261228-001`. Decisions from the
 | B-10 | Undo takes back only its own change | A second glass of water added in between is kept |
 | B-11 | After sign-out or a lock, the page starts again | Nothing private stays in memory |
 | B-12 | One screen covers "finish set-up" and "belongs to someone else" | The database refuses both in the same way, so the app can't tell them apart |
+| B-13 | A repeating task may hold 4,000 marks (done, moved), other lists 200 | A daily task would otherwise stop working after 200 days |
+| B-14 | "Later" on one repeat makes an undated copy and skips that one | A single occurrence can't live in the backlog |
+| B-15 | Morning planning waits for the first sync and never opens over something being typed | The day may already be planned on another device |
 
 ## Known rare case
 

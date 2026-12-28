@@ -34,3 +34,12 @@ A fault found and fixed: a new entry could show "Synced" for a split second befo
 | Browser window: Google opens its sign-in page | **Failed**: `redirect_uri_mismatch`. One address is missing in Google Cloud |
 | Return from Google in the installed app, right and wrong answers | Tested with limitations: Google is a stand-in. Found and fixed: the app opened on "Nothing here" |
 | Signing in on a real iPhone or Android phone | Not tested |
+
+## Part 5, day and habits (28 December 2026, Chromium in the cloud container, stand-in cloud)
+
+FR-DAY-01 to FR-DAY-15, FR-HAB-01 to FR-HAB-03, FR-SYS-12 and FR-SYS-17: **Tested with limitations** (each acceptance point has a browser or unit test; not on a real phone; speech is a stand-in). FR-DAY-01, 02, 13 and 15 are completed in later parts.
+
+| Speed, one year of records, processor slowed four times | Result |
+|---|---|
+| Opening after the first visit | about 0.3 s, limit 2 s (NFR-06) |
+| A glass of water shown | under 0.1 s, limit 0.2 s (NFR-05) |

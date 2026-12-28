@@ -14,7 +14,7 @@ test.describe('installed iPhone app', () => {
         await r.fulfill({ contentType: 'text/html', body: `<script>location.replace('http://127.0.0.1:4173/jarvis/#state=${q.get('state')}&id_token=${token}')</script>` });
       });
       await p.goto(''); await p.getByRole('button', { name: 'Continue with Google' }).tap();
-      if (good) await expect(p.getByText('Connected')).toBeVisible(); else await expect(p.getByText('could not be checked')).toBeVisible();
+      if (good) { await expect(p.getByRole('heading', { level: 1 })).toContainText('Welcome to Jarvis'); await p.evaluate(() => { location.hash = '#/test'; }); await expect(p.getByText('Connected')).toBeVisible(); } else await expect(p.getByText('could not be checked')).toBeVisible();
       expect(asked!.searchParams.get('redirect_uri')).toBe('https://ritangkar.github.io/jarvis/'); expect(asked!.searchParams.get('response_type')).toBe('id_token');
       expect(p.url()).not.toContain('id_token'); expect(await p.evaluate(() => localStorage.getItem('jarvis.auth'))).toBeNull();
       if (good) { await expect(p.getByText('Opened from the icon')).toBeVisible(); await p.reload(); await expect(p.getByText('Connected')).toBeVisible(); }

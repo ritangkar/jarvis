@@ -7,13 +7,15 @@ import { today } from './boot';
 import { Empty, ErrorBoundary, Headline, Loading } from '../design/ui';
 import { logScreen } from '../data/log';
 import { markOpened } from '../areas/shared/day';
+import { SheetHost } from '../areas/shared/sheets';
 
 type Load = () => Promise<ComponentType<{ parts: string[] }>>;
+const day = () => import('../areas/day/index');
 const system = () => import('../areas/system/index');
 const PAGES: Record<string, Load> = {
-  '': async () => (await import('../areas/system/test-page')).TestPage,
+  '': async () => (await day()).Home, day: async () => (await day()).DayPage, calendar: async () => (await day()).Calendar, backlog: async () => (await day()).Backlog, lists: async () => (await day()).Lists, dump: async () => (await day()).Dump, task: async () => (await day()).OpenTask, appointment: async () => (await day()).OpenAppointment, habits: async () => (await day()).Habits,
   more: async () => (await system()).More, settings: async () => (await system()).Settings, bin: async () => (await system()).Bin, sync: async () => (await system()).Attention, history: async () => (await system()).History,
-  ...(import.meta.env.MODE === 'test' || import.meta.env.DEV ? { gallery: async () => (await import('../dev/gallery')).Gallery } : {}),
+  ...(import.meta.env.MODE === 'test' || import.meta.env.DEV ? { gallery: async () => (await import('../dev/gallery')).Gallery, test: async () => (await import('../areas/system/test-page')).TestPage } : {}),
 };
 const got = new Map<string, ComponentType<{ parts: string[] }>>();
 function Page({ name, parts }: { name: string; parts: string[] }) {
@@ -24,7 +26,7 @@ function Page({ name, parts }: { name: string; parts: string[] }) {
   return C ? <ErrorBoundary resetKey={route.value.path}><C parts={parts} /></ErrorBoundary> : <><h1 class="vh">Loading</h1><Loading /></>;
 }
 export function Screens() {
-  const { path, parts } = route.value, day = today.value;
-  useEffect(() => { void markOpened(day); }, [day]); useEffect(() => { logScreen(path); }, [path]);
-  return <Shell nav={{ rail: RAIL, end: RAIL_END, tabs: TABS }}><Page name={parts[0] ?? ''} parts={parts.slice(1)} /></Shell>;
+  const { path, parts } = route.value, now = today.value;
+  useEffect(() => { void markOpened(now); }, [now]); useEffect(() => { void day().then(m => m.setUpQuick(), () => {}); }, []); useEffect(() => { logScreen(path); }, [path]);
+  return <Shell nav={{ rail: RAIL, end: RAIL_END, tabs: TABS }}><Page name={parts[0] ?? ''} parts={parts.slice(1)} /><SheetHost /></Shell>;
 }
