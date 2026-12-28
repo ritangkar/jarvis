@@ -16,7 +16,9 @@ import { findCaps, NoMatch, Status, wontDo } from '../handoff/capabilities';
 import { standingOf, useCaps } from '../handoff/caps';
 import { More } from '../shared/form';
 
-const LEAVE = new Set<RecType>(['image', 'settings', 'backupLog', 'allocation', 'valuation', 'balanceCheck', 'capability', 'foodTarget']), ALL = (Object.keys(TYPES) as RecType[]).filter(t => !LEAVE.has(t)), words = signal(''), index = new RecordIndex();
+const LEAVE = new Set<RecType>(['image', 'settings', 'backupLog', 'allocation', 'valuation', 'balanceCheck', 'capability', 'foodTarget']), ALL = (Object.keys(TYPES) as RecType[]).filter(t => !LEAVE.has(t)), index = new RecordIndex();
+/** What was asked last. Kept in memory only. */
+export const words = signal('');
 const SKIP = /(^|\.)(id|kind|status|url|b64|foodId|exerciseId|unit|meal|confidence|contentHash|prompt|figures|vars|slot|source|icon|color|colour|cadence|freq|part|state|type)$/i;
 /** Every written word of a record; keys, codes and figures stay out. */
 function textOf(v: unknown, key = ''): string { if (typeof v === 'string') return SKIP.test(key) || /^\d{4}-\d\d-\d\d$/.test(v) || /_[a-z0-9]{8,}$/.test(v) ? '' : v; if (Array.isArray(v)) return v.map(x => textOf(x, key)).filter(Boolean).join(' '); if (v && typeof v === 'object') return Object.entries(v).map(([k, x]) => (SKIP.test(k) || /Id$/.test(k) ? '' : textOf(x, k))).filter(Boolean).join(' '); return ''; }

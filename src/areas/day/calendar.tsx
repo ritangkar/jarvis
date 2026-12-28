@@ -4,12 +4,14 @@ import { today } from '../../app/boot';
 import { href, replace, route } from '../../app/router';
 import { HeadActions } from '../../app/shell';
 import { addDays, addMonths, isDate, monthOf, weekStart } from '../../rules/dates';
-import { dateLong, dateMid, dateShort, dayName, dayShort, monthLong, plural } from '../../rules/format';
+import { clock, dateLong, dateMid, dateShort, dayName, dayShort, monthLong, plural } from '../../rules/format';
 import { backlog, itemsOn, monthGrid } from '../../rules/plan';
 import { useState } from 'preact/hooks';
 import { useTypes } from '../shared/data';
 import { wide } from '../shared/wide';
 import { openEditor, openMove } from './editor';
+import { Strip } from '../../design/strip';
+import { dayMarks } from './evening';
 import { DayPlan, detail, PlanRow } from './plan-view';
 import { dragProps, Timeline } from './timeline';
 import { ExtraRows, Extras, extrasBetween } from './extras';
@@ -32,7 +34,7 @@ function Month({ d, pick }: { d: string; pick: (d: string) => void }) {
   const m = monthOf(d), t = today.value, data = planData(), grid = monthGrid(m), extra = extrasBetween(grid[0]!, grid[grid.length - 1]!), kinds = [...new Map(extra.map(x => [x.kind, x.shape]))];
   return <div class="stack"><Card><div class="month" role="group" aria-label={monthLong(m)}>{Array.from({ length: 7 }, (_, i) => <span class="mhead">{dayShort(addDays('2027-01-04', i))}</span>)}
     {grid.map(x => { const l = itemsOn(x, data), more = extra.filter(y => y.day === x), a = l.filter(i => i.kind === 'appointment').length, k = l.length - a; return <button type="button" key={x} class={`${monthOf(x) !== m ? 'other' : ''} ${x === t ? 'is-today' : ''}`} aria-pressed={x === d} onClick={() => pick(x)}><b>{+x.slice(8)}</b><span class="vh">, {dateLong(x)}: {l.length + more.length ? [k && plural(k, 'task'), a && plural(a, 'appointment'), ...more.map(y => `${y.kind.toLowerCase()} ${y.title}`)].filter(Boolean).join(', ') : 'nothing planned'}. </span>
-      {wide.value ? <span class="mitems">{l.slice(0, 3).map(i => <span class={`${i.kind === 'appointment' ? 'sq' : 'ro'} ${i.done ? 'done' : ''}`}>{i.time ? `${i.time} ` : ''}{i.title}</span>)}{more.slice(0, 2).map(y => <span class={y.shape}>{y.title}</span>)}{l.length > 3 && <span class="more-n">{l.length - 3} more</span>}</span> : <span class="mdots" aria-hidden="true">{k > 0 && <i class="ro" />}{a > 0 && <i class="sq" />}{[...new Set(more.map(y => y.shape))].map(s => <i class={s} />)}</span>}</button>; })}</div>
+      {wide.value ? <span class="mitems">{l.slice(0, 3).map(i => <span class={`${i.kind === 'appointment' ? 'sq' : 'ro'} ${i.done ? 'done' : ''}`}>{i.time ? `${clock(i.time)} ` : ''}{i.title}</span>)}{more.slice(0, 2).map(y => <span class={y.shape}>{y.title}</span>)}{l.length > 3 && <span class="more-n">{l.length - 3} more</span>}</span> : <><span class="mstrip">{monthOf(x) === m && x <= t && <Strip size="tiny" list={dayMarks(x)} now={null} />}</span><span class="mdots" aria-hidden="true">{k > 0 && x > t && <i class="ro" />}{a > 0 && x > t && <i class="sq" />}{[...new Set(more.map(y => y.shape))].map(s => <i class={s} />)}</span></>}</button>; })}</div>
     <p class="tiny muted keyline"><span class="mdots"><i class="ro" /></span>Task <span class="mdots"><i class="sq" /></span>Appointment{kinds.map(([k, s]) => <><span class="mdots"><i class={s} /></span>{k}</>)}</p></Card>{!wide.value && <><DayPlan day={d} title={dateMid(d)} /><Extras day={d} /></>}</div>;
 }
 export function BacklogCard({ drag }: { drag?: boolean }) {

@@ -118,3 +118,11 @@ Found by the privacy test and fixed: a sheet opened by an address stayed open ov
 | Focus taken away when a window closed; a number field one frame late (both found in the Safari engine) | Fixed. 11 of 135 repeated runs failed before, 0 of 135 after |
 | Brain dump cards sorted before the accounts had arrived stayed without one (stopped the first release run) | Fixed. 4 of 60 repeated runs failed before, 0 of 80 after |
 | ADD-01 to ADD-05 in `tests/e2e/additions.spec.ts` and `tests/unit/additions.test.ts` | Tested with limitations: invented data, no real bank file, no real phone |
+
+## Version 2.0.0, 28 December 2026
+
+| Check | Result |
+|---|---|
+| Unit and data tests | 224 of 224 passed |
+| Movement with the processor slowed four times, in Chromium | 54 to 61 frames a second on average; the longest single frame took 80 ms |
+| New behaviour (`tests/e2e/v2.spec.ts`) | Tested with limitations: not on a real phone |

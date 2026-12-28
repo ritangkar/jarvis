@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
-import { expect, test } from './help';
+import { expect, test, quickLog } from './help';
 const TYPE: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 test('T-FR-SYS-13 T-NFR-09 an update is offered, never taken over an open form, and used when the user says so', async ({ browser }) => {
   const dir = mkdtempSync(join(tmpdir(), 'jarvis-update-')); cpSync('dist-test', dir, { recursive: true });
@@ -13,6 +13,6 @@ test('T-FR-SYS-13 T-NFR-09 an update is offered, never taken over an open form, 
   try {
     const p = await c.newPage(), url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/jarvis/`; await p.goto(url); await expect(p.getByRole('heading', { level: 1 })).toContainText('Welcome to Jarvis.'); await p.evaluate(() => navigator.serviceWorker.ready.then(() => {})); await p.waitForTimeout(300); await p.reload(); await expect(p.getByRole('heading', { level: 1 })).toContainText('Welcome'); await expect.poll(() => p.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
     appendFileSync(join(dir, 'sw.js'), '\n// a newer version'); await p.evaluate(() => { (window as unknown as { mark: number }).mark = 1; document.dispatchEvent(new Event('visibilitychange')); }); const bar = p.getByText('Update ready.'), use = p.getByRole('button', { name: 'Use it now', includeHidden: true }); await expect(bar).toBeVisible({ timeout: 10_000 }); const mark = () => p.evaluate(() => (window as unknown as { mark?: number }).mark ?? 0).catch(() => -1);
-    await p.getByRole('group', { name: 'Quick log' }).getByRole('button', { name: 'Task' }).click(); await p.getByLabel('What needs doing?').fill('Half a thought'); await expect(use).toBeDisabled(); await p.waitForTimeout(500); expect(await mark()).toBe(1); await expect(p.getByLabel('What needs doing?')).toHaveValue('Half a thought'); await p.getByRole('button', { name: 'Close' }).click(); await p.getByRole('button', { name: 'Discard' }).click(); await use.click(); await expect.poll(mark).toBe(0); await expect(p.getByRole('heading', { level: 1 })).toContainText('Welcome'); await expect(bar).toHaveCount(0);
+    await quickLog(p, 'Task'); await p.getByLabel('What needs doing?').fill('Half a thought'); await expect(use).toBeDisabled(); await p.waitForTimeout(500); expect(await mark()).toBe(1); await expect(p.getByLabel('What needs doing?')).toHaveValue('Half a thought'); await p.getByRole('button', { name: 'Close' }).click(); await p.getByRole('button', { name: 'Discard' }).click(); await use.click(); await expect.poll(mark).toBe(0); await expect(p.getByRole('heading', { level: 1 })).toContainText('Welcome'); await expect(bar).toHaveCount(0);
   } finally { await c.close(); server.close(); rmSync(dir, { recursive: true, force: true }); }
 });

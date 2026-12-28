@@ -6,7 +6,7 @@ export const theme = signal<Theme>('device');
 const dark = (): boolean => theme.value === 'dark' || (theme.value === 'device' && matchMedia('(prefers-color-scheme: dark)').matches);
 function apply(): void {
   const d = dark(); document.documentElement.dataset.theme = d ? 'dark' : 'light';
-  document.querySelectorAll('meta[name=theme-color]').forEach(m => m.setAttribute('content', d ? '#10121C' : '#DDE8F6'));
+  document.querySelectorAll('meta[name=theme-color]').forEach(m => m.setAttribute('content', d ? '#0E1518' : '#D6E0E3'));
 }
 export function setTheme(t: Theme): void { theme.value = t; writeLocal('theme', t); apply(); }
 export function startTheme(): void { theme.value = readLocal<Theme>('theme') ?? 'device'; apply(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', apply); }

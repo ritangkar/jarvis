@@ -15,10 +15,14 @@ export function startRouter(): void {
   history.scrollRestoration = 'manual';
   at = (history.state as { n?: number } | null)?.n ?? 0; top = at; history.replaceState({ n: at }, ''); route.value = parse();
   window.addEventListener('scroll', () => places.set(at, window.scrollY), { passive: true });
+  let swiped = false; window.addEventListener('popstate', e => { swiped = Boolean((e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition); });
   window.addEventListener('hashchange', () => {
     const known = (history.state as { n?: number } | null)?.n, isNew = known === undefined;
     if (isNew) { at = ++top; places.delete(at); history.replaceState({ n: at }, ''); } else at = known;
-    const old = route.value.path; route.value = parse(); if (route.value.path === old && isNew) return; // only a filter changed
+    const old = route.value.path, next = parse(); if (next.path === old && isNew) { route.value = next; return; } // only a filter changed
+    const change = (): void => { route.value = next; }, soft = 'startViewTransition' in document && !swiped && !document.hidden && !document.querySelector('dialog[open]') && !matchMedia('(prefers-reduced-motion: reduce)').matches; swiped = false;
+    // The old page fades into the new one. Presses go through at once, and a phone's own back gesture is left alone.
+    if (soft) (document as Document & { startViewTransition(f: () => Promise<void>): { finished: Promise<void>; ready: Promise<void> } }).startViewTransition(async () => { change(); await new Promise(r => setTimeout(r, 0)); }).ready.catch(() => {}); else change();
     const y = isNew ? 0 : places.get(at) ?? 0;
     let tries = 0; const settle = (): void => { window.scrollTo(0, y); if (Math.abs(window.scrollY - y) > 2 && tries++ < 20) setTimeout(settle, 30); };
     requestAnimationFrame(settle);

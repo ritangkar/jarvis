@@ -1,0 +1,14 @@
+import { expect, test } from 'vitest';
+import * as S from '../../src/rules/strip';
+import { clock } from '../../src/rules/format';
+import type { PlanItem } from '../../src/rules/plan';
+const T = '2027-02-10', at = (h: number, m = 0, d = 10): number => new Date(2027, 1, d, h, m).getTime(), item = (o: Partial<PlanItem>): PlanItem => ({ kind: 'task', id: 'a', day: T, title: 'Report', high: false, done: false, steps: [], at: 1, ...o });
+test('V2-01 the day strip holds only what has a time, in order, and nothing twice', () => {
+  const l = S.marks({ day: T, today: T, now: 780, items: [item({ time: '14:30', duration: 60 }), item({ title: 'No time' }), item({ title: 'Walk', time: '07:00', done: true }), item({ kind: 'appointment', title: 'Dentist', time: '11:00', duration: 45 }), item({ kind: 'appointment', title: 'Late', time: '12:45', duration: 45 })], money: [{ date: T, at: at(9, 40), amount: 12000, name: 'Auto' }, { date: T, at: at(9, 40, 11), amount: 1, name: 'Written down later' }, { date: '2027-02-09', at: at(9), amount: 1, name: 'Yesterday' }], meals: [{ name: 'Poha', at: at(8, 20) }, { name: 'Old', at: at(8, 20, 9) }], water: { [S.waterKey(470, 'abc')]: 250, wabcdefgh: 250, w9999tx: 250 } });
+  expect(l.map(m => [m.kind, m.at, m.len, m.done, m.label])).toEqual([['plan', 420, 30, true, 'Walk'], ['water', 470, 0, true, 'Water, 250 ml'], ['eat', 500, 0, true, 'Poha'], ['pay', 580, 0, true, 'Auto, ₹120'], ['plan', 660, 45, true, 'Dentist'], ['plan', 765, 45, false, 'Late'], ['plan', 870, 60, false, 'Report']]); expect(S.sayStrip(l)).toBe('Your day: 4 planned, 2 to come; 1 spent; 1 eaten; 1 glasses'); expect(S.sayStrip([])).toBe('Your day: nothing on it yet'); expect(S.sayStrip(l.slice(0, 1))).toBe('Your day: 1 planned, all behind you');
+});
+test('V2-01 before 5 am is cut, not moved; places and the nearest bar', () => {
+  const l = S.marks({ day: T, today: '2027-02-11', now: 0, items: [item({ time: '04:30', duration: 60 }), item({ time: '03:00', duration: 30 }), item({ kind: 'appointment', time: '23:30', duration: 60 })] }); expect(l.map(m => [m.at, m.len, m.done])).toEqual([[300, 30, false], [1410, 60, true]]); expect([S.place(300), S.place(870), S.place(1440), S.place(60)]).toEqual([0, 0.5, 1, 0]);
+  const n = [{ kind: 'plan', at: 600, len: 60, done: true, label: '' }, { kind: 'water', at: 630, len: 0, done: true, label: '' }] as S.Mark[]; expect([S.nearest(n, 630), S.nearest(n, 610), S.nearest(n, 580), S.nearest(n, 500), S.nearest([], 5)]).toEqual([1, 0, 0, -1, -1]); expect([S.waterMinute('w0061tq'), S.waterMinute('w1440tq'), S.waterMinute('wqwertyui')]).toEqual([61, null, null]);
+});
+test('V2-02 times as people say them', () => { expect(['00:00', '00:05', '09:00', '11:30', '12:00', '14:30', '23:59'].map(clock)).toEqual(['12 am', '12:05 am', '9 am', '11:30 am', '12 pm', '2:30 pm', '11:59 pm']); });

@@ -1,5 +1,4 @@
 import '@fontsource-variable/instrument-sans/wght.css';
-import '@fontsource/instrument-serif/400-italic.css';
 import '../design/tokens.css';
 import '../design/base.css';
 import { render } from 'preact';
@@ -10,6 +9,7 @@ import { startTheme } from './theme';
 import { startUpdates } from './update';
 import { Loading } from '../design/ui';
 import { Screens } from './screens';
+import { Opening } from './opening';
 
 function App() {
   switch (phase.value) {
@@ -17,7 +17,7 @@ function App() {
     case 'signIn': return <SignIn />;
     case 'locked': return <Locked />;
     case 'refused': return <Refused />;
-    case 'ready': return deviceKind.value ? <Screens /> : <WhichDevice />;
+    case 'ready': return deviceKind.value ? <><Screens /><Opening /></> : <WhichDevice />;
     default: return <main class="solo"><div><h1 class="vh">Opening Jarvis</h1><Loading rows={2} /></div></main>;
   }
 }

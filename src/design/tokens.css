@@ -1,23 +1,23 @@
-/* Tokens from 15-Design-System, section 2. tests/unit/contrast.test.ts reads this file. */
+/* Tokens of docs/v2/DESIGN.md. Colour 16, steel and brick. Every grey has the same hue. tests/unit/contrast.test.ts reads this file. */
 :root{
   color-scheme:light;
-  --bg-1:#DDE8F6;--bg-2:#E6E3F4;--bg-3:#F8EAE3;
-  --card:#FFFFFF;--sunk:#F0F2F8;--line:#DDE0EC;--control:#7C82A0;--ink:#14162B;--muted:#575C78;--accent:#2F49B8;--on-accent:#FFFFFF;
-  --ok:#1B6E4D;--warn:#7F4C00;--over:#A8213F;
-  --hero-1:#1B2053;--hero-2:#2A3A8E;--hero-3:#3B55BC;--hero-ink:#FFFFFF;--hero-muted:#D5DCFF;
-  --pill:#DDF7A1;--pill-ink:#1E2A05;--btn:#14162B;--btn-ink:#FFFFFF;
-  --c-orange:#C2571A;--c-violet:#6B4FC4;--c-blue:#2F6DC4;--c-teal:#1C7C74;--c-rose:#B53A62;--c-amber:#8F6400;--c-green:#3D7A35;--c-slate:#5A6380;
-  --shadow:0 1px 2px #14162b0f,0 8px 24px #14162b0f;--shadow-up:0 -1px 2px #14162b0a,0 -8px 28px #14162b14;--scrim:#14162b66;
-  --r-card:22px;--r-control:16px;--r-small:14px;--r-tick:8px;
-  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:28px;--s7:40px;
-  --sans:"Instrument Sans Variable","Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--serif:"Instrument Serif",Georgia,"Times New Roman",serif;
-  --ease:180ms cubic-bezier(.2,.7,.3,1);
+  --bg:#D6E0E3;--card:#F8FBFB;--sunk:#E5EDEE;--fill:#C7D4D7;--line:#C9D3D6;--soft:#9CAFB4;--control:#68777D;
+  --ink:#152A32;--sec:#38454A;--muted:#475359;--accent:#152A32;--on-accent:#F8FBFB;--btn:#152A32;--btn-ink:#F8FBFB;
+  --now:#983625;--ok:#1B5A3E;--warn:#6C4210;--over:#881F38;
+  --c-orange:#A34A1C;--c-violet:#5E4A9A;--c-blue:#2B639E;--c-teal:#1C6F6E;--c-rose:#983A5C;--c-amber:#80590B;--c-green:#3B6C38;--c-slate:#4F6069;
+  --shadow:0 1px 2px rgb(21 42 50/.05);--shadow-up:0 10px 30px rgb(21 42 50/.16),0 2px 6px rgb(21 42 50/.08);--scrim:rgb(21 42 50/.42);
+  --r-card:20px;--r-control:15px;--r-small:13px;--r-tick:7px;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s7:40px;
+  /* The phone's own font for reading, one display face from 20 px up. */
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;--disp:"Instrument Sans Variable","Instrument Sans",system-ui,sans-serif;
+  /* One curve; small things are fast, large things a little slower. */
+  --curve:cubic-bezier(.22,1,.36,1);--ease:160ms var(--curve);--mid:240ms var(--curve);--slow:420ms var(--curve);
 }
 :root[data-theme=dark]{
   color-scheme:dark;
-  --bg-1:#10121C;--bg-2:#151425;--bg-3:#1B1520;
-  --card:#1C1F2E;--sunk:#272B3D;--line:#31364B;--control:#6F7694;--ink:#F1F2F8;--muted:#AAB0C8;--accent:#A3B4FF;--on-accent:#10121C;
-  --ok:#7FD6AE;--warn:#F2C078;--over:#FF9DB0;--btn:#F1F2F8;--btn-ink:#10121C;
-  --c-orange:#F0A06C;--c-violet:#B7A2F5;--c-blue:#8DBBF5;--c-teal:#7CCFC6;--c-rose:#F29BB6;--c-amber:#E5BE62;--c-green:#9BD08F;--c-slate:#AEB6CE;
-  --shadow:none;--shadow-up:none;--scrim:#05060cb3;
+  --bg:#0E1518;--card:#1A2327;--sunk:#263136;--fill:#2C383C;--line:#2E3A3F;--soft:#4E6168;--control:#788A8F;
+  --ink:#E9F0F1;--sec:#BCC6C9;--muted:#A1ADB0;--accent:#E9F0F1;--on-accent:#0E1518;--btn:#E9F0F1;--btn-ink:#0E1518;
+  --now:#F3947E;--ok:#88D8AE;--warn:#EEBE7C;--over:#F6A3AF;
+  --c-orange:#F0A06C;--c-violet:#B7A2F5;--c-blue:#8DBBF5;--c-teal:#7CCFC6;--c-rose:#F29BB6;--c-amber:#E5BE62;--c-green:#9BD08F;--c-slate:#AEBBC2;
+  --shadow:none;--shadow-up:0 10px 30px rgb(3 8 10/.5);--scrim:rgb(3 8 10/.66);
 }

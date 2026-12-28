@@ -1,6 +1,6 @@
 // Shared parts of every screen (15-Design-System, section 5).
 import { Component, type ButtonHTMLAttributes, type ComponentChildren } from 'preact';
-import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { Icon, type IconName } from './icon';
 import { dateMid, dateYear, group } from '../rules/format';
@@ -12,20 +12,36 @@ export type Colour = (typeof COLOURS)[number];
 export const colourVar = (c?: string): string => `var(--c-${(COLOURS as readonly string[]).includes(c ?? '') ? c : 'slate'})`;
 
 // ---------- headline and cards ----------
-export function Headline({ date, main, second, actions, children }: { date?: Kids; main: Kids; second?: Kids; actions?: Kids; children?: Kids }) {
-  return <><header class="head"><div class="date">{date}</div>{actions && <div class="acts">{actions}</div>}<h1 tabIndex={-1}>{main}{second && <> <em>{second}</em></>}</h1></header>{children}</>;
+export function Headline({ date, main, second, actions, children, plainly }: { plainly?: boolean; date?: Kids; main: Kids; second?: Kids; actions?: Kids; children?: Kids }) {
+  // A title of one or two words is a name, not a sentence, so it has no full stop.
+  const named = typeof date === 'string' && date !== '', bare = !named && typeof main === 'string' && /^[^ ]+( [^ ]+)?\.$/.test(main) && !second ? main.slice(0, -1) : main;
+  return <><header class={`head ${plainly || named ? 'plainly' : ''} ${plainly ? 'today' : ''}`}><div class="date">{named ? <span class="name">{date}</span> : date}</div>{actions && <div class="acts">{actions}</div>}{children}<h1 tabIndex={-1}>{bare}{second && <> <em>{second}</em></>}</h1></header></>;
 }
+/** A section: its title stands above, the content sits on the one card style. hero = the page's figure, straight on the page. */
 export function Card({ title, aside, hero, cls = '', children, id }: { title?: Kids; aside?: Kids; hero?: boolean; cls?: string; children?: Kids; id?: string }) {
   const hid = useId();
-  return <section class={`card ${hero ? 'hero' : ''} ${cls}`} aria-labelledby={title ? hid : undefined} id={id}>
-    {(title || aside) && <div class="card-h">{title && <h2 id={hid}>{title}</h2>}{aside && <div class="aside">{aside}</div>}</div>}{children}
+  return <section class={`sec ${hero ? 'hero' : ''}`} aria-labelledby={title ? hid : undefined} id={id}>
+    {(title || aside) && <div class="card-h">{title && <h2 id={hid}>{title}</h2>}{aside && <div class="aside">{aside}</div>}</div>}{hero ? children : <div class={`card ${cls}`}>{children}</div>}
   </section>;
 }
-export function KeyCard({ title, pill, figure, line, link, children }: { title: string; pill?: string; figure: string; line: Kids; link?: Kids; children?: Kids }) {
-  return <Card hero title={title} aside={pill && <span class="pill">{pill}</span>}><div class="big">{figure}</div><p class="small">{line}</p>{children}{link}</Card>;
+const calm = (): boolean => typeof matchMedia === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** A figure that counts to its new value when it changes. The text is always the true one at the end, and at once with reduced motion. */
+export function Roll({ text }: { text: string }) {
+  const ref = useRef<HTMLSpanElement>(null), was = useRef(text), first = useRef(text).current; // The first text is drawn once; after that only the effect touches it.
+  useLayoutEffect(() => {
+    const el = ref.current!, from = was.current; was.current = text; if (from === text) return; if (calm()) { el.textContent = text; return; }
+    const NUM = /\d[\d,]*/, read = (t: string): number => Number(NUM.exec(t)?.[0].replace(/,/g, '') ?? NaN), a = read(from), b = read(text);
+    if (Number.isNaN(a) || Number.isNaN(b) || text.replace(NUM, '') !== from.replace(NUM, '')) { el.textContent = text; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); return; }
+    let id = 0; const t0 = performance.now(), step = (t: number): void => { const k = Math.min(1, Math.max(0, (t - t0) / 420)); el.textContent = k < 1 ? text.replace(NUM, group(Math.round(a + (b - a) * (1 - (1 - k) ** 4)))) : text; if (k < 1) id = requestAnimationFrame(step); }; step(t0); return () => { cancelAnimationFrame(id); el.textContent = text; };
+  }, [text]);
+  return <span class="roll" ref={ref}>{first}</span>;
 }
-export function StatCard({ href, value, label, ring, colour }: { href: string; value: string; label: string; ring: number | null; colour?: string }) {
-  return <a class="card stat" href={href}><Ring value={ring} colour={colour} /><strong>{value}</strong><small>{label}</small></a>;
+export function KeyCard({ title, pill, figure, line, link, children, compact }: { compact?: boolean; title: string; pill?: string; figure: string; line: Kids; link?: Kids; children?: Kids }) {
+  return <Card hero title={title} aside={pill && <span class={`pill ${pill === 'On track' ? '' : 'over'}`}>{pill}</span>}><div class="big"><Roll text={figure} /></div>{compact ? <div class="lead"><span>{line}</span>{link}</div> : <><p>{line}</p>{children}{link}</>}</Card>;
+}
+/** One line: a short name and its figure. more = the whole sentence for screen readers. add = the one thing done most often here. */
+export function StatCard({ href, value, label, more, add }: { href: string; value: string; label: string; more?: string; add?: Kids }) {
+  return <div class="stat"><a href={href}><span>{label}</span><strong><Roll text={value} /></strong>{more && <span class="vh">. {more}</span>}</a>{add}</div>;
 }
 /** null = no data: only the empty track, never a false zero. The words beside it always give the figures. */
 export function Ring({ value, size = 40, colour = 'var(--accent)', width = 6 }: { value: number | null; size?: number; colour?: string; width?: number }) {
@@ -35,10 +51,10 @@ export function Ring({ value, size = 40, colour = 'var(--accent)', width = 6 }: 
     {v > 0 && <circle class="v" cx={size / 2} cy={size / 2} r={r} fill="none" stroke={colour} stroke-width={width} stroke-linecap="round" stroke-dasharray={c} stroke-dashoffset={c * (1 - v)} />}
   </svg>;
 }
-export function ProgressBar({ value, max, label, colour, overText }: { value: number; max: number; label: string; colour?: string; overText?: string }) {
+export function ProgressBar({ value, max, label, overText }: { value: number; max: number; label: string; colour?: string; overText?: string }) {
   const over = max > 0 && value > max;
   return <div class="stack-s"><div class={`bar ${over ? 'is-over' : ''}`} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(1, max > 0 ? value / max : 0) * 100)} aria-valuetext={over && overText ? overText : undefined}>
-    <i ref={e => { if (e) { e.style.width = `${max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0}%`; if (colour && !over) e.style.setProperty('--bc', colour); } }} /></div>
+    <i ref={e => { if (e) { e.style.transform = `scaleX(${max > 0 ? Math.max(0, Math.min(1, value / max)) : 0})`; } }} /></div>
     {over && overText && <span class="tiny over rowx"><Icon name="triangle-alert" small />{overText}</span>}</div>;
 }
 /** The content policy forbids style attributes in HTML; setting them through the element is allowed. */
@@ -157,19 +173,29 @@ export function Picker({ label, options, onPick, onQuery, auto, empty = 'Nothing
 }
 
 // ---------- sheet ----------
+/** What was on screen leaves by itself: a picture of it, that can't be pressed or read out. The real one is gone at once, so nothing waits. */
+function ghost(d: HTMLElement): void {
+  if (calm() || !d.isConnected) return; const g = document.createElement('div'); g.className = `${d.className} ghost`; g.inert = true; g.setAttribute('aria-hidden', 'true'); g.style.cssText = d.style.cssText; g.append(...[...d.childNodes].map(n => n.cloneNode(true))); g.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  const sheet = d.matches('.sheet'), veil = sheet ? document.createElement('div') : null; if (veil) { veil.className = 'veil'; veil.setAttribute('aria-hidden', 'true'); } const to = sheet ? document.body : d.parentElement!; if (veil) to.append(veil); to.append(g); setTimeout(() => { g.remove(); veil?.remove(); }, 230);
+}
 /** From below on phones, centred on a laptop. The browser keeps focus inside and gives it back after. */
-export function Sheet({ title, onClose, dirty, children, footer, wide }: { title: string; onClose: () => void; dirty?: boolean; children: Kids; footer?: Kids; wide?: boolean }) {
+export function Sheet({ title, onClose, dirty, children, footer, wide, cls = '' }: { cls?: string; title: string; onClose: () => void; dirty?: boolean; children: Kids; footer?: Kids; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null), back = useRef<Element | null>(null), [ask, setAsk] = useState(false), id = useId();
   useEffect(() => {
     back.current = document.activeElement; const d = ref.current!; if (!d.open) d.showModal(); openForms.value++;
     const first = d.querySelector<HTMLElement>('[autofocus],.in-sheet input,.in-sheet textarea'); if (!d.contains(document.activeElement) || document.activeElement === d.querySelector('header button')) first?.focus();
     // Back to where the user was, but never away from a field they have moved to already.
-    return () => { openForms.value--; const now = document.activeElement as HTMLElement | null, moved = now && now !== document.body && !d.contains(now) && now !== back.current; if (d.open) d.close(); if (!moved) (back.current as HTMLElement | null)?.focus?.(); else if (document.activeElement !== now) now.focus(); };
+    return () => { openForms.value--; ghost(d); const now = document.activeElement as HTMLElement | null, moved = now && now !== document.body && !d.contains(now) && now !== back.current; if (d.open) d.close(); if (!moved) (back.current as HTMLElement | null)?.focus?.(); else if (document.activeElement !== now) now.focus(); };
   }, []);
   const close = (): void => { if (dirty) setAsk(true); else onClose(); };
+  // The sheet follows the finger from its top edge. A pull of a third, or a flick, puts it away; anything less lets it settle back.
+  const pull = useRef<{ y: number; at: number; t: number } | null>(null), shift = (y: number, ease = ''): void => { const d = ref.current; if (d) { d.style.transition = ease; d.style.transform = y > 0 ? `translateY(${y}px)` : ''; } };
+  const down = (e: PointerEvent): void => { if (e.button || innerWidth >= 600 || (e.target as HTMLElement).closest('button,a')) return; pull.current = { y: e.clientY, at: 0, t: e.timeStamp }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); };
+  const drag = (e: PointerEvent): void => { const p = pull.current; if (p) { p.at = Math.max(0, e.clientY - p.y); shift(p.at); } };
+  const drop = (e: PointerEvent): void => { const p = pull.current; pull.current = null; if (!p) return; const fast = p.at > 24 && p.at / Math.max(1, e.timeStamp - p.t) > 0.6; if (p.at > (ref.current?.offsetHeight ?? 600) / 3 || fast) { if (dirty) shift(0, 'transform 240ms cubic-bezier(.22,1,.36,1)'); close(); } else shift(0, 'transform 240ms cubic-bezier(.22,1,.36,1)'); };
   const left = useRef(leaving.value); useEffect(() => { if (left.current !== leaving.value) { left.current = leaving.value; close(); } }, [leaving.value]);
-  return <dialog ref={ref} class={`sheet ${wide ? 'wide' : ''}`} aria-labelledby={id} onCancel={e => { e.preventDefault(); close(); }} onClick={e => { if (e.target === ref.current) close(); }}>
-    <header><h2 id={id}>{title}</h2><IconButton label="Close" icon="x" onClick={close} /></header>
+  return <dialog ref={ref} class={`sheet ${wide ? 'wide' : ''} ${cls}`} aria-labelledby={id} onCancel={e => { e.preventDefault(); close(); }} onClick={e => { if (e.target === ref.current) close(); }}>
+    <header onPointerDown={down} onPointerMove={drag} onPointerUp={drop} onPointerCancel={drop}><h2 id={id}>{title}</h2><IconButton label="Close" icon="x" onClick={close} /></header>
     <div class="in-sheet">{children}</div>
     {ask ? <footer><p class="strong" role="alert" ref={e => { e?.style.setProperty('flex-basis', '100%'); }}>Keep editing or discard?</p><Button onClick={onClose} kind="danger">Discard</Button><Button kind="main" onClick={() => setAsk(false)}>Keep editing</Button></footer> : footer && <footer>{footer}</footer>}
   </dialog>;
@@ -183,6 +209,7 @@ export const leaving = signal(0);
 interface Snack { id: number; text: string; undo?: () => Promise<void> | void; action?: string }
 const snacks = signal<Snack[]>([]); let snackId = 0;
 export function toast(text: string, undo?: Snack['undo'], action = 'Undo'): void { snacks.value = [{ id: ++snackId, text, undo, action }]; }
+let shown: HTMLElement | null = null; const leave = (e: HTMLElement | null): void => { if (!e && shown) ghost(shown); shown = e; };
 export function Snackbar() {
   const s = snacks.value[0], ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -191,17 +218,17 @@ export function Snackbar() {
     let left = 8000, last = Date.now(); const t = setInterval(() => { const n = Date.now(); if (!el?.matches(':focus-within,:hover')) left -= n - last; last = n; if (left <= 0) snacks.value = snacks.value.filter(x => x.id !== s.id); }, 250);
     return () => clearInterval(t);
   }, [s?.id]);
-  return <div class="snacks" ref={ref} popover="manual"><div role="status" aria-live="polite">{s && <div class="snack" key={s.id}><span class="grow">{s.text}</span>{s.undo && <button type="button" onClick={() => { snacks.value = []; void s.undo!(); }}>{s.action}</button>}</div>}</div></div>;
+  return <div class="snacks" ref={ref} popover="manual"><div role="status" aria-live="polite">{s && <div class="snack" key={s.id} ref={leave}><span class="grow">{s.text}</span>{s.undo && <button type="button" onClick={() => { snacks.value = []; void s.undo!(); }}>{s.action}</button>}</div>}</div></div>;
 }
 
 // ---------- states ----------
 export function SyncMark({ waiting, attention, phase, last }: { waiting: number; attention: number; phase: string; last: number | null }) {
-  const [icon, text, warn]: [IconName, string, boolean] = phase === 'deleting' || phase === 'gone' ? ['triangle-alert', 'Deleted elsewhere', true]
+  const busy = phase === 'working' && !waiting && !attention, [icon, text, warn]: [IconName, string, boolean] = phase === 'deleting' || phase === 'gone' ? ['triangle-alert', 'Deleted elsewhere', true]
     : attention ? ['triangle-alert', `Needs attention (${attention})`, true]
     : waiting ? [phase === 'offline' ? 'cloud-off' : 'cloud-upload', `Saved here · Waiting (${waiting})`, false]
     : phase === 'quota' ? ['cloud-off', 'Daily limit reached', true] : phase === 'refused' ? ['triangle-alert', "Can't reach your records", true]
     : last ? ['cloud-check', 'Synced', false] : ['cloud', 'Saved here', false];
-  return <span class={`sync ${warn ? 'warn' : ''}`} role="status"><Icon name={icon} />{text}</span>;
+  return <span class={`sync ${warn ? 'warn' : ''} ${busy ? 'busy' : ''}`} role="status"><Icon name={icon} /><span>{text}</span></span>;
 }
 export const Remind = ({ icon = 'info', children }: { icon?: IconName; children: Kids }) => <p class="remind"><Icon name={icon} /><span>{children}</span></p>;
 export const Empty = ({ children, action }: { children: Kids; action?: Kids }) => <div class="empty"><p class="muted">{children}</p>{action}</div>;
@@ -227,8 +254,16 @@ export class ErrorBoundary extends Component<{ children: Kids; onError?: (name: 
       <Button onClick={() => void navigator.clipboard?.writeText(`${err.name} at ${location.hash.split('?')[0]!.replace(/\/[^/]*[_\d][^/]*/g, '/…')} v${__APP_VERSION__}`)}>Copy details</Button></div></div></Card>;
   }
 }
+/** As many as fit; the rest wait under More. The page you are on is always one of the visible ones. */
 export const Tabs = ({ items, current, label }: { items: [string, string][]; current: string; label: string }) => {
-  const ref = useRef<HTMLElement>(null); useEffect(() => { const el = ref.current?.querySelector<HTMLElement>('[aria-current]'); if (el && ref.current) ref.current.scrollLeft = el.previousElementSibling ? el.offsetLeft - ref.current.offsetLeft - 60 : 0; }, [current]);
-  return <nav class="tabs" aria-label={label} ref={ref}>{items.map(([href, t]) => <a href={href} aria-current={href === current ? 'page' : undefined}>{t}</a>)}</nav>;
+  const ref = useRef<HTMLElement>(null), [w, setW] = useState(() => (typeof innerWidth === 'number' ? Math.min(innerWidth, 1360) - (innerWidth >= 1024 ? 284 : 32) : 360)), menu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => { const o = new ResizeObserver(e => setW(e[0]!.contentRect.width)); if (ref.current) o.observe(ref.current); return () => o.disconnect(); }, []);
+  useEffect(() => { if (menu.current) menu.current.open = false; }, [current]);
+  useEffect(() => { const f = (e: Event): void => { const m = menu.current; if (m?.open && (e instanceof KeyboardEvent ? e.key === 'Escape' : !m.contains(e.target as Node))) { m.open = false; if (e instanceof KeyboardEvent) m.querySelector('summary')?.focus(); } }; document.addEventListener('pointerdown', f); document.addEventListener('keydown', f); return () => { document.removeEventListener('pointerdown', f); document.removeEventListener('keydown', f); }; }, []);
+  const size = ([, t]: [string, string]): number => t.length * 7.7 + 27, all = items.reduce((n, i) => n + size(i), 0) <= w, room = w - (all ? 0 : 92), on = items.find(([h]) => h === current); let used = 0; const seen: [string, string][] = [];
+  for (const i of items) { if (used + size(i) > room) break; used += size(i); seen.push(i); }
+  if (on && !seen.includes(on)) { while (seen.length && used + size(on) > room) used -= size(seen.pop()!); seen.push(on); }
+  const rest = items.filter(i => !seen.includes(i)), link = ([href, t]: [string, string]) => <a key={href} href={href} aria-current={href === current ? 'page' : undefined}>{t}</a>;
+  return <nav class="tabs" aria-label={label} ref={ref}>{seen.map(link)}{rest.length > 0 && <details ref={menu}><summary>More<Icon name="chevron-down" small /></summary><div class="menu">{rest.map(link)}</div></details>}</nav>;
 };
 export const saidDate = (d: string, today: string): string => (d === today ? 'Today' : d === addDays(today, -1) ? 'Yesterday' : d === addDays(today, 1) ? 'Tomorrow' : d.slice(0, 4) === today.slice(0, 4) ? dateMid(d) : dateYear(d));

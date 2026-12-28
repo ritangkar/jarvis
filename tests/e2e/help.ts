@@ -51,7 +51,8 @@ export class World {
 export const test = base.extend<{ world: World }>({
   world: async ({ browser, baseURL, timezoneId, locale }, use) => { const w = new World(browser, { baseURL, timezoneId, locale, serviceWorkers: 'block' }); await use(w); await w.close(); },
 });
-export const noSideScroll = async (p: Page): Promise<void> => { expect(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0); };
+/** Nothing is wider than the screen; if something is, it is named. */
+export const noSideScroll = async (p: Page): Promise<void> => { expect(await p.evaluate(() => { const W = document.documentElement.clientWidth; return document.documentElement.scrollWidth > W ? `${location.hash}: ${[...document.querySelectorAll('main *')].filter(e => e.getBoundingClientRect().right > W + 0.4 && ![...e.children].some(c => c.getBoundingClientRect().right > W + 0.4)).slice(0, 4).map(e => `${e.tagName}.${e.getAttribute('class')} "${(e.textContent ?? '').slice(0, 40)}"`).join(' | ')}` : ''; })).toBe(''); };
 /** Everything this device saved has reached the cloud, the mark for today's opening included. */
 export const settled = async (p: Page): Promise<void> => { await expect.poll(() => p.evaluate(() => new Promise<number>(ok => { const r = indexedDB.open('jarvis-v1'); r.onsuccess = () => { const d = r.result, t = d.transaction(['outbox', 'records']); const a = t.objectStore('outbox').count(), b = t.objectStore('records').count(); t.oncomplete = () => { ok(b.result ? a.result : 99); d.close(); }; }; }))).toBe(0); };
 /** No serious accessibility finding. Says which colours were measured, so a finding can be understood. */
@@ -59,3 +60,5 @@ export const axeClean = async (p: Page, name = ''): Promise<void> => {
   const r = await new AxeBuilder({ page: p }).analyze(), theme = await p.evaluate(() => `${document.documentElement.dataset.theme} ${matchMedia('(prefers-color-scheme: dark)').matches}`);
   expect(r.violations.filter(v => ['serious', 'critical'].includes(v.impact ?? '')).map(v => `${name} [${theme}] ${v.id}: ${v.nodes.slice(0, 3).map(n => `${n.html.slice(0, 160)} (${(n.any[0]?.message ?? '').slice(0, 160)})`).join(' | ')}`)).toEqual([]);
 };
+/** The four things logged most: behind + on a phone, behind Add or find on a laptop. */
+export const quickLog = async (p: Page, what: 'Water' | 'Expense' | 'Meal' | 'Task'): Promise<void> => { await p.getByRole('button', { name: 'Add or find' }).click(); await p.getByRole('group', { name: 'Quick log' }).getByRole('button', { name: what }).click(); };

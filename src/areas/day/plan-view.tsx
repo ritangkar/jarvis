@@ -5,7 +5,7 @@ import { Icon } from '../../design/icon';
 import { nowMs, today } from '../../app/boot';
 import { href } from '../../app/router';
 import { localTime, partOf, PARTS, type Part } from '../../rules/dates';
-import { duration, sentence } from '../../rules/format';
+import { clock, duration, sentence } from '../../rules/format';
 import { itemsOn, partOfItem, type PlanItem } from '../../rules/plan';
 import { areaName } from '../shared/settings';
 import { openEditor, openMove } from './editor';
@@ -13,7 +13,7 @@ import { planData, saveSteps, toggle, topKeys } from './service';
 
 export const detail = (i: PlanItem): string => [i.duration ? duration(i.duration) : '', areaName(i.area), i.place ?? '', i.kind === 'series' ? 'Repeats' : '', i.steps.length ? `${i.steps.filter(s => s.done).length} of ${i.steps.length} steps` : ''].filter(Boolean).join(' · ');
 export function PlanRow({ i, day }: { i: PlanItem; day: string }) {
-  const [open, setOpen] = useState(false), top = topKeys(day).includes(i.id), right = <>{i.high && <span title="High priority"><Icon name="flag" small /><span class="vh">High priority</span></span>}{top && <span title="One of today's five"><Icon name="star" small /><span class="vh">One of today's five</span></span>}{i.time && <span>{i.time}</span>}<IconButton label={`Move or open ${i.title}`} icon="ellipsis" onClick={() => openMove(i, day)} /></>;
+  const [open, setOpen] = useState(false), top = topKeys(day).includes(i.id), right = <>{i.high && <span title="High priority"><Icon name="flag" small /><span class="vh">High priority</span></span>}{top && <span title="One of today's five"><Icon name="star" small /><span class="vh">One of today's five</span></span>}{i.time && <span class="nowrap">{clock(i.time)}</span>}<IconButton label={`Move or open ${i.title}`} icon="ellipsis" onClick={() => openMove(i, day)} /></>;
   if (i.kind === 'appointment') return <div class="tick appt"><button type="button" class="hit" onClick={() => openEditor(i)}><Icon name="calendar" /><span class="t"><span>{i.title}</span><small>{['Appointment', detail(i)].filter(Boolean).join(' · ')}</small></span></button><span class="right">{right}</span></div>;
   const tickStep = async (id: string): Promise<void> => {
     const steps = i.steps.map(s => (s.id === id ? { ...s, done: !s.done } : s)); await saveSteps(i, steps);

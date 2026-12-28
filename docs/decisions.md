@@ -43,6 +43,11 @@ Handoff `JRV-A1-20261228-001`, package `JRV-A2-20261228-001`. Decisions from the
 | B-37 | An imported line has an ID made from account, day, amount and text | Importing the same file twice, or on two devices, adds nothing twice |
 | B-38 | Account numbers, references and UPI addresses are cut from imported text; the file is not kept | Jarvis does not need them |
 | B-39 | The forecast counts bills, loans and card dues; usual spending only when chosen | A guess must not look like a fact |
+| B-40 | Version 2: new look and structure, colour 16, no character, no Iron Man look (owner, 28 December 2026) | Rules in `docs/v2/DESIGN.md` replace the package's design document |
+| B-41 | The four quick-log buttons moved into one + ("Add or find"). Water keeps one press on Today | Fewer choices on every screen |
+| B-42 | A glass of water keeps its minute inside its own key (`w0790t…`) | The strip can place it without a new field, so the security rules stay as published |
+| B-43 | Times are shown as "2:30 pm"; they are stored as before | The owner asked for dates and times as people say them |
+| B-44 | One reminder shows, the rest wait in a pile under it | Fewer choices on every screen |
 
 ## Known rare case
 
