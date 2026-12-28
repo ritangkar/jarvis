@@ -125,4 +125,6 @@ Found by the privacy test and fixed: a sheet opened by an address stayed open ov
 |---|---|
 | Unit and data tests | 224 of 224 passed |
 | Movement with the processor slowed four times, in Chromium | 54 to 61 frames a second on average; the longest single frame took 80 ms |
+| Browser tests, all screens in both themes | 157 of 157 passed in Chromium here; Chromium and WebKit passed on GitHub |
+| Found by the release checks and fixed: the bottom bar stayed hidden after typing (Safari engine), a slowly opening page took the focus out of a field, a window opened over the next page | Each has its own test that fails on the old code (V2-09 to V2-11) |
 | New behaviour (`tests/e2e/v2.spec.ts`) | Tested with limitations: not on a real phone |
