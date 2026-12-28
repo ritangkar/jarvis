@@ -1,11 +1,11 @@
 # Progress
 
-**Now:** Version 1.0.0 was released on 28 December 2026 (`main` at 4343194). Parts 1 and 3 to 10 done. Part 2 waits for the owner. The owner agreed on 28 December 2026 to go on with all remaining parts before the iPhone result; stop before the release. **Next action:** see the end of this page.
+**Now:** Version 1.0.0 was released on 28 December 2026 (`main` at 4343194). **Next action:** see the end of this page.
 
 | Part | State |
 |---|---|
 | 1 Repository and safety net | Done, checked by the workflow |
-| 2 Sign-in, rules, real-phone test | Test page published from `main`. Waiting for the owner's Part C and real-device results |
+| 2 Sign-in, rules, real-phone test | Done: rules published, sign-in works on the laptop and from the iPhone's icon, says the owner |
 | 3 Data layer | Done: store, sync, versions, bin, undo, drafts, lock, migrations, technical list |
 | 4 Design system and shell | Done: tokens, parts, charts, gallery (`#/gallery`, test builds only), navigation, keys, update bar, Settings |
 | 5 Day and habits | Done: home, headline, planning, tasks, repeats, steps, backlog, lists, calendar, timeline, brain dump, mic, prompts, habits. Home cards for later areas joined in Parts 6 to 8 |

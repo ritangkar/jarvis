@@ -1,6 +1,6 @@
 // Work: targets, achievements, projects, summaries, skills, feedback, career plan (FR-WRK-01 to FR-WRK-12). No mic here.
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { Button, Card, Empty, Err, Headline, IconButton, Item, Loading, ProgressBar, Remind, Segmented, Select, Sheet, Tabs, TextField, TickRow, toast, DateField } from '../../design/ui';
 import type { AnyRec, Rec } from '../../data/db';
 import type { RecType } from '../../data/schema.gen';
@@ -103,7 +103,8 @@ function Feedback({ id }: { id?: string }) {
   const w = q.toLowerCase().trim(), l = all.filter(n => (!who || n.data.person === who) && (!w || `${n.data.title ?? ''} ${n.data.text} ${n.data.person ?? ''}`.toLowerCase().includes(w)));
   return <Page at="work/feedback" main={all.length ? `${plural(all.length, 'note')}.` : 'No notes yet.'}><div class="stack"><div><Button kind="main" icon="plus" onClick={() => openWorkNote()}>Add a note</Button></div><TextField label="Search" value={q} onValue={setQ} />{people.length > 0 && <div class="chips">{people.map(p => <button type="button" class="chip" aria-pressed={p === who} onClick={() => setWho(p === who ? '' : p)}>{p}</button>)}</div>}<Card>{l.length ? <div class="rows">{l.map(n => { const f = Object.values(n.data.followUps ?? {}), left = f.filter(x => !followDone(x)).length; return <Item key={n.id} href={href(`work/feedback/${n.id}`)} icon="message-square" title={titleOf(n)} detail={[label(NKIND, n.data.kind), n.data.person, dateYear(new Date(n.createdAt).toISOString().slice(0, 10)), left ? `${plural(left, 'action')} open` : ''].filter(Boolean).join(' · ')} />; })}</div> : <Empty>Feedback you received, 1:1s and meetings.</Empty>}</Card></div></Page>;
 }
-function AddLine({ onAdd, placeholder = 'Add an action' }: { onAdd: (t: string) => void; placeholder?: string }) { const [t, setT] = useState(''); return <form class="rowx gap" onSubmit={e => { e.preventDefault(); onAdd(t); setT(''); }}><input class="in grow" aria-label={placeholder} placeholder={placeholder} value={t} maxLength={200} onInput={e => setT(e.currentTarget.value)} /><Button type="submit" small disabled={!t.trim()}>Add</Button></form>; }
+/** Reads the box itself when sent, so Enter right after the last letter always counts. */
+function AddLine({ onAdd, placeholder = 'Add an action' }: { onAdd: (t: string) => void; placeholder?: string }) { const box = useRef<HTMLInputElement>(null); return <form class="rowx gap" onSubmit={e => { e.preventDefault(); const t = box.current!.value.trim(); if (!t) { box.current!.focus(); return; } onAdd(t); box.current!.value = ''; }}><input class="in grow" ref={box} aria-label={placeholder} placeholder={placeholder} maxLength={200} /><Button type="submit" small>Add</Button></form>; }
 
 // ---------- career plan ----------
 const openPlanForm = (id?: string): void => openCrud({ type: 'careerPlan', id, title: id ? 'Edit plan' : 'New career plan', initial: { status: 'active' }, fields: [{ key: 'role', label: 'The role you want', need: 'Type the role.' }, { key: 'why', label: 'Why', kind: 'area' }], also: (pid, _d, isNew): Op[] => (isNew ? store.all('careerPlan').filter(p => p.id !== pid && p.data.status === 'active').map(p => ({ edit: p.id, change: ((d: object) => ({ ...d, status: 'old' })) as never })) : []) });
