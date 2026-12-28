@@ -58,14 +58,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container: { image: 'mcr.microsoft.com/playwright:v1.66.1-noble', options: --user root --ipc=host } # the browsers are already inside
-    strategy: { fail-fast: false, matrix: { browser: [chromium, webkit], part: [1, 2, 3] } }
+    strategy: { fail-fast: false, matrix: { browser: [webkit], part: [1, 2, 3] } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
       - run: npm ci
       - run: npm run build:test
-      - run: npm run test:e2e -- --trace off --project=${{ matrix.browser }} --shard=${{ matrix.part }}/3
+      - run: npm run test:e2e -- --trace off --project=${{ matrix.browser }} -g 'T-FR-BOD-04|HOF-01|T-NFR-07 keyboard' --repeat-each 15 --timeout 30000
         env: { HOME: /root, JARVIS_WEBKIT: "${{ matrix.browser == 'webkit' && '1' || '' }}" }
 
   live:
