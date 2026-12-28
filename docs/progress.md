@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Version 4.0.0, with everything of 3.0.0, was released on 28 December 2026 (`main` at b92fe0f). Version 2.0.0 came before it (f0566be). Version 1.1.0 came before it (2adda8c). Version 1.0.0 came earlier that day (4343194). **Next action:** see the end of this page.
+**Now:** Version 4.1.0 was released on 28 December 2026 (`main` at a50ae7a). Version 4.0.0, with everything of 3.0.0, came before it (b92fe0f). Version 2.0.0 came before it (f0566be). Version 1.1.0 came before it (2adda8c). Version 1.0.0 came earlier that day (4343194). **Next action:** see the end of this page.
 
 | Part | State |
 |---|---|
@@ -57,10 +57,10 @@ Redesign asked for on 28 December 2026. What was wrong: `docs/v4/AUDIT.md`. Rule
 | Money, Body, Mind, Work, Life, Insights, Settings | Done |
 | Phone 320 to 390 px, landscape, tablet, laptop, wide screen | Checked in a browser, not on a real phone |
 
-## Version 4.1.0
+## Version 4.1.0 (released)
 
 Asked for by the owner after trying Money: edit and delete everywhere, savings goals in funds and deposits, value moved between investments (B-63 to B-67). The security rules and record types did not change.
 
 ## Next action
 
-The owner tries 4.0.0 on the laptop and the phone. What works is written in `docs/owner-checks.json`; what does not is fixed first.
+The owner tries 4.1.0 on the laptop and the phone. What works is written in `docs/owner-checks.json`; what does not is fixed first.
