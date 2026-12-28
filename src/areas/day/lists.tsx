@@ -8,9 +8,9 @@ import { store } from '../../app/boot';
 import { go, href } from '../../app/router';
 import { AreaNav } from '../../app/nav';
 import { HeadActions } from '../../app/shell';
-import { plural } from '../../rules/format';
 import { save, trySave, useTypes } from '../shared/data';
 import { wide } from '../shared/wide';
+import { AddHere } from '../shared/parts';
 import { restockOps } from '../household/pantry';
 import { closeSheet, openSheet } from '../shared/sheets';
 
@@ -19,8 +19,8 @@ const items = (d: ListData): [string, ListItem][] => Object.entries(d.items ?? {
 export function Lists({ parts }: { parts: string[] }) {
   const ready = useTypes(['list', 'stock']); if (!ready) return <Loading />;
   const all = lists(), one = all.find(l => l.id === parts[0]) ?? (wide.value ? all[0] : undefined), left = (d: ListData): number => items(d).filter(([, i]) => !i.done).length;
-  const index = <Card title="Lists">{all.length ? <nav aria-label="Lists" class="rows">{all.map(l => <Item key={l.id} href={href(`lists/${l.id}`)} icon="list-checks" title={l.data.name} detail={left(l.data) ? `${left(l.data)} left` : items(l.data).length ? 'All ticked' : 'Empty'} />)}</nav> : <Empty>No lists yet. Groceries are a good first one.</Empty>}<div class="actions foot"><Button icon="plus" kind={all.length ? 'soft' : 'main'} onClick={() => openSheet(() => <NameForm />)}>New list</Button></div></Card>;
-  return <><Headline date={one && !wide.value ? <a href={href('lists')}>Lists</a> : 'Lists'} main={one ? `${one.data.name}.` : all.length ? `${plural(all.length, 'list')}.` : 'No lists yet.'} second={one ? (left(one.data) ? `${left(one.data)} left.` : items(one.data).length ? 'All ticked.' : undefined) : undefined} actions={<HeadActions />} /><AreaNav />
+  const index = <Card>{all.length ? <nav aria-label="Lists" class="rows">{all.map(l => <Item key={l.id} href={href(`lists/${l.id}`)} icon="list-checks" title={l.data.name} detail={left(l.data) ? `${left(l.data)} left` : items(l.data).length ? 'All ticked' : 'Empty'} />)}</nav> : <Empty>No lists yet. Groceries are a good first one.</Empty>}<AddHere items={[{ label: 'New list', run: () => openSheet(() => <NameForm />) }]} empty={!all.length} /></Card>;
+  return <><Headline back={one && !wide.value ? { href: href('lists'), name: 'Lists' } : null} date={one && !wide.value ? one.data.name : 'Lists'} main={one && !wide.value ? (left(one.data) ? `${left(one.data)} left.` : items(one.data).length ? 'All ticked.' : '') : ''} actions={<HeadActions />} />{(!one || wide.value) && <AreaNav />}
     {wide.value ? <div class="cols listpanes">{index}{one && <OneList key={one.id} id={one.id} data={one.data} />}</div> : one ? <OneList key={one.id} id={one.id} data={one.data} /> : index}</>;
 }
 const inPantry = (t: string): boolean => store.all('stock').some(s => s.data.name.toLowerCase() === t.toLowerCase());
@@ -31,7 +31,7 @@ function OneList({ id, data }: { id: string; data: ListData }) {
     const lines = text.split(/[\n,]/).map(s => s.trim()).filter(Boolean); if (!lines.length) return; setText(''); box.current?.focus(); let n = Math.max(0, ...rows.map(([, i]) => i.order ?? 0));
     await edit(m => { for (const l of lines) { const q = /^(.*\S)\s+(?:x\s*)?(\d+(?:\.\d+)?\s*(?:kg|g|l|ml|pcs|packets?|dozen)?)$/i.exec(l); m[`i${randomId(8)}`] = { text: (q ? q[1]! : l).slice(0, 200), ...(q ? { qty: q[2]!.trim() } : {}), order: ++n }; } return m; }, lines.length > 1 ? `${lines.length} things added.` : `${lines[0]} added.`);
   };
-  return <Card title={data.name} aside={rows.length > 0 && `${ticked} of ${rows.length}`}><form class="rowx" onSubmit={e => { e.preventDefault(); void add(); }}><input ref={box} class="in grow" aria-label="Add to the list" placeholder="Add, for example milk 2" value={text} maxLength={1000} enterKeyHint="done" onInput={e => setText(e.currentTarget.value)} /><Button type="submit" kind="main">Add</Button></form>
+  return <Card title={wide.value ? data.name : undefined} aside={wide.value && rows.length > 0 && `${ticked} of ${rows.length}`}><form class="rowx" onSubmit={e => { e.preventDefault(); void add(); }}><input ref={box} class="in grow" aria-label="Add to the list" placeholder="For example: milk 2" value={text} maxLength={1000} enterKeyHint="done" onInput={e => setText(e.currentTarget.value)} /><Button type="submit">Add</Button></form>
     {rows.length ? <div class="rows">{rows.map(([k, i]) => <TickRow key={k} done={Boolean(i.done)} title={i.text} detail={i.qty} onToggle={() => void edit(m => ({ ...m, [k]: { ...m[k]!, done: !i.done } }), i.done ? `${i.text}: back on the list.` : `${i.text}: ticked.`)} right={<IconButton label={`Remove ${i.text}`} icon="x" onClick={() => void edit(m => { delete m[k]; return m; }, `${i.text} removed.`)} />} />)}</div> : <Empty>Nothing on this list yet.</Empty>}
     <div class="actions foot">{ticked > 0 && <>{stocked > 0 && <Button small onClick={() => void save(store.commit([...restockOps(data.items ?? {}), { edit: id, change: ((d: ListData) => ({ ...d, items: Object.fromEntries(Object.entries(d.items ?? {}).filter(([, i]) => !(i.done && inPantry(i.text)))) })) as never }], { atomic: true }), 'Into the pantry, and off the list.')}>Into the pantry ({stocked})</Button>}<Button small onClick={() => void edit(m => Object.fromEntries(Object.entries(m).filter(([, i]) => !i.done)), 'Ticked things cleared.')}>Clear ticked</Button><Button small onClick={() => void edit(m => Object.fromEntries(Object.entries(m).map(([k, i]) => [k, { ...i, done: false }])), 'Ready to use again.')}>Use again</Button></>}<Button small icon="pen-line" onClick={() => openSheet(() => <NameForm id={id} name={data.name} />)}>Rename</Button><Button small kind="danger" onClick={() => void save(store.remove(id), 'List moved to the bin.').then(d => d && go('lists'))}>Delete</Button></div></Card>;
 }

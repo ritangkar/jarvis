@@ -5,7 +5,7 @@ import type { Done, Op } from '../../data/store';
 import { newId } from '../../data/store';
 import type { IconName } from '../../design/icon';
 import { store, today } from '../../app/boot';
-import { accountsOf, assetState, entries, goalState, isAsset, ledger, twinId, nextIncome, safeView, type Book, type Cat, type DueItem, type Entry, type SafeView } from '../../rules/book';
+import { unpaidBills, unpaidLoans, accountsOf, assetState, entries, goalState, isAsset, ledger, twinId, nextIncome, safeView, type Book, type Cat, type DueItem, type Entry, type SafeView } from '../../rules/book';
 import { balances } from '../../rules/money';
 import { FEES, FIRST_CATEGORIES, OTHER } from '../../rules/keywords';
 import { addDays } from '../../rules/dates';
@@ -13,6 +13,10 @@ import { addDays } from '../../rules/dates';
 export const MONEY_TYPES: RecType[] = ['account', 'txn', 'category', 'budget', 'bill', 'incomePlan', 'savingsGoal', 'allocation', 'debt', 'asset', 'valuation', 'balanceCheck'];
 export const book = (): Book => ({ accounts: store.all('account'), txns: store.all('txn'), bills: store.all('bill'), plans: store.all('incomePlan'), goals: store.all('savingsGoal'), allocations: store.all('allocation'), debts: store.all('debt'), assets: store.all('asset'), valuations: store.all('valuation') });
 export const view = (day = today.value): SafeView => safeView(book(), day);
+/** The one list of what has to be paid, for Today, the bell, the calendar, Money and every count: bills and loan payments nobody has recorded as paid. */
+export const duesUntil = (to: string): DueItem[] => { const b = book(); return [...unpaidBills(b, to), ...unpaidLoans(b, to)].sort((x, y) => x.due.localeCompare(y.due) || x.name.localeCompare(y.name)); };
+/** Grouped by the day they are due, with what they come to. */
+export const byDay = (l: DueItem[]): { due: string; list: DueItem[]; total: number }[] => [...new Set(l.map(d => d.due))].map(due => { const list = l.filter(d => d.due === due); return { due, list, total: list.reduce((n, d) => n + d.amount, 0) }; });
 export const history = (): Entry[] => entries({ txns: store.all('txn') });
 export const accounts = (archived = false) => store.all('account').filter(a => Boolean(a.data.archived) === archived).sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0) || a.createdAt - b.createdAt);
 export const accountName = (id: string | null | undefined): string => store.find('account', id)?.data.name ?? 'No account';

@@ -1,3 +1,4 @@
+import { ToolHead } from '../../app/nav';
 // Handoff to Claude and reports back (FR-HOF-03 to FR-HOF-08). Jarvis sends nothing: the user copies, pastes and decides.
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
@@ -28,7 +29,7 @@ const GROUPS: { key: string; name: string; note: string; types: RecType[] }[] = 
   { key: 'mind', name: 'Goals and notes', note: 'Goals, habits and private notes', types: ['goal', 'habit', 'note'] },
 ];
 const TYPES: RecType[] = [...GROUPS.flatMap(g => g.types), 'handoff', 'importReport', 'capability', 'settings', 'category'];
-const Page = ({ date = 'Handoff to Claude', main, second, children }: { date?: ComponentChildren; main: string; second?: string; children: ComponentChildren }) => <><Headline date={date} main={main} second={second} actions={<HeadActions />} />{children}</>, home = <a href={href('handoff')}>Handoff to Claude</a>;
+const Page = ({ main, second, children }: { date?: ComponentChildren; main: string; second?: string; children: ComponentChildren }) => { const own = route.value.path !== 'handoff'; return <>{own ? <Headline back={{ href: href('handoff'), name: 'Export for Claude' }} main={main} second={second} actions={<HeadActions />} /> : <ToolHead main={main} second={second} />}{children}</>; }, home = null;
 /** A record in plain words. IDs stay out; links go in only as written. */
 export function describe(r: AnyRec): string { const d = r.data as unknown as Record<string, unknown>; return Object.entries(d).filter(([k, v]) => !/(Id|Ids|^order|^account|^category|^card|^archived|^status|^icon|^color|^results|^b64)$/.test(k) && v !== undefined && v !== '' && !(Array.isArray(v) && !v.length)).map(([k, v]) => `${fieldName(k)}: ${showValue(r.type, k, v)}`).concat(r.day ? [`Date: ${dateYear(r.day)}`] : []).join('\n'); }
 

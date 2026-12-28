@@ -14,6 +14,11 @@ export function rupees(paise: number): string {
   const p = Math.abs(paise) % 100, r = Math.trunc(Math.abs(paise) / 100);
   return (paise < 0 ? '−' : '') + '₹' + group(r) + (p ? '.' + String(p).padStart(2, '0') : '');
 }
+/** A large figure, in whole rupees. What is missing is rounded up and what may be spent down, so it never looks better than it is. */
+export const wholeRupees = (paise: number, up = false): string => rupees((up ? Math.ceil : Math.floor)(Math.abs(paise) / 100) * 100 * (paise < 0 ? -1 : 1));
+/** Amounts in one column: when one of them has paise, all show two decimals. */
+export function rupeeColumn(all: readonly number[]): (paise: number) => string { const fine = all.some(n => Math.abs(n) % 100 !== 0); return n => { const t = rupees(n); return fine && !t.includes('.') ? `${t}.00` : t; }; }
+export const dateTitle = (s: string): string => `${dayName(s)} ${+s.slice(8)} ${monthName(s)}`;
 export const dayName = (s: string): string => DAYS[weekday(s)]!;
 export const dayShort = (s: string): string => dayName(s).slice(0, 3);
 export const monthName = (s: string): string => MONTHS[+s.slice(5, 7) - 1]!;

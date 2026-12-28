@@ -10,7 +10,7 @@ import { addDays, weekday, type Part } from '../../rules/dates';
 import { appointmentItem, occurrence, sayRule, taskItem, type PlanItem } from '../../rules/plan';
 import { dateMid } from '../../rules/format';
 import { closeSheet, openSheet } from '../shared/sheets';
-import { badLink, cleanLinks, LinksEditor, MicButton, More, stepId, useForm } from '../shared/form';
+import { badLink, cleanLinks, LinksEditor, MicButton, LengthField, More, stepId, useForm } from '../shared/form';
 import { areas } from '../shared/settings';
 import { save, trySave, useTypes } from '../shared/data';
 import { circles } from '../../rules/project';
@@ -31,14 +31,15 @@ function Editor({ item, preset }: { item: PlanItem | null; preset: Partial<F> })
   const series = item?.kind === 'series' ? store.find('taskSeries', item.id)?.data : undefined, task = item?.kind === 'task' ? store.find('task', item.id)?.data : undefined, appt = item?.kind === 'appointment' ? store.find('appointment', item.id)?.data : undefined;
   const now = series && item?.occ ? { ...series, ...(series.exceptions?.[item.occ]?.override as Partial<TaskSeriesData> | undefined) } : undefined, src = task ?? now;
   const first = item ? blank({ kind: appt ? 'appointment' : 'task', title: item.title, date: item.day, time: item.time ?? '', part: item.part ?? '', duration: item.duration ?? null, area: item.area ?? '', high: item.high, notes: (appt ?? src)?.notes ?? '', links: (appt ?? src)?.links ?? [], steps: item.steps, repeat: series?.rule.freq ?? 'none', days: series?.rule.days ?? [], place: appt?.place ?? '', goalId: (task ?? series)?.goalId ?? '', projectId: (task ?? series)?.projectId ?? '', milestoneId: task?.milestoneId ?? '', contactId: (task ?? series ?? appt)?.contactId ?? '', tripId: (task ?? appt)?.tripId ?? '', needs: task?.needs ?? [], spent: task?.spent ?? null, who: (task ?? series)?.who ?? '', questions: appt?.questions ?? '' }) : blank(preset);
-  const form = useForm<F>(first, item ? undefined : 'new-task'), { v: f, set } = form, [scope, setScope] = useState<'one' | 'all'>('one'), [err, setErr] = useState<string | null>(null), [sure, setSure] = useState(false), [step, setStep] = useState('');
+  const form = useForm<F>(first, item ? undefined : 'new-task'), { v: f, set } = form, [scope, setScope] = useState<'one' | 'all'>('one'), [err, setErr] = useState<string | null>(null), [at, setAt] = useState<'title' | 'day' | 'time' | ''>(''), [sure, setSure] = useState(false), [step, setStep] = useState('');
   if (!form.ready) return null;
   const isTask = f.kind === 'task', one = series && scope === 'one', close = (): void => { form.clear(); closeSheet(); };
+  const fail = (where: 'title' | 'day' | 'time', text: string): void => { setAt(where); setErr(text); setTimeout(() => document.querySelector<HTMLElement>('dialog[open] [aria-invalid=true]')?.focus(), 0); };
   const submit = async (): Promise<void> => {
-    if (!f.title.trim()) { setErr('Type what it is.'); return; } const bad = badLink(f.links); if (bad) { setErr(bad); return; }
+    if (!f.title.trim()) { fail('title', isTask ? 'Type what needs doing.' : 'Type what it is.'); return; } const bad = badLink(f.links); if (bad) { setAt(''); setErr(bad); return; }
     const typed = step.trim() ? { ...f, steps: [...f.steps, { id: stepId(), text: step.trim() }] } : f, t = taskOf(typed), said = item ? 'Saved.' : isTask ? (t.date ? 'Task added.' : 'Task added to the backlog.') : 'Appointment added.'; let ops: Op[];
     if (!isTask) {
-      if (!f.date) { setErr('Choose a day for the appointment.'); return; } if (!f.time) { setErr('Choose a time for the appointment.'); return; }
+      if (!f.date) { fail('day', 'Choose a day for the appointment.'); return; } if (!f.time) { fail('time', 'Choose a time for the appointment.'); return; }
       const data = undef({ title: t.title, date: f.date, time: f.time, duration: f.duration ?? undefined, place: f.place.trim(), notes: t.notes, links: t.links, contactId: t.contactId, tripId: t.tripId, kind: appt?.kind, projectId: appt?.projectId, questions: f.questions.trim(), sourceRef: appt?.sourceRef });
       ops = [{ put: { type: 'appointment', id: appt ? item!.id : undefined, data } }]; if (item && !appt) ops.push(...(series ? futureOps(item.id, item.occ!, null) : [{ bin: item.id }]));
     } else if (one) {
@@ -52,24 +53,22 @@ function Editor({ item, preset }: { item: PlanItem | null; preset: Partial<F> })
       else ops = [{ put: { type: 'taskSeries', data: undef(data) } }, ...(item ? [{ bin: item.id }] : [])];
     } else if (series) ops = [...futureOps(item!.id, item!.occ!, null), { put: { type: 'task', data: { ...t, status: 'open' } } }];
     else ops = task ? [{ edit: item!.id, change: ((d: TaskData) => undef({ ...t, status: d.status, doneAt: d.doneAt, sourceRef: d.sourceRef, stage: d.stage, moved: d.date && t.date && t.date > d.date ? (d.moved ?? 0) + 1 : d.moved, chore: d.chore, itemId: d.itemId })) as never }] : [{ put: { type: 'task', data: { ...t, status: 'open' } } }, ...(item ? [{ bin: item.id } as Op] : [])];
-    const e = await trySave(store.commit(ops, { atomic: ops.length > 1 }), said); if (e) setErr(e); else close();
+    const e = await trySave(store.commit(ops, { atomic: ops.length > 1 }), said); if (e) { setAt(''); setErr(e); } else close();
   };
   const del = async (): Promise<void> => { const ok = !series ? await drop(item!) : scope === 'one' ? await drop(item!) : await save(store.commit(futureOps(item!.id, item!.occ!, null)), 'It stops here. Earlier ones stay.'); if (ok) close(); };
   const start = f.date ?? today.value;
   return <Sheet title={item ? (isTask ? 'Task' : 'Appointment') : isTask ? 'New task' : 'New appointment'} dirty={form.dirty} onClose={close} footer={sure
     ? <><p class="grow strong" role="alert">{series && scope === 'all' ? 'End this and all later ones?' : 'Move it to the bin?'}</p><Button onClick={() => setSure(false)}>Keep it</Button><Button kind="danger" onClick={() => void del()}>{series && scope === 'all' ? 'End it' : 'Yes, drop it'}</Button></>
-    : <>{item && <Button kind="danger" onClick={() => setSure(true)}>Drop</Button>}<Button kind="main" onClick={() => void submit()}>{item ? 'Save' : 'Add'}</Button></>}>
+    : <>{item && <Button kind="danger" onClick={() => setSure(true)}>Drop</Button>}<Button kind="main" onClick={() => void submit()}>{item ? 'Save' : isTask ? 'Add task' : 'Add appointment'}</Button></>}>
     {!item && <Segmented label="Kind" value={f.kind} onValue={kind => set({ kind })} options={[['task', 'Task'], ['appointment', 'Appointment']]} />}
     {form.restored && !item && <p class="small muted" role="status">This is what you were typing last time.</p>}
     {series && <Segmented label="Change" showLabel value={scope} onValue={setScope} options={[['one', 'This one'], ['all', 'All future ones']]} />}
-    <TextField need label={isTask ? 'What needs doing?' : 'What is it?'} auto value={f.title} onValue={title => { set({ title }); setErr(null); }} onEnter={() => void submit()} error={err} />
-    {isTask && f.area !== 'work' && <MicButton onText={t => set({ title: f.title ? `${f.title} ${t}` : t })} />}
-    <DateField label={series && scope === 'all' ? 'Starting' : 'Day'} today={today.value} value={f.date} clearable={isTask && !series && f.repeat === 'none'} hint={isTask && !f.date && f.repeat === 'none' ? 'With no date it waits in the backlog.' : undefined} onValue={date => set({ date })} />
-    {(f.date || !isTask || f.repeat !== 'none') && <div class="g2"><TimeField label={isTask ? 'Time (optional)' : 'Time'} value={f.time} onValue={time => set({ time })} /><NumberField label="Length" unit="minutes" step={15} min={0} max={1440} value={f.duration} onValue={duration => set({ duration })} /></div>}
-    {isTask && !f.time && <Segmented label="Part of the day" showLabel value={f.part} onValue={part => set({ part })} options={PARTS} />}
-    {!isTask && <TextField label="Place (optional)" value={f.place} onValue={place => set({ place })} />}
-    {isTask && <div class="g2"><Select label="Area" none="None" value={f.area} onValue={area => set({ area })} options={areas().map(a => [a.id, a.name])} /><Switch label="High priority" value={f.high} onValue={high => set({ high })} /></div>}
-    <More open={Boolean((item && (f.notes || f.links.length || f.steps.length || series || f.projectId || f.questions)) || preset.projectId || preset.tripId || preset.contactId)}>
+    <div class="withmic"><TextField need label={isTask ? 'What needs doing?' : 'What is it?'} auto value={f.title} onValue={title => { set({ title }); setErr(null); }} onEnter={() => void submit()} error={at === 'title' ? err : null} />{!(isTask && f.area === 'work') && <MicButton inside onText={t => set({ title: f.title ? `${f.title} ${t}` : t })} />}</div>
+    <DateField label={series && scope === 'all' ? 'Starting' : 'Day'} today={today.value} value={f.date} clearable={isTask && !series && f.repeat === 'none'} hint={isTask && !f.date && f.repeat === 'none' ? 'With no date it waits in the backlog.' : undefined} error={at === 'day' ? err : null} onValue={date => { set({ date }); setErr(null); }} />
+    {(f.date || !isTask || f.repeat !== 'none') && <TimeField label="Time" opt={isTask} need={!isTask} value={f.time} error={at === 'time' ? err : null} onValue={time => { set({ time, ...(time ? { part: '' as const } : {}) }); setErr(null); }} />}
+    <More open={Boolean((item && (f.notes || f.links.length || f.steps.length || series || f.projectId || f.questions || f.duration || f.part || f.area || f.high || f.place)) || preset.projectId || preset.tripId || preset.contactId)}>
+      <LengthField value={f.duration} onValue={duration => set({ duration })} />{isTask && !f.time && <Segmented label="Part of the day" showLabel value={f.part} onValue={part => set({ part })} options={PARTS} />}{!isTask && <TextField label="Place" value={f.place} onValue={place => set({ place })} />}
+      {isTask && <><Select label="Area" none="None" value={f.area} onValue={area => set({ area })} options={areas().map(a => [a.id, a.name])} /><Switch label="High priority" value={f.high} onValue={high => set({ high })} /></>}
       {isTask && !one && <><Select label="Repeats" value={f.repeat} onValue={r => set({ repeat: r as Repeat, days: r === 'weekly' && !f.days.length ? [weekday(start)] : f.days })} options={[['none', "Doesn't repeat"], ['daily', 'Every day'], ['weekly', 'On chosen days'], ['monthly', 'Every month']]} />
         {f.repeat === 'weekly' && <div class="chips" role="group" aria-label="Days">{DAYS.map((d, i) => <button type="button" class="chip" aria-pressed={f.days.includes(i)} onClick={() => set({ days: f.days.includes(i) ? f.days.filter(x => x !== i) : [...f.days, i] })}>{d}</button>)}</div>}
         {f.repeat !== 'none' && <p class="small muted">{sayRule(ruleFrom(f, start), start)}, from {dateMid(start)}.</p>}</>}
@@ -79,7 +78,7 @@ function Editor({ item, preset }: { item: PlanItem | null; preset: Partial<F> })
       {!one && <Belongs f={f} set={set} self={item?.id} isTask={isTask} />}
       {!isTask && <TextField label="Questions to ask" area value={f.questions} hint="For a doctor or any other visit. They go into the visit report." onValue={questions => set({ questions })} />}
       <TextField label="Notes" area value={f.notes} onValue={notes => set({ notes })} /><LinksEditor links={f.links} onLinks={links => set({ links })} /></More>
-    {item && <a class="link" href={href(`history/${item.id}`)} onClick={closeSheet}>Earlier versions</a>}</Sheet>;
+    {err && !['title', 'day', 'time'].includes(at) && <Err>{err}</Err>}{item && <a class="link" href={href(`history/${item.id}`)} onClick={closeSheet}>Earlier versions</a>}</Sheet>;
 }
 
 /** Project, person, trip, and what must be done before. Only what the owner has is shown. */

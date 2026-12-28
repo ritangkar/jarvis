@@ -1,16 +1,21 @@
+import type { ComponentChildren } from 'preact';
+import { Icon, type IconName } from '../../design/icon';
+import { MODULES } from '../../app/map';
+import { GroupRows } from '../system/areas';
+import { settings } from '../shared/settings';
 // Body: overview and addresses.
-import { useEffect } from 'preact/hooks';
-import { Button, Card, DateField, Empty, Item, Loading } from '../../design/ui';
+import { useEffect, useState } from 'preact/hooks';
+import { Card, Item, Loading, IconButton, Period, ProgressBar } from '../../design/ui';
 import { store, today } from '../../app/boot';
-import { go, href } from '../../app/router';
-import { addDays } from '../../rules/dates';
+import { href } from '../../app/router';
+import { addDays, FIRST_DAY, weekStart } from '../../rules/dates';
 import { dateMid, duration, group, kg, litres, plural } from '../../rules/format';
 import { sayTotal, setsDone } from '../../rules/body';
 import { waterOn } from '../day/service';
 import { addWater } from '../day/quick';
 import { dayOf } from '../shared/day';
 import { useTypes } from '../shared/data';
-import { Checkin, hasCheckin, openCheckin, sayCheckin, Trends } from './checkin';
+import { Checkin, hasCheckin, openCheckin, Trends } from './checkin';
 import { FoodDay, Foods, openMeal, Recipes, Targets } from './food';
 import { Medical, MedsCard } from './medical';
 import { Active, RoutinePage, SessionPage, Workouts } from './workout';
@@ -26,17 +31,22 @@ export function Body({ parts }: { parts: string[] }) {
     case 'checkin': return <Checkin key={id} day={id} />; case 'trends': return <Trends />; case 'progress': return <Progress />; case 'recovery': return <Recovery />; case 'medical': return <Medical tab={id} sub={parts[2]} />; default: return <Overview />;
   }
 }
+/** The sections of Body, with how they stand. */
+const STATUS: Record<string, () => string> = {
+  'body/workout': () => { const n = sessions().filter(s => s.day >= weekStart(today.value)).length; return n ? `${plural(n, 'workout')} this week` : ''; }, 'body/checkin': () => (hasCheckin(dayOf(today.value)) ? 'Done today' : ''), 'body/medical/medicines': () => { const n = store.all('medicine').filter(m => !m.data.paused && (!m.data.end || m.data.end >= today.value)).length; return n ? `${n} current` : ''; }, 'body/medical/visits': () => { const f = store.all('visit').map(v => v.data.followUp).filter((d): d is string => Boolean(d && d >= today.value)).sort()[0]; return f ? `Follow-up ${dateMid(f)}` : ''; },
+};
 function Overview() {
-  const t = today.value, k = kcalOn(t), tar = targets(t), w = waterOn(t), d = dayOf(t), last = [...sessions()].sort((a, b) => b.day.localeCompare(a.day) || b.at - a.at)[0], weigh = store.all('day').filter(x => x.data.weightG).sort((a, b) => b.day!.localeCompare(a.day!))[0], r = running.value;
-  return <BodyPage at="body" main={k ? `${sayTotal(k, tar?.kcal ? '' : 'kcal')}${tar?.kcal ? ` of ${group(tar.kcal)} kcal` : ''} today.` : 'Nothing eaten yet today.'} second={w === null ? undefined : `${litres(w)} of water.`}><BodyFigure /><div class="cols even gap"><Card title="Food and water"><div class="rows"><Item href={href('body/food')} icon="utensils" colour="orange" title="Food" value={k ? sayTotal(k, 'kcal') : '–'} valueNote={k ? undefined : 'nothing logged'} /><Item href={href('body/food')} icon="droplet" colour="blue" title="Water" value={w === null ? '–' : litres(w)} valueNote={tar?.waterMl ? `of ${litres(tar.waterMl)}` : undefined} /></div><div class="actions foot"><Button small kind="main" icon="plus" onClick={() => openMeal()}>Log a meal</Button><Button small icon="droplet" onClick={() => void addWater()}>Add water</Button></div></Card>
-    <Card title="Workout">{r ? <Item href={href('body/workout/now')} icon="dumbbell" title={`${r.name} is running`} detail={`${setsDone(r.items)} sets done`} /> : last ? <Item href={href(`body/sessions/${last.id}`)} icon="dumbbell" title={store.find('session', last.id)?.data.name ?? 'Workout'} detail={`${dateMid(last.day)} · ${plural(setsDone(last.items), 'set')}`} /> : <Empty>No workout yet.</Empty>}<div class="actions foot"><a class="btn small" href={href('body/workout')}>Routines</a></div></Card>
-    <Card title="Check-in">{hasCheckin(d) ? <p>{sentenceOf(sayCheckin(d))}.</p> : <p class="muted">Sleep, mood, energy and weight, all optional.</p>}<div class="rows">{d.sleep?.minutes !== undefined && <Item icon="bed" title="Sleep" value={duration(d.sleep.minutes)} />}{weigh && <Item icon="scale" title="Weight" value={kg(weigh.data.weightG!)} valueNote={weigh.day === t ? 'today' : dateMid(weigh.day!)} />}</div><div class="actions foot"><Button small onClick={() => openCheckin()}>{hasCheckin(d) ? 'Change' : 'Check in'}</Button></div></Card>
-    <MedsCard day={t} /><Card title="Log for another day"><DateField label="Day" past today={t} value={null} onValue={x => x && go(`day/${x}`)} /></Card></div></BodyPage>;
+  const t = today.value, [day, setDay] = useState(t), now = day === t, first = addDays(day, -1) >= FIRST_DAY, weigh = store.all('day').filter(x => x.data.weightG && x.day! <= day).sort((a, b) => b.day!.localeCompare(a.day!))[0];
+  return <BodyPage at="body" main=""><Period label={now ? 'Today' : dateMid(day)} back="Day before" next="Day after" onBack={first ? () => setDay(addDays(day, -1)) : null} onNext={now ? null : () => setDay(addDays(day, 1))} now={now ? null : { name: 'Today', go: () => setDay(t) }} />
+    <DailyProgress day={day} /><div class="cols two gap"><div class="stack"><MedsCard day={day} />{weigh && <Card title="Weight"><Item href={href('body/trends')} icon="scale" title={kg(weigh.data.weightG!)} detail={weigh.day === t ? 'Today' : dateMid(weigh.day!)} /></Card>}</div><Card title="In Body"><nav aria-label="In Body"><GroupRows groups={MODULES[2]!.groups.slice(1)} say={STATUS} /></nav></Card></div></BodyPage>;
 }
-/** Last night's sleep when it is known, else what was eaten: one figure, and what it means. */
-function BodyFigure() {
-  const t = today.value, m = dayOf(t).sleep?.minutes, k = kcalOn(t), tar = targets(t);
-  if (m !== undefined) { const past = store.all('day').filter(d => d.day! < t && d.day! >= addDays(t, -14) && d.data.sleep?.minutes !== undefined).map(d => d.data.sleep!.minutes!), usual = past.length >= 3 ? Math.round(past.reduce((a, b) => a + b, 0) / past.length) : null, diff = usual === null ? 0 : m - usual; return <Card hero title="Asleep last night"><div class="big">{duration(m)}</div><p>{usual === null ? 'After three nights Jarvis can compare it with your usual.' : Math.abs(diff) < 15 ? 'About your usual.' : `${duration(Math.abs(diff))} ${diff < 0 ? 'less' : 'more'} than your usual.`}</p></Card>; }
-  return k ? <Card hero title="Eaten today"><div class="big">{sayTotal(k)}</div><p>{tar?.kcal ? `of your ${group(tar.kcal)} kcal target.` : 'kcal so far.'}</p></Card> : null;
+/** Body's own picture: the day in four lines, as progress where the owner set a target, else as what was logged. */
+function DailyProgress({ day }: { day: string }) {
+  const k = kcalOn(day), tar = targets(day), w = waterOn(day), d = dayOf(day), r = day === today.value ? running.value : null, trained = sessions().filter(s => s.day === day), glass = litres(settings().glassMl ?? 250), past = store.all('day').filter(x => x.day! < day && x.day! >= addDays(day, -14) && x.data.sleep?.minutes !== undefined).map(x => x.data.sleep!.minutes!), usual = past.length >= 3 ? Math.round(past.reduce((a, b) => a + b, 0) / past.length) : null, m = d.sleep?.minutes;
+  const row = (icon: IconName, name: string, value: string, bar: { v: number; max: number } | null, act: ComponentChildren, note?: string) => <div class="prow"><Icon name={icon} /><div><div class="rowx between"><span class="strong">{name}</span><span class="amt">{value}</span></div>{bar && <ProgressBar label={name} value={bar.v} max={bar.max} />}{note && <small class="muted">{note}</small>}</div>{act}</div>;
+  return <Card title="Daily progress">
+    {row('utensils', 'Food', k ? `${sayTotal(k)}${tar?.kcal ? ` of ${group(tar.kcal)}` : ''} kcal` : 'Not logged', tar?.kcal ? { v: k?.sum ?? 0, max: tar.kcal } : null, <IconButton label="Log a meal" icon="plus" onClick={() => openMeal(day)} />)}
+    {row('droplet', 'Water', w === null ? 'Not logged' : `${litres(w)}${tar?.waterMl ? ` of ${litres(tar.waterMl)}` : ''}`, tar?.waterMl ? { v: w ?? 0, max: tar.waterMl } : null, <IconButton label={`Add ${glass} of water`} icon="plus" onClick={() => void addWater(day)} />)}
+    {row('dumbbell', 'Movement', r ? `${r.name}, ${plural(setsDone(r.items), 'set')} done` : trained.length ? plural(trained.reduce((n, s) => n + setsDone(s.items), 0), 'set') : d.steps !== undefined ? `${group(d.steps)} steps` : 'Not logged', null, <a class="ib" href={href(r ? 'body/workout/now' : trained[0] ? `body/sessions/${trained[0].id}` : 'body/workout')} aria-label={r ? 'Go on with the workout' : trained[0] ? 'Open the workout' : 'Start a workout'} title={r ? 'Go on with the workout' : trained[0] ? 'Open the workout' : 'Start a workout'}><Icon name="chevron-right" /></a>, trained.length ? trained.map(s => store.find('session', s.id)?.data.name ?? 'Workout').join(', ') : undefined)}
+    {row('bed', 'Sleep', m === undefined ? 'Not logged' : duration(m), null, <IconButton label={hasCheckin(d) ? 'Change the check-in' : 'Check in'} icon="chevron-right" onClick={() => openCheckin(day)} />, m !== undefined && usual !== null ? (Math.abs(m - usual) < 15 ? 'About your usual' : `${duration(Math.abs(m - usual))} ${m < usual ? 'less' : 'more'} than your usual`) : undefined)}</Card>;
 }
-const sentenceOf = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);

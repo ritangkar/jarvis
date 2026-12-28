@@ -1,7 +1,8 @@
 // Parts several areas share: attachments, tags, short lists, related records, other currencies, texts to copy, choosing several at once.
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
-import { AmountField, Button, DateField, Err, Field, IconButton, Item, Loading, NumberField, Picker, Select, Sheet, TextField, TickRow, toast } from '../../design/ui';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { pageAdd, type AddRow } from '../../app/add';
+import { AmountField, Button, DateField, Err, Field, IconButton, Item, Loading, NumberField, Picker, Select, Sheet, TextField, TickRow, toast, Menu } from '../../design/ui';
 import { Icon } from '../../design/icon';
 import type { AnyRec, Rec } from '../../data/db';
 import { TYPES, type RecType } from '../../data/schema.gen';
@@ -105,7 +106,17 @@ function Bulk({ title, rows, acts }: { title: string; rows: BulkRow[]; acts: Bul
 }
 export { AmountField };
 /** Beside every "Edit" on a record's own page. It goes to the bin at once, and Undo brings it back. */
+/** Edit and Delete of a record in a list, behind one button. */
+export function RecordMenu({ id, name, edit, to }: { id: string; name: string; edit: () => void; to?: string }) {
+  return <Menu small label={`More for ${name}`} items={[{ label: 'Edit', onClick: edit }, { label: 'Delete', danger: true, onClick: () => void save(store.remove(id), `${name} moved to the bin.`).then(d => { if (d && to) go(to); }) }]} />;
+}
 export function RemoveButton({ id, to, small }: { id: string; to?: string; small?: boolean }) {
   const drop = (): void => { const r = (Object.keys(TYPES) as RecType[]).flatMap(t => store.withBin(t) as AnyRec[]).find(x => x.id === id); void save(store.remove(id), `${r ? titleOf(r) : 'It'} moved to the bin.`).then(d => { if (d && to) go(to); }); };
   return <Button small={small} icon="trash-2" kind="danger" onClick={drop}>Delete</Button>;
+}
+/** Tells the + what belongs on this page. With nothing here yet it also shows as a quiet button. */
+export function AddHere({ items, empty }: { items: AddRow[]; empty?: boolean }) {
+  const last = useRef(items); last.current = items; const names = items.map(i => i.label).join();
+  useLayoutEffect(() => { const mine = items.map((x, n) => ({ ...x, run: () => last.current[n]?.run() })); pageAdd.value = mine; return () => { if (pageAdd.value === mine) pageAdd.value = []; }; }, [names]);
+  return empty ? <div class="actions start">{items.map(i => <Button key={i.label} icon={i.icon ?? 'plus'} onClick={i.run}>{i.label}</Button>)}</div> : null;
 }

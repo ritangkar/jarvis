@@ -29,3 +29,5 @@ export function dayHeadline(f: DayFacts): { main: string; second?: string } {
   if (a.group === 'setup') return { main: a.text, second: 'Start with one thing.' };
   return { main: a.text, second: l.find(x => x.group !== a.group)?.text };
 }
+/** For the page Today, where money and bills have their own place: one line about the day itself, or none. */
+export function dayLine(f: DayFacts): string { const l = dayLines(f).filter(x => x.group !== 'money'); if (l[0]?.group === 'setup') return 'Welcome to Jarvis. Start with one thing.'; return l.filter(x => x.text !== 'Nothing planned yet.').slice(0, 2).map(x => x.text).join(' '); }

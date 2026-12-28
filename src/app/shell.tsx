@@ -35,10 +35,12 @@ function onKey(e: KeyboardEvent): void {
   if (k === 'g') { afterG = Date.now(); return; } if (e.key === '/') { e.preventDefault(); go('search'); return; } if (e.key === '?') { keyList.value = true; return; }
   const a = quick.value.find(q => q.key.toLowerCase() === k); if (a) { e.preventDefault(); a.run(); }
 }
-export function SyncNow() {
-  void connected.value; return <SyncMark waiting={store.waiting.value} attention={store.attention.value} phase={online.value ? sync?.phase.value ?? 'never' : 'offline'} last={sync?.lastDone.value ?? null} />;
+/** quiet = on Today: nothing is said while everything is in order. */
+export function SyncNow({ quiet }: { quiet?: boolean }) {
+  void connected.value; const phase = online.value ? sync?.phase.value ?? 'never' : 'offline'; if (quiet && !store.waiting.value && !store.attention.value && ['idle', 'never', 'working'].includes(phase)) return null;
+  return <SyncMark waiting={store.waiting.value} attention={store.attention.value} phase={phase} last={sync?.lastDone.value ?? null} />;
 }
-export const HeadActions = () => <><span class="phone-only"><IconButton label="Search" icon="search" onClick={() => go('search')} /></span></>;
+export const HeadActions = () => <span class="phone-only"><IconButton label="Search" icon="search" onClick={() => go('search')} /></span>;
 
 export function Shell({ children }: { children: ComponentChildren }) {
   const path = route.value.path, [typing, setTyping] = useState(false), [signing, setSigning] = useState(false);
@@ -58,7 +60,7 @@ export function Shell({ children }: { children: ComponentChildren }) {
   const inside = (m: Module) => m.groups.filter(g => !['Overview', m.name].includes(g.name));
   return <div class={`app ${typing ? 'typing' : ''}`}>
     <button type="button" class="skip" onClick={() => document.querySelector<HTMLElement>('main')?.focus()}>Skip to the page</button>
-    <nav class="rail" aria-label="Areas"><b><img src="/jarvis/icon.svg" alt="" width={28} height={28} />Jarvis</b><button type="button" class="find" aria-haspopup="dialog" onClick={openFind}><Icon name="search" />Add or find<kbd aria-hidden="true">{CMD}</kbd></button>{MODULES.map(m => <div key={m.id} class={`mod ${here === m.id ? 'open' : ''}`}><a href={href(m.path)} title={m.say} aria-current={path === m.path ? 'page' : here === m.id ? 'true' : undefined}><Icon name={m.icon} />{m.name}<Key k={`G ${m.key}`} /></a>{here === m.id && inside(m).length > 0 && <div class="kids" role="group" aria-label={`In ${m.name}`}>{inside(m).map(g => <a key={g.name} href={href(g.pages[0]![0])} aria-current={place!.group === g ? (path === g.pages[0]![0] ? 'page' : 'true') : undefined}>{g.name}</a>)}</div>}</div>)}<div class="end">{end.map(([p, t, i, k]) => <a key={p} href={href(p)} aria-current={path === p ? 'page' : undefined}><Icon name={i} />{t}<Key k={k} /></a>)}</div></nav>
+    <nav class="rail" aria-label="Areas"><b><img src="/jarvis/icon.svg" alt="" width={28} height={28} />Jarvis</b><button type="button" class="btn main addbtn" aria-haspopup="dialog" onClick={openFind}><Icon name="plus" small />Add<span class="vh"> or find</span>{keysOn.value && <kbd aria-hidden="true">{CMD}</kbd>}</button>{MODULES.map(m => <div key={m.id} class={`mod ${here === m.id ? 'open' : ''}`}><a href={href(m.path)} title={m.say} aria-current={path === m.path ? 'page' : here === m.id ? 'true' : undefined}><Icon name={m.icon} />{m.name}<Key k={`G ${m.key}`} /></a>{here === m.id && inside(m).length > 0 && <div class="kids" role="group" aria-label={`In ${m.name}`}>{inside(m).map(g => <a key={g.name} href={href(g.pages[0]![0])} aria-current={place!.group === g ? (path === g.pages[0]![0] ? 'page' : 'true') : undefined}>{g.name}</a>)}</div>}</div>)}<div class="end">{end.map(([p, t, i, k]) => <a key={p} href={href(p)} aria-current={path === p ? 'page' : undefined}><Icon name={i} />{t}<Key k={k} /></a>)}</div></nav>
     <div><main tabIndex={-1}>
       {updateReady.value && <div class="card prompt" role="status"><div class="rowx wrap between"><span>Update ready.</span><Button small kind="main" disabled={openForms.value > 0 || readLocal<boolean>('workout') === true} onClick={useUpdate}>Use it now</Button></div></div>}
       <LockWarning />
