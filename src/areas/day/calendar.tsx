@@ -32,7 +32,7 @@ export function Calendar() {
     <AddHere items={[{ label: 'Add to this day', icon: 'calendar-plus', run: () => openEditor(null, { date: here.includes(t) && v !== 'day' ? t : d }) }]} />
     <div class="calbar"><Segmented label="View" value={v} onValue={x => to(x, d)} options={[['day', 'Day'], ['week', 'Week'], ['month', 'Month']]} /><Period label={name} back="Back" next="Next" onBack={() => by(-1)} onNext={() => by(1)} now={away ? { name: 'Today', go: () => to(v, t) } : null} /></div>
     {v === 'month' ? <Month d={d} pick={x => (wide.value ? to('day', x) : to('month', x))} /> : wide.value
-      ? <div class="stack">{v === 'week' && <Card><Timeline days={here} /></Card>}<div class={v === 'week' ? 'cols even' : 'cols two'}><div class="stack">{v === 'day' && <Card title={dayName(d)}><Timeline days={here} /></Card>}{dues.length > 0 && <Card title="Bills"><BillGroups list={dues} first={8} /></Card>}{extra.length > 0 && <Card title="Also in this time"><div class="rows">{extra.map(x => <Item key={x.key} href={x.href} icon={x.icon} title={x.title} detail={`${dateMid(x.day)}, ${x.detail}`} />)}</div></Card>}</div><div class="stack">{v === 'day' && <DayPlan day={d} title="List" />}<BacklogCard drag /></div></div></div>
+      ? <div class="stack">{v === 'week' && <><div class="backdrag"><BacklogCard drag /></div><Card><Timeline days={here} /></Card></>}<div class={v === 'week' ? 'cols even' : 'cols two'}><div class="stack">{v === 'day' && <Card title={dayName(d)}><Timeline days={here} /></Card>}{dues.length > 0 && <Card title="Bills"><BillGroups list={dues} first={8} /></Card>}{extra.length > 0 && <Card title="Also in this time"><div class="rows">{extra.map(x => <Item key={x.key} href={x.href} icon={x.icon} title={x.title} detail={`${dateMid(x.day)}, ${x.detail}`} />)}</div></Card>}</div><div class="stack">{v === 'day' && <DayPlan day={d} title="List" />}{v === 'day' && <BacklogCard drag />}</div></div></div>
       : v === 'day' ? <DayAll day={d} /> : <Card><div class="agenda">{week.map(x => <Agenda key={x} day={x} open={() => to('day', x)} />)}</div></Card>}</>;
 }
 /** Bills stand in their own groups, so they are not said twice. */
@@ -42,7 +42,7 @@ function DayAll({ day }: { day: string }) { const dues = duesBetween(day, day), 
 /** One day of the week: its date at the left, what is on it at the right. A day with nothing is one quiet line. */
 function Agenda({ day, open }: { day: string; open: () => void }) {
   const l = itemsOn(day, planData()), dues = duesBetween(day, day), more = others(day, day), t = day === today.value;
-  return <section class={`agday ${t ? 'is-today' : ''}`} aria-label={dateLong(day)}><button type="button" class="agdate" aria-label={`Open ${dateLong(day)}`} onClick={open}><span>{dayShort(day)}</span><b>{+day.slice(8)}</b></button><div>{l.map(i => <div key={i.id + (i.occ ?? '')}><PlanRow i={i} day={day} /></div>)}{dues.length > 0 && <BillGroups list={dues} first={8} />}<ExtraRows list={more} />{!l.length && !dues.length && !more.length && <p class="muted none">Nothing planned</p>}</div></section>;
+  return <section class={`agday ${t ? 'is-today' : ''}`} aria-label={dateLong(day)}><button type="button" class="agdate" onClick={open}><span>{dayShort(day)} </span><b>{+day.slice(8)}</b><span class="vh"> Open {dateLong(day)}</span></button><div>{l.map(i => <div key={i.id + (i.occ ?? '')}><PlanRow i={i} day={day} /></div>)}{dues.length > 0 && <BillGroups list={dues} first={8} />}<ExtraRows list={more} />{!l.length && !dues.length && !more.length && <p class="muted none">Nothing planned</p>}</div></section>;
 }
 function Month({ d, pick }: { d: string; pick: (d: string) => void }) {
   const m = monthOf(d), t = today.value, data = planData(), grid = monthGrid(m), extra = extrasBetween(grid[0]!, grid[grid.length - 1]!);
@@ -59,5 +59,5 @@ export function BacklogCard({ drag }: { drag?: boolean }) {
 }
 export function Backlog() {
   const ready = useTypes(PLAN_TYPES); if (!ready) return <Loading />; const n = backlog(planData().tasks).length;
-  return <><Headline date="Lists" main={n ? `${plural(n, 'task')} without a date. No hurry.` : ''} actions={<HeadActions />} /><AreaNav /><AddHere items={[{ label: 'Add a task to the backlog', run: () => openEditor(null, { date: null }) }]} empty={!n} /><BacklogCard /></>;
+  return <><Headline date="Backlog" main={n ? `${plural(n, 'task')} without a date. No hurry.` : ''} actions={<HeadActions />} /><AreaNav /><AddHere items={[{ label: 'Add a task to the backlog', run: () => openEditor(null, { date: null }) }]} empty={!n} /><BacklogCard /></>;
 }

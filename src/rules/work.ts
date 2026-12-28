@@ -16,7 +16,7 @@ export function appraisalText(name: string, from: string, to: string, groups: Gr
 }
 const KIND: Record<string, string> = { project: 'Project', useCase: 'Use case', poc: 'Proof of concept' };
 export function portfolioText(list: ProjectData[]): string {
-  return ['# Portfolio', '', ...list.flatMap(p => [`## ${p.title}`, '', [KIND[p.kind] ?? '', p.role ? `Role: ${p.role}` : '', p.start ? `${dateYear(p.start)}${p.end ? ` to ${dateYear(p.end)}` : ''}` : ''].filter(Boolean).join(', '), ...(p.summary ? ['', p.summary.trim()] : []), ...(p.skills?.length ? ['', `Skills: ${p.skills.join(', ')}`] : []), ...(p.links?.length ? ['', ...p.links.map(l => `- ${l.label}: ${l.url}`)] : []), ''])].join('\n').trimEnd() + '\n';
+  return ['# Portfolio', '', ...list.flatMap(p => [`## ${p.title}`, '', [KIND[p.kind] ?? '', p.role ? `Role: ${p.role}` : '', p.start ? `${dateYear(p.start)}${p.end ? ` to ${dateYear(p.end)}` : ''}` : ''].filter(Boolean).join(' · '), ...(p.summary ? ['', p.summary.trim()] : []), ...(p.skills?.length ? ['', `Skills: ${p.skills.join(', ')}`] : []), ...(p.links?.length ? ['', ...p.links.map(l => `- ${l.label}: ${l.url}`)] : []), ''])].join('\n').trimEnd() + '\n';
 }
 export const LEVELS = ['Just starting', 'Learning', 'Working', 'Strong', 'Expert'];
 export const learningDone = (l: LearningData): boolean => l.status === 'done' || Boolean(l.completed);

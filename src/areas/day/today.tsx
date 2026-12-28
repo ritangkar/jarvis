@@ -39,7 +39,7 @@ import { morePrompts, type HomePrompt } from './prompts';
 import { accounts, book, view } from '../money/service';
 import { openAccount, openEntry } from '../money/forms';
 import { BillGroups } from '../money/due';
-import { SafeFigure } from '../money/safe';
+import { SafeFigure, safeSay } from '../money/safe';
 import { kcalOn, restoreRunning, running as workout, targets } from '../body/service';
 import { openMeal } from '../body/food';
 import { openCheckin } from '../body/checkin';
@@ -135,7 +135,7 @@ function Glance({ day }: { day: string }) {
   const any = accounts().length > 0, d = dayOf(day), k = kcalOn(day), tar = targets(day), slept = d.sleep?.minutes, trained = store.all('session').filter(s => s.day! > addDays(day, -7) && s.day! <= day).length;
   const g = goals().filter(x => x.data.status === 'active'), topGoal = g.find(x => x.id === settings().topGoalId) ?? g[0], p = topGoal ? progress(topGoal) : null, work = store.all('project').filter(x => x.data.status === 'active' && !x.data.archived), late = store.all('task').filter(x => x.data.projectId && (x.data.status ?? 'open') === 'open' && x.data.date && x.data.date < day).length;
   const body = [slept !== undefined ? `${duration(slept)} slept` : '', k ? `${sayTotal(k)}${tar?.kcal ? ` of ${group(tar.kcal)}` : ''} kcal` : '', slept === undefined && !k && trained ? `${plural(trained, 'workout')} in 7 days` : ''].filter(Boolean).join(', '), miss = [any ? '' : 'an account', topGoal ? '' : 'a goal', work.length ? '' : 'a project'].filter(Boolean);
-  return <Card title="At a glance">{any && <a class="figlink" href={href('money')}><SafeFigure v={view(day)} /></a>}
+  return <Card title="At a glance">{any && (safeSay(view(day)).figure ? <a class="figlink" href={href('money')}><SafeFigure v={view(day)} /></a> : <div class="figlink"><SafeFigure v={view(day)} /></div>)}
     {body && <NavRow href={href('body')} icon="heart-pulse" name="Body" status={body} />}{topGoal && <NavRow href={href(`mind/goals/${topGoal.id}`)} icon="target" name={topGoal.data.title} status={p === null ? 'Open' : pct(p)} />}{work.length > 0 && <NavRow href={href('work/projects')} icon="square-kanban" name={plural(work.length, 'active project')} status={late ? `${plural(late, 'task')} late` : undefined} />}{miss.length > 0 && <NavRow href={any ? href(topGoal ? 'work/projects' : 'mind/goals') : href('money')} icon="list-checks" name="Set up" status={joinAnd(miss)} />}</Card>;
 }
 
@@ -145,10 +145,10 @@ const FEELS: ['mood' | 'energy', string][] = [['mood', 'Mood'], ['energy', 'Ener
 function Checkin({ day }: { day: string }) {
   const d = dayOf(day), w = waterOn(day), tar = targets(day), k = kcalOn(day), off = settings().prefs?.hide ?? [], done = doneDays(), due = habits().filter(h => dueToday(ruleOf(h.data), done.get(h.id) ?? NONE, day)), n = due.filter(h => done.get(h.id)?.has(day)).length, r = workout.value, trained = store.all('session').filter(s => s.day === day), glass = litres(settings().glassMl ?? 250);
   useEffect(() => { if (!workout.value) void restoreRunning(); }, []); const set = (f: 'mood' | 'energy', v: number | null): void => void save(saveDay(day, x => { const o = { ...x }; if (v === null) delete o[f]; else o[f] = v; return o; }), v === null ? 'Taken back.' : `${f === 'mood' ? 'Mood' : 'Energy'}: ${FEEL[v - 1]!.toLowerCase()}.`);
-  const wrote = journalOf(day).length > 0, evening = +localTime(new Date(nowMs.value)).slice(0, 2) >= 17, box = (icon: IconName, name: string, said: string, open: () => void) => <button type="button" class="logbox" onClick={open}><Icon name={icon} /><span>{name}<small>{said}</small></span><Icon name="chevron-right" small cls="cue" /></button>;
+  const said = w === null ? 'Not logged' : `${litres(w)}${tar?.waterMl ? ` of ${litres(tar.waterMl)}` : ''}`, wrote = journalOf(day).length > 0, evening = +localTime(new Date(nowMs.value)).slice(0, 2) >= 17, box = (icon: IconName, name: string, now: string, open: () => void) => <button type="button" class="logbox" onClick={open}><Icon name={icon} /><span>{name}<small>{now}</small></span><Icon name="chevron-right" small cls="cue" /></button>;
   return <><Card title="Check-in" aside={due.length > 0 && !off.includes('habits') ? <a class="link" href={href('habits')}>{n} of {plural(due.length, 'habit')}</a> : undefined}><div class="stack">
     {!off.includes('habits') && due.length > 0 && <div class="rows" role="group" aria-label="Habits">{due.map(h => { const on = Boolean(done.get(h.id)?.has(day)); return <TickRow key={h.id} done={on} title={h.data.name} onToggle={() => void mark(h, day, !on)} />; })}</div>}
-    <div class="quicklog"><button type="button" class="logbox" aria-label={`Add ${glass} of water`} onClick={() => void addWater(day)}><Icon name="droplet" /><span>Water<small>{w === null ? 'Not logged' : `${litres(w)}${tar?.waterMl ? ` of ${litres(tar.waterMl)}` : ''}`}</small></span><Icon name="plus" small cls="cue" /></button>
+    <div class="quicklog"><button type="button" class="logbox" onClick={() => void addWater(day)}><Icon name="droplet" /><span>Water<small>{said}</small><span class="vh"> Add {glass}</span></span><Icon name="plus" small cls="cue" /></button>
       {box('utensils', 'Food', k ? `${sayTotal(k)}${tar?.kcal ? ` of ${group(tar.kcal)}` : ''} kcal` : 'Not logged', () => void store.load(['food', 'recipe']).then(() => openMeal()))}{box('bed', 'Sleep', d.sleep?.minutes !== undefined ? duration(d.sleep.minutes) : 'Not logged', () => openCheckin(day))}{box('dumbbell', 'Workout', r ? `${r.name} is running` : trained.length ? trained.map(s => s.data.name).join(', ') : 'Not logged', () => go(r ? 'body/workout/now' : 'body/workout'))}</div>
     {!off.includes('checkin') && FEELS.map(([f, name]) => <Feel key={f} name={name} value={d[f] ?? null} onValue={v => set(f, v)} />)}
     {!off.includes('journal') && (evening || wrote) && <Item icon="book-open" href={href('mind/journal')} title={wrote ? 'Journal written' : 'Write a line'} detail={wrote ? journalOf(day)[0]![1].text.slice(0, 80) : questionsFor(day)[0]!.q} />}

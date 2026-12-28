@@ -2,7 +2,7 @@ import { expect, noSideScroll, test } from './help';
 test('T-FR-SYS-09 T-FR-SYS-14 bin, restore, old versions and undo of a restore', async ({ world }) => {
   const p = await world.device(); await p.goto('#/test'); await p.getByLabel('Write anything').fill('Blue paint'); await p.getByRole('button', { name: 'Add test entry' }).click(); await expect(p.getByText('Synced · this device')).toBeVisible();
   await p.getByRole('button', { name: 'Remove test entries' }).click(); await p.goto('#/bin'); await expect(p.getByText('30 days left')).toBeVisible();
-  await p.getByRole('button', { name: 'Restore' }).click(); await expect(p.getByText('The bin is empty.')).toBeVisible(); await p.getByRole('button', { name: 'Undo' }).click(); await expect(p.getByText('30 days left')).toBeVisible();
+  await p.getByRole('button', { name: 'Restore' }).click(); await expect(p.getByText('Empty. What you delete stays here')).toBeVisible(); await p.getByRole('button', { name: 'Undo' }).click(); await expect(p.getByText('30 days left')).toBeVisible();
   await p.getByRole('button', { name: 'Restore' }).click(); const id = [...world.cloud.set('main').keys()].find(k => k.startsWith('note'))!;
   await p.goto(`#/history/${id}`); await expect(p.getByText('Deleted on')).toBeVisible(); await noSideScroll(p);
 });
@@ -18,9 +18,9 @@ test('T-FR-SYS-04 a refused entry is kept, explained, and can be sent again', as
   await p.goto('#/sync'); await expect(p.getByText('could not be sent')).toBeVisible(); world.cloud.refuse = () => false; await p.getByRole('button', { name: 'Try again' }).click(); await expect(p.getByText('Everything is sent.')).toBeVisible();
 });
 test('T-FR-SYS-11 T-FR-SYS-18 T-FR-VIS-04 settings: theme stays, glass size, areas, days opened', async ({ world }) => {
-  const p = await world.device(); await p.goto('#/settings'); await expect(p.getByText('1 of the last 7 days')).toBeVisible(); await noSideScroll(p);
+  const p = await world.device(); await p.goto('#/insights/status'); await expect(p.getByText('1 of the last 7')).toBeVisible(); await p.goto('#/settings/appearance'); await noSideScroll(p);
   await p.getByRole('radio', { name: 'Dark' }).click(); await expect(p.locator('html')).toHaveAttribute('data-theme', 'dark'); await p.reload(); await expect(p.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await p.getByLabel('New area').fill('Garden'); await p.getByRole('button', { name: 'Add', exact: true }).click(); await expect(p.getByRole('button', { name: 'Remove Garden' })).toBeVisible();
-  await p.getByRole('button', { name: 'Rename Mind' }).click(); await p.getByLabel('New name for Mind').fill('Calm'); await p.keyboard.press('Enter'); await expect(p.getByRole('button', { name: 'Remove Calm' })).toBeVisible();
+  await p.goto('#/settings/tracking'); await p.getByLabel('New area').fill('Garden'); await p.getByRole('button', { name: 'Add', exact: true }).click(); await expect(p.getByRole('button', { name: /^Garden/ })).toBeVisible();
+  await p.getByRole('button', { name: /^Mind/ }).click(); await p.getByRole('dialog').getByLabel('Name').fill('Calm'); await p.getByRole('dialog').getByRole('button', { name: 'Save' }).click(); await expect(p.getByRole('button', { name: /^Calm/ })).toBeVisible();
   await p.getByLabel('Glass size (ml)').fill('300'); await expect.poll(() => (world.cloud.set('main').get('settings')?.data as { glassMl?: number })?.glassMl).toBe(300);
 });

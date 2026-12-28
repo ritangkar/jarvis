@@ -564,4 +564,8 @@ main{padding-bottom:calc(136px + env(safe-area-inset-bottom))}
 .navrow .n{flex:0 0 auto;max-width:70%}
 /* One accent on a screen: the Add button. What a page itself offers is neutral; a sheet has its own. */
 .app main .btn.main:not(dialog *){background:var(--btn);color:var(--btn-ink)}.app main .btn.main:not(dialog *):active{background:var(--btn-press)}
-.card-h .aside:has(.menuwrap){display:flex;align-items:center;gap:4px;margin-block:-10px;margin-right:-10px}
+.card-h .aside:has(.menuwrap){display:flex;align-items:center;gap:4px;margin-block:-10px}
+.backdrag .rows{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 24px;max-height:216px;overflow-y:auto;align-items:start}
+.withbar{padding-bottom:10px}
+/* The tick answers the press; a list that opens with ticks in it stays still. */
+.tick .box .icon{transform:scale(.4);opacity:0;transition:transform var(--mid),opacity var(--ease)}.tick.done .box .icon{transform:none;opacity:1}
