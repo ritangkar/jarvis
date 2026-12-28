@@ -26,14 +26,14 @@ export default defineConfig(({ mode }) => {
         registerType: 'prompt', injectRegister: false, scope: '/jarvis/', base: '/jarvis/',
         manifest: {
           id: '/jarvis/', name: 'Jarvis', short_name: 'Jarvis', description: 'A private personal planner.', lang: 'en', start_url: '/jarvis/', scope: '/jarvis/',
-          display: 'standalone', background_color: '#DDE8F6', theme_color: '#DDE8F6', orientation: 'any',
+          display: 'standalone', background_color: '#D6E0E3', theme_color: '#D6E0E3', orientation: 'any',
           icons: [
             { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
             { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
           ],
         },
         // App files only. Requests to other addresses are never touched, so no record or sign-in answer is ever cached.
-        workbox: { cacheId: 'jarvis', globPatterns: ['**/*.{html,js,css,woff2,svg,png,json}'], globIgnores: ['**/version.json'], navigateFallback: '/jarvis/index.html', cleanupOutdatedCaches: true, clientsClaim: false, skipWaiting: false, runtimeCaching: [], maximumFileSizeToCacheInBytes: 3_000_000 },
+        workbox: { cacheId: 'jarvis', globPatterns: ['**/*.{html,js,css,woff2,svg,png,json}'], globIgnores: ['**/version.json', '**/preview.png'], navigateFallback: '/jarvis/index.html', cleanupOutdatedCaches: true, clientsClaim: false, skipWaiting: false, runtimeCaching: [], maximumFileSizeToCacheInBytes: 3_000_000 },
       }),
     ],
   };

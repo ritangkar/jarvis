@@ -12,7 +12,7 @@ import type { Food } from '../../search/foods';
 import { waterOn } from '../day/service';
 import { addWater } from '../day/quick';
 import { usualMeals } from '../../rules/often';
-import { randomId } from '../../data/store';
+import { logAgain } from './again';
 import { closeSheet, openSheet } from '../shared/sheets';
 import { useForm } from '../shared/form';
 import { save, sayError, trySave } from '../shared/data';
@@ -49,7 +49,7 @@ function MealSheet({ day, first }: { day: string; first: Meal }) {
 /** A whole meal again with one press (ADD-01), with the numbers it had then. */
 function Usual({ day, meal }: { day: string; meal: Meal }) {
   const l = usualMeals(store.all('mealDay').map(d => ({ day: d.day!, items: d.data.items ?? {} })), meal, day); if (!l.length) return null;
-  return <div class="field"><span class="lab">The same again</span><div class="rows">{l.map(u => <Item key={u.label + u.items.map(i => i.name).join()} title={u.items.map(i => i.name).join(', ')} detail={`${u.label} · ${u.kcal === null ? 'energy partly unknown' : `${group(u.kcal)} kcal`}`}><Button small kind="main" onClick={() => void save(store.commit([editMeals(day, m => ({ ...m, ...Object.fromEntries(u.items.map((i, n) => [`m${randomId(8)}`, { ...i, meal, at: Date.now() + n }])) }))]), `${plural(u.items.length, 'food')} added to ${MEALS.find(x => x[0] === meal)![1].toLowerCase()}.`).then(x => { if (x) closeSheet(); })}>Log<span class="vh"> {u.items.map(i => i.name).join(', ')} again</span></Button></Item>)}</div></div>;
+  return <div class="field"><span class="lab">The same again</span><div class="rows">{l.map(u => <Item key={u.label + u.items.map(i => i.name).join()} title={u.items.map(i => i.name).join(', ')} detail={`${u.label} · ${u.kcal === null ? 'energy partly unknown' : `${group(u.kcal)} kcal`}`}><Button small kind="main" onClick={() => void logAgain(u, meal, day).then(x => { if (x) closeSheet(); })}>Log<span class="vh"> {u.items.map(i => i.name).join(', ')} again</span></Button></Item>)}</div></div>;
 }
 /** An item that is logged already keeps its own values: they scale with the amount, and never follow later edits of the food. */
 const openItem = (day: string, id: string): void => openSheet(() => <ItemSheet day={day} id={id} />);
@@ -62,7 +62,7 @@ function ItemSheet({ day, id }: { day: string; id: string }) {
 export function FoodDay({ day: asked }: { day?: string }) {
   const t = today.value, day = isDate(asked) && (asked === t || (asked >= FIRST_DAY && asked <= t)) ? asked : t, items = mealsOn(day), all = Object.values(items), tar = targets(day), water = waterOn(day), k = total(all, 'kcal'); useFoods();
   const link = (d: string): string => href(d === t ? 'body/food' : `body/food/${d}`);
-  return <BodyPage at="body/food" date={dateLong(day)} main={all.length ? (tar?.kcal ? `${sayTotal(k)} of ${group(tar.kcal)} kcal${day === t ? ' today' : ''}.` : `${sayTotal(k, 'kcal')}${day === t ? ' today' : ''}.`) : 'Nothing logged yet.'}>
+  return <BodyPage at="body/food" date={dateMid(day)} main={all.length ? (tar?.kcal ? `${sayTotal(k)} of ${group(tar.kcal)} kcal${day === t ? ' today' : ''}.` : `${sayTotal(k, 'kcal')}${day === t ? ' today' : ''}.`) : 'Nothing logged yet.'}>
     <div class="rowx wrap"><a class="btn small" href={link(addDays(day, -1))} aria-disabled={day <= FIRST_DAY}>Day before</a>{day !== t && <><a class="btn small" href={link(t)}>Today</a><a class="btn small" href={link(addDays(day, 1))}>Day after</a></>}<Button small kind="main" icon="plus" onClick={() => openMeal(day)}>Log a meal</Button></div>
     <div class="cols gap"><div class="stack"><Card title="Totals" aside={<a class="link" href={href('body/targets')}>Targets</a>}><div class="stack">{NUTRIENTS.map(n => { const x = total(all, n), goal = n === 'fiber' ? undefined : tar?.[n]; return <div class="stack-s" key={n}><div class="rowx between"><span>{NAMES[n]}</span><span class="small strong">{all.length ? sayTotal(x, goal ? '' : n === 'kcal' ? 'kcal' : 'g') : '–'}{goal ? ` of ${group(goal)} ${n === 'kcal' ? 'kcal' : 'g'}` : ''}</span></div>{goal ? <ProgressBar label={NAMES[n]} value={x.sum} max={goal} overText={`${plain(x.sum - goal)} ${n === 'kcal' ? 'kcal' : 'g'} more than your target`} /> : null}</div>; })}</div></Card>
       <Card title="Water" aside={water === null ? undefined : litres(water)}>{tar?.waterMl ? <ProgressBar label="Water" value={water ?? 0} max={tar.waterMl} /> : null}<p class="small muted">{water === null ? 'No water yet.' : tar?.waterMl ? `${litres(water)} of ${litres(tar.waterMl)}` : ''}</p><Button icon="droplet" onClick={() => void addWater(day)}>Add {litres(settings().glassMl ?? 250)}</Button></Card></div>

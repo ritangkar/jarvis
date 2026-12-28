@@ -7,9 +7,8 @@ const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((
 const L = read(light), D: Record<string, string> = { ...L, ...read(dark) };
 test.each([['light', L], ['dark', D]] as const)('T-NFR-07 T-FR-SYS-11 contrast in %s', (_n, t) => {
   const c = t as Record<string, string>, low: string[] = [], need = (a: string, b: string, min: number) => { const r = ratio(c[a]!, c[b]!); if (r < min) low.push(`${a} on ${b}: ${r.toFixed(2)}`); };
-  for (const bg of ['bg-1', 'bg-2', 'bg-3', 'card', 'sunk']) for (const x of ['ink', 'muted', 'accent', 'over', 'warn', 'ok']) need(x, bg, 4.5);
-  for (const h of ['hero-1', 'hero-2', 'hero-3']) { need('hero-ink', h, 4.5); need('hero-muted', h, 4.5); }
-  need('pill-ink', 'pill', 4.5); need('btn-ink', 'btn', 4.5); need('on-accent', 'accent', 4.5); need('control', 'card', 3); need('control', 'sunk', 3);
+  for (const bg of ['bg', 'card', 'sunk']) for (const x of ['ink', 'sec', 'muted', 'accent', 'now', 'over', 'warn', 'ok']) need(x, bg, 4.5);
+  need('ink', 'fill', 4.5); need('sec', 'fill', 4.5); need('btn-ink', 'btn', 4.5); need('on-accent', 'accent', 4.5); need('control', 'card', 3); need('control', 'sunk', 3);
   for (const k of ['orange', 'violet', 'blue', 'teal', 'rose', 'amber', 'green', 'slate']) need(`c-${k}`, 'card', 3);
   expect(low).toEqual([]);
 });

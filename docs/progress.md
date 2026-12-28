@@ -26,7 +26,11 @@ None known.
 - Added by the owner: ADD-01 to ADD-05 (see B-35).
 - The security rules did not change.
 
+## Version 2.0.0 (on `build`, not released)
+
+New design on every screen, the day strip, Add or find, evening card, opening, sheets that swipe, icon and preview image. Security rules and stored data did not change.
+
 ## Next action
 
-1. The owner tries a real bank file and the new screens on real devices, and says what works. Write it into `docs/owner-checks.json`, then `node tools/report.mjs --released <commit on main>`.
-2. Fix what the owner finds on `build`; ask before the next merge to `main`.
+1. Show the owner the real screens. With their go-ahead: merge `build` into `main`, wait for the workflow, then `node tools/report.mjs --released <commit>`.
+2. The owner tries it on the iPhone, Android and laptop; fix what they find.

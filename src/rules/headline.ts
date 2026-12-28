@@ -1,6 +1,6 @@
 // The sentence at the top of the day (14-Rules, section 11). The first line that applies is bold, the next from another group is italic.
 import { minutes } from './dates';
-import { count, dateMonth, rupees, sentence } from './format';
+import { clock, count, dateMonth, rupees, sentence } from './format';
 import type { Safe } from './money';
 
 export interface DayFacts {
@@ -15,7 +15,7 @@ export function dayLines(f: DayFacts): Line[] {
   add('money', late.length === 1 ? `${late[0]!.name} was due ${dateMonth(late[0]!.due)}.` : late.length > 1 && `${sentence(count(late.length))} bills are overdue.`);
   add('money', m?.state === 'over' && `${rupees(m.over)} over today's allowance.`);
   const soon = f.appointments.filter(a => minutes(a.time) >= t && minutes(a.time) - t <= 60).sort((a, b) => a.time.localeCompare(b.time))[0];
-  add('time', soon !== undefined && `${soon.title} at ${soon.time}.`);
+  add('time', soon !== undefined && `${soon.title} at ${clock(soon.time)}.`);
   add('money', m?.state === 'ok' && `You can spend ${rupees(m.safe)} today.`);
   add('tasks', f.tasksLeft > 0 && `${sentence(count(f.tasksLeft))} ${f.tasksLeft === 1 ? 'task' : 'tasks'} left.`);
   add('tasks', f.tasksLeft === 0 && f.tasksAll > 0 && 'Everything on your list is done.');

@@ -1,0 +1,23 @@
+// Draws the day strip. Tall bars are plans, thinner and lower ones what was logged, grey is still to come, one line is now.
+import { useRef, useState } from 'preact/hooks';
+import { FROM, nearest, place, sayStrip, TO, type Mark } from '../rules/strip';
+import { clock } from '../rules/format';
+import { fromMinutes } from '../rules/dates';
+const HIGH = { plan: 94, pay: 66, eat: 46, water: 26 }, pc = (x: number): string => `${(x * 100).toFixed(2)}%`;
+export function Strip({ list, now, size = '', fresh, hot = -1 }: { list: Mark[]; now: number | null; size?: '' | 'tiny' | 'tall'; fresh?: boolean; hot?: number }) {
+  const thin = size === 'tiny' ? 1.6 : 3, busy = (m: number): boolean => list.some(x => x.kind === 'plan' && m >= x.at - 12 && m <= x.at + x.len + 8);
+  return <svg class={`strip ${size} ${fresh ? 'fresh' : ''}`} aria-hidden="true">
+    {size !== 'tiny' && Array.from({ length: 38 }, (_, i) => FROM + i * 30).filter(m => !busy(m)).map(m => <rect class="e" x={pc(place(m))} y="93%" width="2.5" height="7%" rx="1.2" />)}
+    {list.map((m, n) => <rect key={`${m.kind}${m.at}${n}`} class={n === hot ? 'hot' : m.done ? 'i' : 'n'} x={pc(place(m.at))} y={`${100 - HIGH[m.kind]}%`} width={m.kind === 'plan' ? pc(Math.max(size === 'tiny' ? 0.07 : 0.016, place(m.at + m.len) - place(m.at))) : thin} height={`${HIGH[m.kind]}%`} rx={size === 'tiny' ? 1 : m.kind === 'plan' ? 2.5 : 1.5} style={fresh ? { animationDelay: `${n * 14}ms` } : undefined} />)}
+    {now !== null && now >= FROM && <rect class="g" x={pc(place(now))} y="0" width={thin} height="100%" rx="1.5" />}</svg>;
+}
+/** The strip with its hours. Move along it with a finger, the pointer or the arrow keys and it says what is there. */
+export function DayStrip({ list, now, fresh }: { list: Mark[]; now: number | null; fresh?: boolean }) {
+  const [at, setAt] = useState(-1), box = useRef<HTMLDivElement>(null), m = list[at];
+  const find = (e: PointerEvent): void => { const r = box.current!.getBoundingClientRect(); setAt(nearest(list, FROM + ((e.clientX - r.left) / r.width) * (TO - FROM))); };
+  const key = (e: KeyboardEvent): void => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (e.key === 'Escape') setAt(-1); if (!d || !list.length) return; e.preventDefault(); setAt(Math.max(0, Math.min(list.length - 1, at < 0 ? (d > 0 ? 0 : list.length - 1) : at + d))); };
+  const left = m ? Math.min(0.7, place(m.at)) : 0;
+  return <div class="stripbox" ref={box} role="group" tabIndex={0} aria-label={sayStrip(list)} onPointerMove={find} onPointerDown={find} onPointerLeave={() => setAt(-1)} onKeyDown={key} onBlur={() => setAt(-1)}>
+    <Strip list={list} now={now} fresh={fresh} hot={at} />
+    <div class="hrs" aria-live="polite">{m ? <span class="said" style={{ left: pc(left) }}>{clock(fromMinutes(m.at))} {m.label}</span> : <><span>5 am</span><span style={{ left: pc(7 / 19) }}>Noon</span><span style={{ left: pc(13 / 19) }}>6 pm</span></>}</div></div>;
+}

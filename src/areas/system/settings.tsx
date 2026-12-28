@@ -1,7 +1,7 @@
 // Settings (15-Design-System, section 6) and "More".
 import { useEffect, useState } from 'preact/hooks';
 import { Button, Card, Headline, IconButton, Item, Loading, NumberField, Remind, Segmented, Switch, toast } from '../../design/ui';
-import type { IconName } from '../../design/icon';
+import { Icon, type IconName } from '../../design/icon';
 import { chooseDevice, deviceKind, online, signOut, sync, syncNow, uid } from '../../app/boot';
 import { keysOn, setKeys, SyncNow } from '../../app/shell';
 import { setTheme, theme, type Theme } from '../../app/theme';
@@ -11,15 +11,16 @@ import type { LogRow } from '../../data/db';
 import { save, store, today, useTypes } from '../shared/data';
 import { allAreas, areas, newArea, setSettings, settings } from '../shared/settings';
 import { addDays, localDay, localTime } from '../../rules/dates';
-import { dateShort, group, plain, plural } from '../../rules/format';
+import { clock, dateShort, group, plain, plural } from '../../rules/format';
 
-export const MORE: [string, string, IconName, string][] = [
-  ['calendar', 'Calendar', 'calendar', 'Week, month and backlog'], ['habits', 'Habits', 'repeat', 'Streaks and rest days'], ['mind/goals', 'Goals', 'target', 'What you are working towards'], ['mind/notes', 'Notes', 'file-text', 'Anything worth keeping'],
-  ['mind/journal', 'Journal', 'book-open', 'Two short questions a day'], ['mind/reviews', 'Reviews', 'chart-line', 'Week, month and year'], ['work', 'Work', 'briefcase', 'Targets, achievements, projects'], ['views', 'Views', 'image', 'Board, dots, map, wheel, letter'],
-  ['profile', 'Profile', 'user', 'Dates, contacts, documents, emergency'], ['lists', 'Lists', 'list-checks', 'Shopping and packing'], ['capabilities', 'Capabilities', 'shield-check', 'What Jarvis can do'], ['handoff', 'Handoff to Claude', 'message-square', 'Prompts out, reports in'],
-  ['search', 'Search', 'search', 'Find anything'], ['bin', 'Bin', 'trash-2', 'Kept for 30 days'], ['backup', 'Backup and restore', 'download', 'A file you keep'], ['settings', 'Settings', 'settings', 'Look, areas, device, privacy'],
+type Way = [path: string, title: string, icon: IconName];
+export const MORE: [string, Way[]][] = [
+  ['Every day', [['calendar', 'Calendar', 'calendar'], ['habits', 'Habits', 'repeat'], ['lists', 'Lists', 'list-checks'], ['mind/notes', 'Notes', 'file-text'], ['mind/journal', 'Journal', 'book-open']]],
+  ['Progress', [['mind/goals', 'Goals', 'target'], ['mind/reviews', 'Reviews', 'chart-line'], ['work', 'Work', 'briefcase'], ['views', 'Views', 'image']]],
+  ['Records', [['profile', 'Profile', 'user'], ['bin', 'Bin', 'trash-2'], ['backup', 'Backup', 'download']]],
+  ['Jarvis', [['settings', 'Settings', 'settings'], ['search', 'Search', 'search'], ['capabilities', 'Capabilities', 'shield-check'], ['handoff', 'Handoff to Claude', 'message-square']]],
 ];
-export const More = () => <><Headline main="Everything else." /><Card><nav aria-label="All areas" class="rows">{MORE.map(([p, t, i, d]) => <Item href={`#/${p}`} icon={i} title={t} detail={d} />)}</nav></Card></>;
+export const More = () => <><Headline main="More." /><nav aria-label="All areas" class="cols even">{MORE.map(([group, ways]) => <Card key={group} title={group}><div class="rows">{ways.map(([p, t, i]) => <Item key={p} href={`#/${p}`} icon={i} title={t}><Icon name="chevron-right" small cls="faded" /></Item>)}</div></Card>)}</nav></>;
 
 /** From the cost sheet: 455 for checks and repeats, and every record once per laptop sign-in. */
 const readsADay = (records: number): number => 455 + 2 * records;
@@ -30,19 +31,19 @@ export function Settings() {
   if (!ready) return <Loading />;
   const s = settings(), g = glass ?? s.glassMl ?? 250, opened = (n: number): number => store.all('day').filter(d => d.data.opened && d.day! > addDays(today.value, -n) && d.day! <= today.value).length;
   const kind = deviceKind.value ?? 'phone';
-  return <><Headline main="Settings." second="Make it yours." /><div class="cols even">
+  return <><Headline main="Settings." /><div class="cols even">
     <div class="stack"><Card title="Look"><Segmented<Theme> label="Colours" value={theme.value} onValue={setTheme} options={[['device', 'Device'], ['light', 'Light'], ['dark', 'Dark']]} /></Card>
       <Card title="Water"><NumberField label="Glass size" unit="ml" value={g} step={50} min={50} max={2000} onValue={v => { setGlass(v); if (v && v >= 50 && v <= 2000) void setSettings(d => ({ ...d, glassMl: Math.round(v) })); }} hint="The Water button adds this much." /></Card>
       <AreaEditor /></div>
     <div class="stack"><Card title="This device"><div class="stack"><Segmented label="This device is a" showLabel value={kind} onValue={k => chooseDevice(k)} options={KINDS} /><p class="small muted">{kind === 'laptop' ? 'Locks after 2 hours without use and removes your records from this device.' : 'Stays signed in. Your screen lock protects Jarvis.'}</p>
         {!isInstalled() && <InstallHelp />}<Switch label="Single-key shortcuts" detail="On a keyboard. Press ? for the list" value={keysOn.value} onValue={setKeys} /></div></Card>
-      <Card title="Sync" aside={<SyncNow />}><div class="stack-s"><p class="small muted">{sync?.lastDone.value ? `Last synced at ${localTime(new Date(sync.lastDone.value))}` : 'Not synced since Jarvis was opened'}</p><Item href="#/sync" icon="cloud-upload" title="Waiting entries" detail={store.attention.value ? `${store.attention.value} need attention` : plural(store.waiting.value, 'entry', 'entries')} />
+      <Card title="Sync" aside={<SyncNow />}><div class="stack-s"><p class="small muted">{sync?.lastDone.value ? `Last synced at ${clock(localTime(new Date(sync.lastDone.value)))}` : 'Not synced since Jarvis was opened'}</p><Item href="#/sync" icon="cloud-upload" title="Waiting entries" detail={store.attention.value ? `${store.attention.value} need attention` : plural(store.waiting.value, 'entry', 'entries')} />
         <div class="actions"><Button small icon="refresh-cw" onClick={() => void syncNow().then(() => toast(sync?.phase.value === 'idle' ? 'Synced.' : "Couldn't sync now. Your entries are saved here."))}>Sync now</Button><Button small icon="log-out" onClick={() => void signOut()}>Sign out</Button></div></div></Card>
       <Card title="Use"><div class="rows"><Item icon="calendar-days" title={`${opened(7)} of the last 7 days`} detail={`${opened(30)} of the last 30. Days you opened Jarvis, shown only to you`} /><Item icon="layout-grid" title={size ? plural(size.n, 'record') : 'Counting…'} detail={size ? `About ${plain(size.mb, 1)} MB of the free 1,024 MB, with earlier versions` : ''} />{size && <Item icon="cloud" title={`About ${group(readsADay(size.n))} reads a day`} detail={`${Math.round(readsADay(size.n) / 500)}% of the 50,000 that Google gives free each day. An estimate, with two laptop sign-ins a day`} />}</div>{size && size.n >= 15000 && <Remind>There are more than 15,000 records. In a year or two the laptop would need to load only recent years, or the free daily reads run out. That change is not in this version: see the notes for later in the project's documents.</Remind>}</Card></div>
     <div class="stack"><Card title="Set-up check"><SetupCheck /></Card>
       <Card title="Your data"><div class="rows"><Item href="#/backup" icon="download" title="Backup and restore" detail="A file you keep" /><Item href="#/erase" icon="trash-2" title="Delete account and data" detail="Removes everything, after a backup" /></div></Card>
       <Card title="Privacy"><ul class="stack-s small">{PRIVACY.map(t => <li>{t}</li>)}</ul></Card>
-      <Card title="About"><div class="stack-s small"><p>Version {__APP_VERSION__} ({__COMMIT__}), {dateShort(localDay(new Date(__BUILT_AT__)))} {__BUILT_AT__.slice(0, 4)}</p><p>Food values are typical or estimated. Labels, recipes and brands differ.</p><p>Includes Instrument Sans and Instrument Serif (SIL Open Font Licence) and Lucide icons (ISC licence).</p>
+      <Card title="About"><div class="stack-s small"><p>Version {__APP_VERSION__} ({__COMMIT__}), {dateShort(localDay(new Date(__BUILT_AT__)))} {__BUILT_AT__.slice(0, 4)}</p><p>Food values are typical or estimated. Labels, recipes and brands differ.</p><p>Includes Instrument Sans (SIL Open Font Licence) and Lucide icons (ISC licence).</p>
         <button type="button" class="link" onClick={() => void store.events().then(setLog)}>Technical list</button>{log && <><p class="muted">The last {log.length} technical events. Codes only, no records.</p><textarea class="in" readOnly rows={8} aria-label="Technical list" value={log.map(l => `${new Date(l.at).toISOString()} ${l.app} ${l.screen || 'home'} ${l.code}`).join('\n')} /><Button small icon="copy" onClick={() => void navigator.clipboard?.writeText(log.map(l => `${new Date(l.at).toISOString()} ${l.app} ${l.screen || 'home'} ${l.code}`).join('\n')).then(() => toast('Copied.'))}>Copy</Button></>}</div></Card></div>
   </div></>;
 }

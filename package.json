@@ -1,6 +1,6 @@
 {
   "name": "jarvis",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "A private personal operating system. Static app on GitHub Pages with Firebase sign-in and Firestore.",
@@ -16,7 +16,6 @@
     "@axe-core/playwright": "4.14.1",
     "@firebase/rules-unit-testing": "6.0.0",
     "@fontsource-variable/instrument-sans": "6.0.0",
-    "@fontsource/instrument-serif": "6.0.0",
     "@playwright/test": "1.66.1",
     "@types/node": "22.20.8",
     "@vitest/coverage-v8": "5.1.2",
