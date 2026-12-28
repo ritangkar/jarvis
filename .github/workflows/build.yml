@@ -86,7 +86,7 @@ jobs:
           VITE_FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
           VITE_GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
       - run: node tools/check-build.mjs dist
-      - run: node -e "require('fs').writeFileSync('dist/version.json', JSON.stringify({ commit: process.env.GITHUB_SHA.slice(0, 7), version: require('./package.json').version }))"
+      - run: node tools/version.mjs
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with: { path: dist }
