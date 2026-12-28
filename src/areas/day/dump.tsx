@@ -26,6 +26,8 @@ const opOf = (r: Row): Op => { const title = r.title.trim(); if (r.kind === 'exp
 export function Dump() {
   const loaded = useTypes(['task', 'appointment', 'note', 'settings', 'txn', 'account', 'category']), [text, setText] = useState<string | null>(null), [rows, setRows] = useState<Row[]>([]);
   useEffect(() => { void store.draft<string>('dump').then(d => setText(d ?? '')); }, []);
+  const usual = loaded ? defaultAccount() : ''; // The accounts of a new device may arrive after the lines were sorted: cards without one take it then.
+  useEffect(() => { if (usual) setRows(l => (l.some(r => !r.account) ? l.map(r => (r.account ? r : { ...r, account: usual })) : l)); }, [usual]);
   if (!loaded || text === null) return <Loading />;
   const type = (t: string): void => { setText(t); void store.setDraft('dump', t || undefined); };
   const sort = (): void => { const r = text.split('\n').map(suggest).filter((x): x is Row => x !== null); setRows(r); if (!r.length) toast('Write something first.'); };

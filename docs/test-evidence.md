@@ -114,6 +114,7 @@ Found by the privacy test and fixed: a sheet opened by an address stayed open ov
 | Check | Result |
 |---|---|
 | Unit and data tests | 221 of 221 passed |
-| Browser tests in Chromium, all screens in both themes | 146 of 146 passed |
+| Browser tests in Chromium, all screens in both themes | 147 of 147 passed |
 | Focus taken away when a window closed; a number field one frame late (both found in the Safari engine) | Fixed. 11 of 135 repeated runs failed before, 0 of 135 after |
+| Brain dump cards sorted before the accounts had arrived stayed without one (stopped the first release run) | Fixed. 4 of 60 repeated runs failed before, 0 of 80 after |
 | ADD-01 to ADD-05 in `tests/e2e/additions.spec.ts` and `tests/unit/additions.test.ts` | Tested with limitations: invented data, no real bank file, no real phone |
