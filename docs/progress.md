@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Version 4.1.0 was released on 28 December 2026 (`main` at a50ae7a). Version 4.0.0, with everything of 3.0.0, came before it (b92fe0f). Version 2.0.0 came before it (f0566be). Version 1.1.0 came before it (2adda8c). Version 1.0.0 came earlier that day (4343194). **Next action:** see the end of this page.
+**Now:** Version 4.2.0, the interface refresh, was released on 28 December 2026 (`main` at d28590b). Version 4.1.0 came before it (a50ae7a). Version 4.0.0, with everything of 3.0.0, came before it (b92fe0f). Version 2.0.0 came before it (f0566be). Version 1.1.0 came before it (2adda8c). Version 1.0.0 came earlier that day (4343194). **Next action:** see the end of this page.
 
 | Part | State |
 |---|---|
@@ -61,7 +61,7 @@ Redesign asked for on 28 December 2026. What was wrong: `docs/v4/AUDIT.md`. Rule
 
 Asked for by the owner after trying Money: edit and delete everywhere, savings goals in funds and deposits, value moved between investments (B-63 to B-67). The security rules and record types did not change.
 
-## Version 4.2.0
+## Version 4.2.0 (released)
 
 The interface refresh asked for by the owner: see `DESIGN.md` and `docs/ui-refresh.md`. The security rules, record types and calculations did not change.
 
