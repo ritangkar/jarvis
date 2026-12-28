@@ -32,6 +32,12 @@ describe('FR-SYS-02 NFR-03: every type', () => {
     for (const f of TYPES[type].required) { const { [f]: _gone, ...rest } = d as Record<string, unknown>; await assertFails(setDoc(doc(as(OWNER), path('r3')), env0(type, rest, { id: 'r3' }))); }
   });
 });
+/** A value of the right kind for every field a type has: the largest shape Firestore ever has to check in one write. */
+const VALUE: Record<string, unknown> = { short: 'x', text: 'x', blob: 'x', date: '2027-01-08', time: '10:00', month: '2027-01', id: 'x_1', bool: true, int: 5, num: 1.5, links: [], strs: ['x'] };
+test.each(Object.keys(TYPES) as RecType[])('V3-RULES NFR-03: %s with every field filled stays under the limit of steps', async type => {
+  const full = { ...Object.fromEntries(Object.entries(TYPES[type].kinds).map(([f, k]) => [f, VALUE[k] ?? {}])), ...SAMPLES[type] }; await assertSucceeds(setDoc(doc(as(OWNER), path('r1')), env0(type, full)));
+  await assertSucceeds(setDoc(doc(as(OWNER), path('r1')), env0(type, full, { editedAt: 3000, opId: 'op2' })));
+});
 test('FR-SYS-02: another account is refused on its own path too', async () => {
   await assertFails(setDoc(doc(as(OTHER), path('r1', OTHER)), env0('task', SAMPLES.task))); await assertFails(getDoc(doc(as(OTHER), `owners/${OTHER}/meta/state`)));
   await assertFails(setDoc(doc(as(OTHER), 'anything/else'), { a: 1 })); await assertFails(setDoc(doc(as(OWNER), 'anything/else'), { a: 1 }));

@@ -3,7 +3,7 @@ import { TYPES, type RecType } from './schema.gen';
 import type { AnyRec, OutItem, Paths, Reason, Version } from './db';
 
 /** Field kinds that hold many small entries by key, so entries from two devices both survive. */
-const MAPS = new Set(['NumMap', 'BoolMap', 'Journal', 'PromptMap', 'MealItems', 'ListItems', 'Exceptions', 'BoardItems', 'FollowUps', 'Satisfied']);
+const MAPS = new Set(['NumMap', 'BoolMap', 'Journal', 'PromptMap', 'MealItems', 'ListItems', 'Exceptions', 'BoardItems', 'FollowUps', 'Satisfied', 'UpkeepLog', 'Talks', 'TextMap']);
 export const isMap = (type: RecType, field: string): boolean => MAPS.has(TYPES[type].kinds[field] ?? '');
 const DELETED = '@deletedAt', DAY = '@day';
 type Data = Record<string, unknown>;

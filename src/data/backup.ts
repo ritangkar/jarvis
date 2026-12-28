@@ -2,12 +2,12 @@
 import { SCHEMA_VERSION, TYPES, type RecType } from './schema.gen';
 import type { AnyRec, Version } from './db';
 import { upgrade } from './migrate';
-import { bare, type Store } from './store';
+import { bare, type Op, type Store } from './store';
 import { problem } from './validate';
 import type { Cloud } from './cloud';
 
 export const FORMAT = 'jarvis-backup', FORMAT_VERSION = 1, MAX_FILE = 200 * 1024 * 1024;
-export interface Backup { format: typeof FORMAT; formatVersion: number; schemaVersion: number; createdAt: string; counts: Record<string, number>; checksum: string; records: AnyRec[]; versions: Version[] }
+export interface Backup { format: typeof FORMAT; formatVersion: number; schemaVersion: number; createdAt: string; counts: Record<string, number>; checksum: string; /** Only these areas are in the file. Such a file can be added to what is there, never put in its place. */ only?: string[]; records: AnyRec[]; versions: Version[] }
 
 /** The same content always gives the same text: keys in order, nothing undefined. */
 export function canonical(v: unknown): string {
@@ -28,11 +28,11 @@ export function stamp(d: Date): string { const p = (n: number): string => String
 
 export interface Made { backup: Backup; /** Changes in the file that the cloud does not have yet. */ waiting: number; /** Earlier versions that only the cloud has could not be fetched. */ partial: boolean }
 /** Every record on this device, binned ones and waiting changes included, with all earlier versions. */
-export async function makeBackup(store: Store, cloud: Cloud | null): Promise<Made> {
+export async function makeBackup(store: Store, cloud: Cloud | null, only?: string[]): Promise<Made> {
   let partial = !cloud; const { db } = store;
   if (cloud) try { const set = await store.kv<string>('set'); if (set) for await (const page of cloud.versions(set)) await db.versions.bulkPut(page.map(v => { const { syncedAt: _s, ...x } = v as Version & { syncedAt?: unknown }; return x as Version; })); } catch { partial = true; }
-  const [rows, vers, waiting] = await db.transaction('r', db.records, db.versions, db.outbox, () => Promise.all([db.records.toArray(), db.versions.toArray(), db.outbox.count()])), t = tidy(rows.map(r => upgrade(bare(r))), vers);
-  return { waiting, partial, backup: { format: FORMAT, formatVersion: FORMAT_VERSION, schemaVersion: SCHEMA_VERSION, createdAt: stamp(new Date(store.env.now())), counts: countBy(t.records), checksum: await checksum(t.records, t.versions), ...t } };
+  const [rows, vers, waiting] = await db.transaction('r', db.records, db.versions, db.outbox, () => Promise.all([db.records.toArray(), db.versions.toArray(), db.outbox.count()])), mine = (x: RecType): boolean => !only || only.includes(TYPES[x]?.area), t = tidy(rows.map(r => upgrade(bare(r))).filter(r => mine(r.type)), vers.filter(v => mine(v.type)));
+  return { waiting, partial, backup: { format: FORMAT, formatVersion: FORMAT_VERSION, schemaVersion: SCHEMA_VERSION, createdAt: stamp(new Date(store.env.now())), ...(only ? { only } : {}), counts: countBy(t.records), checksum: await checksum(t.records, t.versions), ...t } };
 }
 
 export type FileCheck = { ok: true; backup: Backup } | { ok: false; why: string };
@@ -49,4 +49,13 @@ export async function checkFile(text: string): Promise<FileCheck> {
   for (const v of vers) { if (typeof v.opId !== 'string' || ops.has(v.opId) || typeof v.recId !== 'string' || !(v.type in TYPES) || !Number.isInteger(v.editedAt) || !REASONS.includes(v.reason) || !(v.before === null || isObj(v.before))) return no('An earlier version in this file is not valid.'); ops.add(v.opId); }
   const t = tidy(up, vers); return { ok: true, backup: { ...(f as unknown as Backup), ...t, counts: countBy(t.records), checksum: await checksum(t.records, t.versions) } };
 }
+/** What a file would add to the records that are there. Same ID = same record, so nothing can come in twice. */
+export interface Plan { fresh: AnyRec[]; same: number; other: AnyRec[]; binned: number }
+export function comparePlan(b: Backup, now: AnyRec[]): Plan {
+  const have = new Map(now.map(r => [r.id, r])), p: Plan = { fresh: [], same: 0, other: [], binned: 0 };
+  for (const r of b.records) { if (r.deletedAt !== null) { p.binned++; continue; } const n = have.get(r.id); if (!n) p.fresh.push(r); else if (n.type === r.type && n.day === r.day && n.deletedAt === null && canonical(n.data) === canonical(r.data)) p.same++; else p.other.push(r); }
+  return p;
+}
+/** Adds records from a file, in groups, through the ordinary way of saving. What is replaced stays as an earlier version. */
+export async function addFrom(store: Store, list: AnyRec[]): Promise<number> { for (let i = 0; i < list.length; i += 100) await store.commit(list.slice(i, i + 100).map(r => ({ put: { type: r.type, id: r.id, day: r.day, createdAt: r.createdAt, data: r.data } }) as Op), { reason: 'import' }); return list.length; }
 export const TYPE_ORDER = Object.keys(TYPES) as RecType[];

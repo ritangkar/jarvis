@@ -260,7 +260,7 @@ export const Tabs = ({ items, current, label }: { items: [string, string][]; cur
   useEffect(() => { const o = new ResizeObserver(e => setW(e[0]!.contentRect.width)); if (ref.current) o.observe(ref.current); return () => o.disconnect(); }, []);
   useEffect(() => { if (menu.current) menu.current.open = false; }, [current]);
   useEffect(() => { const f = (e: Event): void => { const m = menu.current; if (m?.open && (e instanceof KeyboardEvent ? e.key === 'Escape' : !m.contains(e.target as Node))) { m.open = false; if (e instanceof KeyboardEvent) m.querySelector('summary')?.focus(); } }; document.addEventListener('pointerdown', f); document.addEventListener('keydown', f); return () => { document.removeEventListener('pointerdown', f); document.removeEventListener('keydown', f); }; }, []);
-  const size = ([, t]: [string, string]): number => t.length * 7.7 + 27, all = items.reduce((n, i) => n + size(i), 0) <= w, room = w - (all ? 0 : 92), on = items.find(([h]) => h === current); let used = 0; const seen: [string, string][] = [];
+  const size = ([, t]: [string, string]): number => t.length * 7.9 + 31, all = items.reduce((n, i) => n + size(i), 0) <= w, room = w - (all ? 0 : 92), on = items.find(([h]) => h === current); let used = 0; const seen: [string, string][] = [];
   for (const i of items) { if (used + size(i) > room) break; used += size(i); seen.push(i); }
   if (on && !seen.includes(on)) { while (seen.length && used + size(on) > room) used -= size(seen.pop()!); seen.push(on); }
   const rest = items.filter(i => !seen.includes(i)), link = ([href, t]: [string, string]) => <a key={href} href={href} aria-current={href === current ? 'page' : undefined}>{t}</a>;

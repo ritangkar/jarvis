@@ -16,13 +16,14 @@ import { Medical, MedsCard } from './medical';
 import { Active, RoutinePage, SessionPage, Workouts } from './workout';
 import { BODY_TYPES, kcalOn, MEDICAL_TYPES, restoreRunning, running, sessions, targets } from './service';
 import { BodyPage } from './tabs';
+import { Progress, Recovery } from './progress';
 
 export function Body({ parts }: { parts: string[] }) {
   const [p, id] = parts, ready = useTypes([...new Set([...BODY_TYPES, ...(p === 'medical' ? MEDICAL_TYPES : [])])]); useEffect(() => { if (!running.value) void restoreRunning(); }, []);
   if (!ready) return <Loading />;
   switch (p) {
     case 'food': return <FoodDay day={id} />; case 'foods': return <Foods id={id} />; case 'recipes': return <Recipes id={id} />; case 'targets': return <Targets />; case 'workout': return id === 'now' ? <Active /> : <Workouts />; case 'routines': return <RoutinePage id={id ?? ''} />; case 'sessions': return <SessionPage id={id ?? ''} />;
-    case 'checkin': return <Checkin key={id} day={id} />; case 'trends': return <Trends />; case 'medical': return <Medical tab={id} />; default: return <Overview />;
+    case 'checkin': return <Checkin key={id} day={id} />; case 'trends': return <Trends />; case 'progress': return <Progress />; case 'recovery': return <Recovery />; case 'medical': return <Medical tab={id} sub={parts[2]} />; default: return <Overview />;
   }
 }
 function Overview() {

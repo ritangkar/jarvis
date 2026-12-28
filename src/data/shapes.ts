@@ -43,3 +43,13 @@ export type BoardItems = Record<string, BoardItem>;
 export interface CapEvent { at: number; status: string; by: string; note?: string }
 export interface Included { type: string; id: string; label: string }
 export interface Area { id: string; name: string; order: number; archived?: boolean }
+/** Paid in another currency. amount in hundredths of it, rate = rupees for one unit. */
+export interface Fx { amount: number; currency: string; rate: number; source?: string }
+export type TextMap = Record<string, string>;
+export type Talks = Record<string, { date: string; text?: string }>;
+export type UpkeepLog = Record<string, { date: string; cost?: number; note?: string; txnId?: string }>;
+export interface Lesson { id: string; text: string; done?: boolean; date?: string; url?: string }
+export interface Module { id: string; name: string; lessons: Lesson[] }
+export interface CustomField { id: string; on: string; label: string }
+/** Choices that need no field of their own. */
+export interface Prefs { fields?: CustomField[]; docKinds?: string[]; revise?: { hard: number; good: number; easy: number }; essential?: string[] }

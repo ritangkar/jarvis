@@ -1,4 +1,4 @@
-// One invented, valid record for each of the 53 types.
+// One invented, valid record for each of the 67 types.
 import type { DataOf, RecType } from '../src/data/schema.gen';
 const link = [{ label: 'Report', url: 'https://drive.google.com/file/d/abc', drive: true }];
 export const SAMPLES: { [T in RecType]: DataOf[T] } = {
@@ -55,4 +55,18 @@ export const SAMPLES: { [T in RecType]: DataOf[T] } = {
   importReport: { handoffId: 'HOF-20270115-0001-K7QP', reportId: 'rep-1', contentHash: 'abc', report: {}, decisions: {} },
   settings: { glassMl: 250, areas: [{ id: 'health', name: 'Health', order: 1 }] },
   backupLog: { formatVersion: 1, records: 10 },
+  item: { name: 'Fridge', kind: 'appliance', bought: '2027-01-05', price: 3200000, warrantyTo: '2029-01-04', big: true, links: link },
+  upkeep: { name: 'Service the fridge', kind: 'service', itemId: 'item_a', every: 6, unit: 'months', start: '2027-07-05', log: { l1: { date: '2027-01-05', cost: 50000 } } },
+  stock: { name: 'Rice', qty: 5, unit: 'kg', min: 2, expiry: '2027-08-01' },
+  trip: { name: 'Hills', start: '2027-10-01', end: '2027-10-06', status: 'planned', budget: 4000000, people: ['Me'] },
+  tripItem: { tripId: 'trip_a', kind: 'hotel', title: 'Guest house', date: '2027-10-01', amount: 900000, fx: { amount: 10000, currency: 'USD', rate: 90 } },
+  book: { title: 'A book', kind: 'book', status: 'reading', pages: 300, page: 40 },
+  path: { name: 'Japanese', status: 'active', modules: [{ id: 'm1', name: 'Kana', lessons: [{ id: 'l1', text: 'Hiragana', done: true }] }] },
+  card: { front: '水', back: 'water', kind: 'character', due: '2027-01-09', gap: 1, ease: 2.5, reps: 1, log: { '2027-01-08': 3 } },
+  moment: { title: 'Moved to the new flat', kind: 'personal' },
+  rule: { template: 'spend-month', on: true, with: { percent: 15 } },
+  finding: { rule: 'spend-month', title: 'Spending is higher', state: 'new', at: 1, refs: [{ type: 'txn', id: 'txn_a' }] },
+  scenario: { name: 'Save more', with: { save: 1500000 } },
+  purchase: { name: 'Laptop', amount: 8000000, date: '2027-06-01' },
+  symptom: { name: 'Headache', kind: 'symptom', start: '2027-01-06', severity: 2, log: { '2027-01-06': 2 } },
 };

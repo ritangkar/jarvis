@@ -12,7 +12,7 @@ import { dayOf } from '../shared/day';
 import { setSettings, settings } from '../shared/settings';
 
 export const BODY_TYPES: RecType[] = ['day', 'mealDay', 'food', 'recipe', 'foodTarget', 'exercise', 'routine', 'session', 'measurement', 'medicine', 'settings'];
-export const MEDICAL_TYPES: RecType[] = ['medicine', 'allergy', 'visit', 'testResult', 'reading', 'day', 'appointment', 'contact', 'emergency', 'note', 'goal', 'project'];
+export const MEDICAL_TYPES: RecType[] = ['medicine', 'allergy', 'visit', 'testResult', 'reading', 'day', 'appointment', 'contact', 'emergency', 'note', 'goal', 'project', 'symptom', 'document', 'upkeep', 'moment', 'item', 'trip', 'settings'];
 
 // ---------- foods ----------
 let index: FoodIndex | null = null, loading: Promise<void> | null = null;
@@ -57,5 +57,5 @@ export const running = signal<Running | null>(null);
 export async function restoreRunning(): Promise<void> { running.value = await store.draft<Running>('workout') ?? null; }
 export function setRunning(r: Running | null): void { running.value = r; writeLocal('workout', r ? true : null); void store.setDraft('workout', r ?? undefined); }
 
-export const currentMeds = (day: string) => store.all('medicine').filter(m => (m.data.start ?? '') <= day && !(m.data.end !== undefined && m.data.end < day)).sort((a, b) => a.createdAt - b.createdAt);
+export const currentMeds = (day: string) => store.all('medicine').filter(m => (m.data.start ?? '') <= day && !(m.data.end !== undefined && m.data.end < day) && !m.data.paused).sort((a, b) => a.createdAt - b.createdAt);
 export const medsTicked = (day: string): Record<string, boolean> => dayOf(day).meds ?? {};

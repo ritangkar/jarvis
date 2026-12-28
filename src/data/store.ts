@@ -14,7 +14,7 @@ export function randomId(n = 16): string {
 }
 export const newId = (type: RecType): string => `${type.toLowerCase().slice(0, 14)}_${randomId()}`;
 
-export interface Put<T extends RecType = RecType> { type: T; id?: string; day?: string | null; data: DataOf[T] }
+export interface Put<T extends RecType = RecType> { type: T; id?: string; day?: string | null; /** Only for records brought in from a file. */ createdAt?: number; data: DataOf[T] }
 export type Op =
   | { [T in RecType]: { put: Put<T> } }[RecType]
   | { edit: string; type?: RecType; day?: string | null; change: (data: never) => unknown }
@@ -142,7 +142,7 @@ export class Store {
     if ('put' in op) {
       const { type, data } = op.put;
       if (cur && cur.type !== type) throw new SaveError('This record already exists as something else.');
-      return { id, type, day: op.put.day === undefined ? cur?.day ?? null : op.put.day, createdAt: cur?.createdAt ?? at, syncedAt: null, deletedAt: null, data: clean(data), ...base } as AnyRec;
+      return { id, type, day: op.put.day === undefined ? cur?.day ?? null : op.put.day, createdAt: cur?.createdAt ?? op.put.createdAt ?? at, syncedAt: null, deletedAt: null, data: clean(data), ...base } as AnyRec;
     }
     if (!cur) {
       if ('edit' in op && op.type) return { id, type: op.type, day: op.day ?? null, createdAt: at, syncedAt: null, deletedAt: null, data: clean(op.change({} as never)), ...base } as AnyRec;
@@ -199,6 +199,8 @@ export class Store {
   async remove(id: string): Promise<Done> { return this.commit([{ bin: id }]); }
 
   async versionsOf(recId: string): Promise<Version[]> { return (await this.db.versions.where('recId').equals(recId).sortBy('editedAt')).reverse(); }
+  /** The newest earlier versions on this device. */
+  lastVersions(n: number): Promise<Version[]> { return this.db.versions.orderBy('editedAt').reverse().limit(n).toArray(); }
   async revert(v: Version): Promise<Done> {
     if (!v.before) throw new SaveError('There is no earlier copy to go back to.');
     const b = upgrade(v.before); return this.commit([{ put: { type: b.type, id: b.id, day: b.day, data: b.data } } as Op], { reason: 'restore' });

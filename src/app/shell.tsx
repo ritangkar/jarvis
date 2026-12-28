@@ -14,8 +14,8 @@ import { readLocal, writeLocal } from '../auth/local';
 export type NavItem = [path: string, label: string, icon: IconName];
 export const TABS: NavItem[] = [['', 'Today', 'sun'], ['money', 'Money', 'wallet'], ['body', 'Body', 'heart-pulse'], ['more', 'More', 'layout-grid']];
 /** The letter after G opens the page. */
-export const RAIL: [...NavItem, key: string][] = [['', 'Today', 'sun', 'T'], ['calendar', 'Calendar', 'calendar', 'C'], ['habits', 'Habits', 'repeat', 'H'], ['money', 'Money', 'wallet', 'M'], ['body', 'Body', 'heart-pulse', 'B'], ['mind', 'Mind', 'notebook-pen', 'I'], ['work', 'Work', 'briefcase', 'W'], ['views', 'Views', 'image', 'V'], ['profile', 'Profile', 'user', 'P']];
-export const RAIL_END: [...NavItem, key: string][] = [['search', 'Search', 'search', '/'], ['settings', 'Settings', 'settings', 'S']];
+export const RAIL: [...NavItem, key: string][] = [['', 'Today', 'sun', 'T'], ['calendar', 'Calendar', 'calendar', 'C'], ['habits', 'Habits', 'repeat', 'H'], ['money', 'Money', 'wallet', 'M'], ['body', 'Body', 'heart-pulse', 'B'], ['mind', 'Mind', 'notebook-pen', 'I'], ['learn', 'Learning', 'graduation-cap', 'L'], ['work', 'Work', 'briefcase', 'W'], ['life', 'Life', 'house', 'F'], ['views', 'Views', 'image', 'V'], ['profile', 'Profile', 'user', 'P']];
+export const RAIL_END: [...NavItem, key: string][] = [['insights', 'Insights', 'lightbulb', 'N'], ['search', 'Search', 'search', '/'], ['settings', 'Settings', 'settings', 'S']];
 export interface QuickAction { key: string; label: string; icon: IconName; run: () => void; shown?: boolean }
 /** Filled by the areas that have something to log. */
 export const quick = signal<QuickAction[]>([]);
@@ -23,7 +23,7 @@ export const keysOn = signal(readLocal<boolean>('keys') ?? true);
 export const setKeys = (v: boolean): void => { keysOn.value = v; writeLocal('keys', v); };
 const keyList = signal(false);
 
-const isOn = (path: string, now: string): boolean => (path === '' ? now === '' : now === path || now.startsWith(path + '/'));
+const isOn = (path: string, now: string): boolean => (path === '' ? now === '' || now === 'focus' : now === path || now.startsWith(path + '/') || (path === 'life' && /^(household|travel)(\/|$)/.test(now)));
 const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform), CMD = mac ? '⌘K' : 'Ctrl K';
 
 /** Add or find: one sheet for everything. It is fetched when first asked for, and soon after the start. */

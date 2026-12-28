@@ -32,9 +32,13 @@ export const KINDS: { [T in RecType]: Kind } = {
   workTarget: k<'workTarget'>('Work target', 'target', d => d.title, () => 'work/targets'), achievement: k<'achievement'>('Achievement', 'star', d => d.title, id => `work/achievements/${id}`), project: k<'project'>('Project', 'briefcase', d => d.title, id => `work/projects/${id}`),
   careerEntry: k<'careerEntry'>('Career entry', 'briefcase', d => `${d.role}, ${d.organisation}`, () => 'work/cv'), skill: k<'skill'>('Skill', 'graduation-cap', d => d.name, () => 'work/skills'), learning: k<'learning'>('Course or certificate', 'graduation-cap', d => d.name, () => 'work/skills'),
   careerPlan: k<'careerPlan'>('Career plan', 'flag', d => d.role, () => 'work/plan'), contact: k<'contact'>('Contact', 'user', d => d.name, id => `profile/contacts/${id}`), importantDate: k<'importantDate'>('Important date', 'gift', d => d.name, () => 'profile/dates'),
-  document: k<'document'>('Document', 'id-card', d => d.name, () => 'profile/documents'), emergency: k<'emergency'>('Emergency details', 'heart-pulse', () => 'Emergency details', () => 'profile/emergency'),
+  document: k<'document'>('Document', 'id-card', d => d.name, id => `profile/documents/${id}`), emergency: k<'emergency'>('Emergency details', 'heart-pulse', () => 'Emergency details', () => 'profile/emergency'),
   board: k<'board'>('Vision board', 'layout-grid', d => d.title || `Board ${d.year}`, () => 'views/board'), image: k<'image'>('Picture', 'image', () => 'Picture', () => 'views/board'), capability: k<'capability'>('Capability', 'shield-check', d => d.name, () => 'capabilities'),
   handoff: k<'handoff'>('Handoff to Claude', 'message-square', d => d.title, id => `handoff/${id}`), importReport: k<'importReport'>('Report from Claude', 'download', d => `Report ${d.reportId}`, () => 'handoff'),
+  item: k<'item'>('Thing', 'package', d => d.name, id => `household/things/${id}`), upkeep: k<'upkeep'>('Upkeep', 'wrench', d => d.name, (_i, d) => (d.kind === 'care' ? 'body/medical/care' : 'household/upkeep')), stock: k<'stock'>('Pantry', 'shopping-bag', d => d.name, () => 'household/pantry'),
+  trip: k<'trip'>('Trip', 'map', d => d.name, id => `travel/${id}`), tripItem: k<'tripItem'>('Trip plan or booking', 'ticket', d => d.title, (_i, d) => `travel/${d.tripId}/plan`), book: k<'book'>('Reading', 'book-open', d => d.title, id => `learn/reading/${id}`), path: k<'path'>('Learning path', 'graduation-cap', d => d.name, id => `learn/paths/${id}`),
+  card: k<'card'>('Card', 'languages', d => d.front.split('\n')[0]!.slice(0, 80), () => 'learn/cards'), moment: k<'moment'>('Moment', 'flag', d => d.title, () => 'life/timeline'), rule: k<'rule'>('Rule', 'filter', d => d.name || 'Rule', () => 'insights/rules'), finding: k<'finding'>('Insight', 'lightbulb', d => d.title, () => 'insights'),
+  scenario: k<'scenario'>('What-if', 'chart-line', d => d.name, id => `money/whatif/${id}`), purchase: k<'purchase'>('Planned purchase', 'shopping-cart', d => `${d.name}, ${rupees(d.amount)}`, () => 'money/commitments'), symptom: k<'symptom'>('Symptom', 'bandage', d => d.name, () => 'body/medical/symptoms'),
   settings: k<'settings'>('Settings', 'settings', () => 'Settings', () => 'settings'), backupLog: k<'backupLog'>('Backup', 'download', () => 'Backup', () => 'backup'),
 };
 export const titleOf = (r: AnyRec): string => { try { return KINDS[r.type].title(r.data as never, r.day) || KINDS[r.type].name; } catch { return KINDS[r.type].name; } };
@@ -42,10 +46,11 @@ export const hrefOf = (r: AnyRec): string | null => { const h = KINDS[r.type].hr
 /** The second line: kind and date. */
 export const detailOf = (r: AnyRec): string => [KINDS[r.type].name, r.day && r.type !== 'day' ? dateMid(r.day) : ''].filter(Boolean).join(' · ');
 
-const FIELD: Record<string, string> = { weightG: 'Weight', everyday: 'Everyday account', opening: 'Opening balance', openingDate: 'Opening date', dayOfMonth: 'Day of the month', labRange: 'Lab range', doseText: 'Dose as written', b64: 'Picture', kcal: 'kcal', from: 'From', rateBp: 'Interest rate' };
+const FIELD: Record<string, string> = { weightG: 'Weight', everyday: 'Everyday account', opening: 'Opening balance', openingDate: 'Opening date', dayOfMonth: 'Day of the month', labRange: 'Lab range', doseText: 'Dose as written', b64: 'Picture', kcal: 'kcal', from: 'From', rateBp: 'Interest rate', fx: 'Paid in another currency', refNo: 'Reference', fy: 'Financial year', qty: 'How much', min: 'Keep at least', who: 'Who', extra: 'Own fields', with: 'Numbers' };
 export const fieldName = (f: string): string => FIELD[f] ?? f.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase()).toLowerCase().replace(/^./, c => c.toUpperCase());
-const MONEY_FIELDS = new Set(['amount', 'limit', 'opening', 'original', 'monthly', 'principal', 'interest', 'value', 'invested', 'planned', 'target']);
-const MONEY_TYPES = new Set<RecType>(['account', 'txn', 'budget', 'bill', 'incomePlan', 'savingsGoal', 'allocation', 'debt', 'valuation']);
+const MONEY_FIELDS = new Set(['amount', 'limit', 'opening', 'original', 'monthly', 'principal', 'interest', 'value', 'invested', 'planned', 'target', 'price', 'estimate', 'budget']);
+const MONEY_TYPES = new Set<RecType>(['account', 'txn', 'budget', 'bill', 'incomePlan', 'savingsGoal', 'allocation', 'debt', 'valuation', 'item', 'trip', 'tripItem', 'purchase', 'project']);
+export const moneyField = (type: RecType, f: string): boolean => MONEY_TYPES.has(type) && MONEY_FIELDS.has(f);
 /** One field in words, for comparing versions and for reports. */
 export function showValue(type: RecType, f: string, v: unknown): string {
   if (v === undefined || v === null || v === '') return 'Empty';

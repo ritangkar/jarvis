@@ -3,28 +3,31 @@ import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { AmountField, Button, DateField, Err, NumberField, Segmented, Select, Sheet, Switch, TextField, TimeField } from '../../design/ui';
 import type { DataOf, RecType } from '../../data/schema.gen';
-import type { Link } from '../../data/shapes';
+import type { EvidenceRef, Fx, Link, Step } from '../../data/shapes';
 import { newId, type Op } from '../../data/store';
 import { store, today } from '../../app/boot';
 import { href } from '../../app/router';
 import { badLink, cleanLinks, LinksEditor, MicButton, More, useForm } from './form';
 import { closeSheet, openSheet } from './sheets';
 import { trySave } from './data';
+import { AboutField, FilesField, FxField, ownFields, StepsField, TagsField } from './parts';
 
 type V = Record<string, unknown>;
 export interface FieldDef {
-  key: string; label: string; kind?: 'text' | 'area' | 'date' | 'past' | 'time' | 'select' | 'choice' | 'number' | 'switch' | 'links' | 'money' | 'custom';
+  key: string; label: string; kind?: 'text' | 'area' | 'date' | 'past' | 'time' | 'select' | 'choice' | 'number' | 'switch' | 'links' | 'money' | 'tags' | 'steps' | 'about' | 'files' | 'fx' | 'custom';
   need?: string; hint?: ComponentChildren; options?: [string, string][] | ((v: V) => [string, string][]); none?: string; show?: (v: V) => boolean; more?: boolean; min?: number; max?: number; step?: number; unit?: string; mic?: boolean; placeholder?: string; suggest?: () => string[];
-  /** Stored value = shown value × scale, for example grams for kilograms. */ scale?: number; render?: (v: V, set: (c: V) => void) => ComponentChildren;
+  /** Stored value = shown value × scale, for example grams for kilograms. */ scale?: number; types?: RecType[]; ticks?: boolean; /** Kept under this name inside "extra". */ own?: string; render?: (v: V, set: (c: V) => void) => ComponentChildren;
 }
 export interface CrudOptions<T extends RecType> {
   type: T; id?: string; title: string; fields: FieldDef[]; initial?: V; said?: string; note?: ComponentChildren;
-  /** The field called "day" is the record's own date. */ dated?: boolean; check?: (v: V) => string | null; finish?: (data: V, v: V) => V; also?: (id: string, data: V, isNew: boolean) => Op[]; recId?: string; onSaved?: (id: string) => void; noDelete?: boolean; draft?: boolean;
+  /** The field called "day" is the record's own date. */ dated?: boolean; check?: (v: V) => string | null; finish?: (data: V, v: V) => V; also?: (id: string, data: V, isNew: boolean) => Op[]; recId?: string; onSaved?: (id: string) => void; noDelete?: boolean; draft?: boolean; /** Also shows the owner's own fields for this kind. */ own?: string;
 }
 export const openCrud = <T extends RecType>(o: CrudOptions<T>): void => openSheet(() => <CrudForm o={o as unknown as CrudOptions<RecType>} />);
-function CrudForm({ o }: { o: CrudOptions<RecType> }) {
+const LISTS = ['links', 'tags', 'steps', 'about', 'files'];
+function CrudForm({ o: given }: { o: CrudOptions<RecType> }) {
+  const [o] = useState<CrudOptions<RecType>>(() => (given.own ? { ...given, fields: [...given.fields, ...ownFields(given.own).map((f): FieldDef => ({ key: `own:${f.id}`, own: f.id, label: f.label, more: true }))] } : given));
   const old = o.id ? store.find(o.type, o.id) : undefined, src: V = { ...(old?.data as V | undefined), ...(old && o.dated ? { day: old.day } : {}) }, first: V = {};
-  for (const f of o.fields) { const v = old ? src[f.key] : o.initial?.[f.key]; first[f.key] = f.kind === 'number' ? (typeof v === 'number' ? v / (f.scale ?? 1) : null) : f.kind === 'links' ? v ?? [] : f.kind === 'switch' ? Boolean(v) : f.kind === 'date' || f.kind === 'past' || f.kind === 'money' ? v ?? null : f.kind === 'custom' ? v : v ?? ''; }
+  for (const f of o.fields) { const v = f.own ? (src.extra as Record<string, string> | undefined)?.[f.own] : old ? src[f.key] : o.initial?.[f.key]; first[f.key] = f.kind === 'number' ? (typeof v === 'number' ? v / (f.scale ?? 1) : null) : f.kind && LISTS.includes(f.kind) ? v ?? [] : f.kind === 'switch' ? Boolean(v) : f.kind === 'date' || f.kind === 'past' || f.kind === 'money' ? v ?? null : f.kind === 'custom' || f.kind === 'fx' ? v : v ?? ''; }
   const form = useForm<V>(first, old || o.draft === false ? undefined : `new-${o.type}`), { v, set } = form, [err, setErr] = useState<{ key: string; text: string } | null>(null); if (!form.ready) return null;
   const close = (): void => { form.clear(); closeSheet(); }, change = (c: V): void => { set(c); setErr(null); };
   const submit = async (): Promise<void> => {
@@ -35,6 +38,8 @@ function CrudForm({ o }: { o: CrudOptions<RecType> }) {
       if (f.need && empty) { setErr({ key: f.key, text: f.need }); return; }
       if (f.kind === 'number' && !empty) { const n = x as number; if ((f.min !== undefined && n < f.min) || (f.max !== undefined && n > f.max)) { setErr({ key: f.key, text: `Between ${f.min ?? 0} and ${f.max}.` }); return; } x = Math.round(n * (f.scale ?? 1) * 1000) / 1000; if (f.scale) x = Math.round(x as number); }
       if (f.kind === 'links') { const bad = badLink(x as Link[]); if (bad) { setErr({ key: f.key, text: bad }); return; } x = cleanLinks(x as Link[]); }
+      if (f.kind === 'tags' || f.kind === 'about' || f.kind === 'files') { if (!(x as unknown[]).length) x = undefined; } if (f.kind === 'steps') { const l = (x as Step[]).filter(y => y.text.trim()); x = l.length ? l : undefined; }
+      if (f.own) { const e = { ...(data.extra as Record<string, string> | undefined) }; if (empty) delete e[f.own]; else e[f.own] = String(x); if (Object.keys(e).length) data.extra = e; else delete data.extra; continue; }
       if (f.key === 'day' && o.dated) { day = x as string | null; continue; }
       if (empty || x === undefined || x === false) delete data[f.key]; else data[f.key] = x;
     }
@@ -48,7 +53,8 @@ function CrudForm({ o }: { o: CrudOptions<RecType> }) {
       case 'date': return <DateField {...p} clearable={!f.need} today={today.value} value={x as string | null} onValue={up} />; case 'past': return <DateField {...p} past today={today.value} value={x as string | null} onValue={up} />;
       case 'time': return <TimeField {...p} value={String(x ?? '')} onValue={up} />; case 'select': return <Select {...p} none={f.none} value={String(x ?? '')} onValue={up} options={opts} />; case 'choice': return <Segmented label={f.label} showLabel value={String(x ?? '')} onValue={up} options={opts} />;
       case 'number': return <NumberField {...p} unit={f.unit} min={f.min} max={f.max} step={f.step} value={x as number | null} onValue={up} />; case 'switch': return <Switch label={f.label} detail={f.hint} value={Boolean(x)} onValue={up} />;
-      case 'links': return <><LinksEditor links={x as Link[]} onLinks={up} />{e && <Err>{e}</Err>}</>; case 'money': return <AmountField {...p} value={x as number | null} onValue={up} />; case 'custom': return <>{f.render?.(v, change)}{e && <Err>{e}</Err>}</>;
+      case 'links': return <><LinksEditor links={x as Link[]} onLinks={up} />{e && <Err>{e}</Err>}</>; case 'money': return <AmountField {...p} value={x as number | null} onValue={up} />; case 'tags': return <TagsField label={f.label} hint={typeof f.hint === 'string' ? f.hint : undefined} value={x as string[]} suggest={f.suggest?.()} onValue={up} />; case 'steps': return <StepsField label={f.label} add={f.placeholder} ticks={f.ticks} value={x as Step[]} onValue={up} />; case 'about': return <AboutField value={x as EvidenceRef[]} types={f.types} not={o.id} onValue={up} />; case 'files': return <FilesField label={f.label} ids={x as string[]} onIds={up} />;
+      case 'fx': return <FxField value={x as Fx | undefined} onValue={(fx, paise) => change({ [f.key]: fx, ...(paise ? { amount: paise } : {}) })} />; case 'custom': return <>{f.render?.(v, change)}{e && <Err>{e}</Err>}</>;
       default: return <><TextField {...p} auto={i === 0} value={String(x ?? '')} placeholder={f.placeholder} onValue={up} onEnter={() => void submit()} />{f.suggest && !x && f.suggest().length > 0 && <div class="chips">{f.suggest().slice(0, 6).map(s => <button type="button" class="chip" onClick={() => up(s)}>{s}</button>)}</div>}{f.mic && <MicButton onText={t => up(x ? `${String(x)} ${t}` : t)} />}</>;
     }
   };

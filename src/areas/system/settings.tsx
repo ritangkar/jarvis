@@ -10,13 +10,16 @@ import { isInstalled, type DeviceKind } from '../../auth/local';
 import type { LogRow } from '../../data/db';
 import { save, store, today, useTypes } from '../shared/data';
 import { allAreas, areas, newArea, setSettings, settings } from '../shared/settings';
+import { FIELD_ON, setPrefs } from '../shared/parts';
+import { randomId } from '../../data/store';
 import { addDays, localDay, localTime } from '../../rules/dates';
 import { clock, dateShort, group, plain, plural } from '../../rules/format';
 
 type Way = [path: string, title: string, icon: IconName];
 export const MORE: [string, Way[]][] = [
   ['Every day', [['calendar', 'Calendar', 'calendar'], ['habits', 'Habits', 'repeat'], ['lists', 'Lists', 'list-checks'], ['mind/notes', 'Notes', 'file-text'], ['mind/journal', 'Journal', 'book-open']]],
-  ['Progress', [['mind/goals', 'Goals', 'target'], ['mind/reviews', 'Reviews', 'chart-line'], ['work', 'Work', 'briefcase'], ['views', 'Views', 'image']]],
+  ['Life', [['household', 'Household', 'house'], ['travel', 'Travel', 'map'], ['life/people', 'People', 'users'], ['profile/documents', 'Documents', 'id-card'], ['life/timeline', 'Timeline', 'flag']]],
+  ['Progress', [['mind/goals', 'Goals', 'target'], ['mind/reviews', 'Reviews', 'chart-line'], ['learn', 'Learning', 'graduation-cap'], ['insights', 'Insights', 'lightbulb'], ['work', 'Work', 'briefcase'], ['views', 'Views', 'image']]],
   ['Records', [['profile', 'Profile', 'user'], ['bin', 'Bin', 'trash-2'], ['backup', 'Backup', 'download']]],
   ['Jarvis', [['settings', 'Settings', 'settings'], ['search', 'Search', 'search'], ['capabilities', 'Capabilities', 'shield-check'], ['handoff', 'Handoff to Claude', 'message-square']]],
 ];
@@ -34,10 +37,10 @@ export function Settings() {
   return <><Headline main="Settings." /><div class="cols even">
     <div class="stack"><Card title="Look"><Segmented<Theme> label="Colours" value={theme.value} onValue={setTheme} options={[['device', 'Device'], ['light', 'Light'], ['dark', 'Dark']]} /></Card>
       <Card title="Water"><NumberField label="Glass size" unit="ml" value={g} step={50} min={50} max={2000} onValue={v => { setGlass(v); if (v && v >= 50 && v <= 2000) void setSettings(d => ({ ...d, glassMl: Math.round(v) })); }} hint="The Water button adds this much." /></Card>
-      <AreaEditor /></div>
+      <AreaEditor /><OwnFields /></div>
     <div class="stack"><Card title="This device"><div class="stack"><Segmented label="This device is a" showLabel value={kind} onValue={k => chooseDevice(k)} options={KINDS} /><p class="small muted">{kind === 'laptop' ? 'Locks after 2 hours without use and removes your records from this device.' : 'Stays signed in. Your screen lock protects Jarvis.'}</p>
         {!isInstalled() && <InstallHelp />}<Switch label="Single-key shortcuts" detail="On a keyboard. Press ? for the list" value={keysOn.value} onValue={setKeys} /></div></Card>
-      <Card title="Sync" aside={<SyncNow />}><div class="stack-s"><p class="small muted">{sync?.lastDone.value ? `Last synced at ${clock(localTime(new Date(sync.lastDone.value)))}` : 'Not synced since Jarvis was opened'}</p><Item href="#/sync" icon="cloud-upload" title="Waiting entries" detail={store.attention.value ? `${store.attention.value} need attention` : plural(store.waiting.value, 'entry', 'entries')} />
+      <Card title="Sync" aside={<SyncNow />}><div class="stack-s"><p class="small muted">{sync?.lastDone.value ? `Last synced at ${clock(localTime(new Date(sync.lastDone.value)))}` : 'Not synced since Jarvis was opened'}</p><Item href="#/insights/status" icon="activity" title="System" detail="Storage, sync, version" /><Item href="#/sync" icon="cloud-upload" title="Waiting entries" detail={store.attention.value ? `${store.attention.value} need attention` : plural(store.waiting.value, 'entry', 'entries')} />
         <div class="actions"><Button small icon="refresh-cw" onClick={() => void syncNow().then(() => toast(sync?.phase.value === 'idle' ? 'Synced.' : "Couldn't sync now. Your entries are saved here."))}>Sync now</Button><Button small icon="log-out" onClick={() => void signOut()}>Sign out</Button></div></div></Card>
       <Card title="Use"><div class="rows"><Item icon="calendar-days" title={`${opened(7)} of the last 7 days`} detail={`${opened(30)} of the last 30. Days you opened Jarvis, shown only to you`} /><Item icon="layout-grid" title={size ? plural(size.n, 'record') : 'Counting…'} detail={size ? `About ${plain(size.mb, 1)} MB of the free 1,024 MB, with earlier versions` : ''} />{size && <Item icon="cloud" title={`About ${group(readsADay(size.n))} reads a day`} detail={`${Math.round(readsADay(size.n) / 500)}% of the 50,000 that Google gives free each day. An estimate, with two laptop sign-ins a day`} />}</div>{size && size.n >= 15000 && <Remind>There are more than 15,000 records. In a year or two the laptop would need to load only recent years, or the free daily reads run out. That change is not in this version: see the notes for later in the project's documents.</Remind>}</Card></div>
     <div class="stack"><Card title="Set-up check"><SetupCheck /></Card>
@@ -50,6 +53,12 @@ export function Settings() {
 const PRIVACY = ['Records are kept in your own Firebase project in Mumbai, behind your Google sign-in. Google holds them under its own terms. Jarvis does not encrypt them separately.', 'Other sites on ritangkar.github.io share this address. A fault in one of them could expose records saved on this device.', 'Backup files are not encrypted.', 'No analytics, ads or trackers.', "GitHub sees that the app's files were opened, as with any website. It gets no records."];
 export const InstallHelp = () => { const ios = /iPhone|iPad|iPod/.test(navigator.userAgent); return <Remind icon="smartphone">{ios ? 'To add Jarvis to your Home Screen: in Safari press Share, then Add to Home Screen.' : 'To install Jarvis: open the browser menu, then Install app or Add to Home screen.'}</Remind>; };
 
+/** Fields the owner adds to documents, things and projects. Text only, so nothing else can break. */
+function OwnFields() {
+  const l = settings().prefs?.fields ?? [], [on, setOn] = useState('document'), [name, setName] = useState('');
+  return <Card title="Your own fields" aside={l.length ? String(l.length) : undefined}><p class="small muted">They appear under More when you add or edit a record.</p>{l.length > 0 && <div class="rows">{l.map(f => <Item key={f.id} title={f.label} detail={FIELD_ON.find(x => x[0] === f.on)?.[1]}><IconButton label={`Remove ${f.label}`} icon="x" onClick={() => void save(setPrefs(p => ({ ...p, fields: (p.fields ?? []).filter(x => x.id !== f.id) })), `${f.label} removed. What was typed stays in the records.`)} /></Item>)}</div>}
+    <form class="stack-s" onSubmit={e => { e.preventDefault(); const n = name.trim(); if (!n || l.some(f => f.on === on && f.label.toLowerCase() === n.toLowerCase()) || l.length >= 30) return; void save(setPrefs(p => ({ ...p, fields: [...(p.fields ?? []), { id: `f${randomId(6)}`, on, label: n }] })), `${n} added.`); setName(''); }}><Segmented label="For" value={on} onValue={setOn} options={FIELD_ON} /><div class="rowx"><input class="in grow" aria-label="New field" placeholder="Colour" value={name} maxLength={40} onInput={e => setName(e.currentTarget.value)} /><Button type="submit">Add the field</Button></div></form></Card>;
+}
 function AreaEditor() {
   const [name, setName] = useState(''), [edit, setEdit] = useState<{ id: string; name: string } | null>(null), list = areas();
   const put = (f: (a: ReturnType<typeof allAreas>) => ReturnType<typeof allAreas>, said: string): Promise<unknown> => save(setSettings(s => ({ ...s, areas: f(structuredClone(allAreas())) })), said);

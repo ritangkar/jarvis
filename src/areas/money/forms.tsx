@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { AmountField, Button, DateField, Empty, Err, NumberField, Remind, Segmented, Select, Sheet, Switch, TextField } from '../../design/ui';
 import type { AccountData, TxnData } from '../../data/schema.gen';
-import type { Link } from '../../data/shapes';
+import type { Fx, Link } from '../../data/shapes';
 import type { Op } from '../../data/store';
 import { newId } from '../../data/store';
 import { store, today } from '../../app/boot';
@@ -14,7 +14,9 @@ import { parseExpense } from '../../rules/parse';
 import { QuickExpenses } from './often';
 import { closeSheet, openSheet } from '../shared/sheets';
 import { badLink, cleanLinks, LinksEditor, More, useForm } from '../shared/form';
-import { trySave } from '../shared/data';
+import { trySave, useTypes } from '../shared/data';
+import { FxField } from '../shared/parts';
+import { sayFx } from '../../rules/ahead';
 import { accountName, accounts, asideOps, balanceNow, categories, categoryOptions, checkOps, commit, defaultAccount, defaultOps, emiOp, goalNow, history, incomeOps, moveOps, payOps, releaseOps, removeOps, spendOps, txnOp, TYPE_NAMES, view, wasCommitted } from './service';
 
 export const AccountSelect = ({ label = 'Account', value, onValue, not, only, hint, error }: { label?: string; value: string; onValue: (v: string) => void; not?: string; only?: (id: string) => boolean; hint?: string; error?: string | null }) =>
@@ -24,9 +26,18 @@ const go = async (ops: Op[], said: string, setErr: (e: string | null) => void, d
 const SaveBar = ({ onSave, label = 'Save', onDelete }: { onSave: () => void; label?: string; onDelete?: () => void }) => <>{onDelete && <Button kind="danger" onClick={onDelete}>Delete</Button>}<Button kind="main" onClick={onSave}>{label}</Button></>;
 const NeedAccount = () => <Sheet title="First, an account" onClose={closeSheet} footer={<Button kind="main" onClick={() => openAccount()}>Add an account</Button>}><p>Money needs an account to come from, for example your bank or cash.</p></Sheet>;
 
+// ---------- what an entry belongs to ----------
+export interface Tied { projectId?: string; tripId?: string; itemId?: string; fx?: Fx }
+/** Project, trip, thing and currency. Shown only for what the owner has. */
+export function TiedFields({ v, set, amount }: { v: Tied; set: (c: Tied) => void; amount: (paise: number) => void }) {
+  const ready = useTypes(['project', 'trip', 'item']); if (!ready) return null; const p = store.all('project').filter(x => !x.data.archived && (x.data.status === 'active' || x.id === v.projectId)), t = store.all('trip').filter(x => x.data.status !== 'cancelled'), i = store.all('item').filter(x => !x.data.archived), trip = store.find('trip', v.tripId)?.data;
+  return <>{t.length > 0 && <Select label="Trip" none="None" value={v.tripId ?? ''} onValue={tripId => set({ tripId })} options={t.sort((a, b) => b.data.start.localeCompare(a.data.start)).map(x => [x.id, x.data.name])} />}{p.length > 0 && <Select label="Project" none="None" value={v.projectId ?? ''} onValue={projectId => set({ projectId })} options={p.map(x => [x.id, x.data.title])} />}{i.length > 0 && <Select label="For a thing" none="None" value={v.itemId ?? ''} onValue={itemId => set({ itemId })} options={i.map(x => [x.id, x.data.name])} />}
+    <FxField key={trip?.currency ?? ''} value={v.fx} last={trip ? { currency: trip.currency, rate: trip.rate } : undefined} onValue={(fx, paise) => { set({ fx }); if (paise) amount(paise); }} /></>;
+}
+
 // ---------- one line, income, transfer, refund ----------
 type Kind = 'expense' | 'income' | 'transfer' | 'refund';
-interface F { kind: Kind; line: string; amount: number | null; note: string; category: string; account: string; to: string; day: string; shared: boolean; links: Link[]; picked: string[] }
+interface F extends Tied { kind: Kind; line: string; amount: number | null; note: string; category: string; account: string; to: string; day: string; shared: boolean; links: Link[]; picked: string[] }
 export const openAdd = (preset: Partial<F> = {}): void => openSheet(() => (accounts().length ? <Add preset={preset} /> : <NeedAccount />));
 function Add({ preset }: { preset: Partial<F> }) {
   const t = today.value, form = useForm<F>({ kind: 'expense', line: '', amount: null, note: '', category: '', account: defaultAccount(), to: '', day: t, shared: false, links: [], picked: [], ...preset }, preset.kind || preset.line ? undefined : 'new-money'), { v: f, set } = form, [err, setErr] = useState<string | null>(null), save = useRef<HTMLDivElement>(null), [link, setLink] = useState<boolean | null>(null);
@@ -38,11 +49,11 @@ function Add({ preset }: { preset: Partial<F> }) {
   const plans = store.all('incomePlan').map(p => ({ p, m: matchIncome(p.data, f.day) })).filter(x => x.m).sort((a, b) => Number(b.m!.near) - Number(a.m!.near)), plan = plans[0], linked = plan ? link ?? plan.m!.near : false;
   const submit = async (): Promise<void> => {
     if (!f.amount || f.amount <= 0) { setErr('How much was it?'); return; } if (!f.account) { setErr('Choose an account.'); return; } const bad = badLink(f.links); if (bad) { setErr(bad); return; }
-    const links = cleanLinks(f.links), note = f.note.trim();
+    const links = cleanLinks(f.links), note = f.note.trim(), tied = { projectId: f.projectId, tripId: f.tripId, itemId: f.itemId, fx: f.fx };
     if (f.kind === 'transfer') { if (!f.to || f.to === f.account) { setErr('Choose two different accounts.'); return; } await go([txnOp({ kind: 'transfer', amount: f.amount, from: f.account, to: f.to, note, links }, f.day)], `${rupees(f.amount)} moved to ${accountName(f.to)}.`, setErr, close); }
     else if (f.kind === 'income') await go(incomeOps({ amount: f.amount, to: f.account, note: note || 'Income', day: f.day, plan: linked ? { id: plan!.p.id, month: plan!.m!.month } : undefined }), `${rupees(f.amount)} income added.`, setErr, close);
-    else if (f.kind === 'refund') await go([txnOp({ kind: 'refund', amount: f.amount, to: f.account, note, category: f.category || OTHER, shared: f.shared, links }, f.day)], `${rupees(f.amount)} refund added.`, setErr, close);
-    else await go([txnOp({ kind: 'expense', amount: f.amount, from: f.account, note, category: f.category || OTHER, shared: f.shared, links }, f.day)], `${rupees(f.amount)}${note ? ` for ${note}` : ''} added.`, setErr, close);
+    else if (f.kind === 'refund') await go([txnOp({ kind: 'refund', amount: f.amount, to: f.account, note, category: f.category || OTHER, shared: f.shared, links, ...tied }, f.day)], `${rupees(f.amount)} refund added.`, setErr, close);
+    else await go([txnOp({ kind: 'expense', amount: f.amount, from: f.account, note, category: f.category || OTHER, shared: f.shared, links, ...tied }, f.day)], `${rupees(f.amount)}${note ? ` for ${note}` : ''} added.`, setErr, close);
   };
   const opening = store.find('account', f.account)?.data.openingDate, spend = f.kind === 'expense' || f.kind === 'refund';
   return <Sheet title="Add money" dirty={form.dirty} onClose={close} footer={<div ref={save} class="grow"><Button kind="main" wide onClick={() => void submit()}>Save</Button></div>}>
@@ -58,15 +69,15 @@ function Add({ preset }: { preset: Partial<F> }) {
       <DateField label="Day" past today={t} value={f.day} onValue={d => d && pick({ day: d })} hint={opening && f.day < opening ? `Before ${accountName(f.account)} was opened here, so its balance does not change.` : undefined} />
       {f.kind === 'income' && plan && <Switch label={`This is my ${plan.p.data.name.toLowerCase()} for ${dateMonth(plan.m!.expected)}`} detail="It starts a new budget period" value={linked} onValue={setLink} />}
       {spend && <Switch label="Shared household expense" value={f.shared} onValue={shared => pick({ shared })} />}</div>
-    {err && err !== 'How much was it?' && <Err>{err}</Err>}<More><LinksEditor links={f.links} onLinks={links => set({ links })} /></More></Sheet>;
+    {err && err !== 'How much was it?' && <Err>{err}</Err>}<More open={Boolean(f.tripId || f.projectId || f.itemId)}>{spend && <TiedFields v={f} set={set} amount={amount => pick({ amount })} />}<LinksEditor links={f.links} onLinks={links => set({ links })} /></More></Sheet>;
 }
 /** An entry that exists already. */
 export const openEntry = (id: string): void => openSheet(() => <Edit id={id} />);
 function Edit({ id }: { id: string }) {
-  const r = store.find('txn', id)!, d = r.data, loan = d.kind === 'loanPayment' || d.kind === 'emiBill', form = useForm({ amount: d.amount as number | null, interest: (d.interest ?? 0) as number | null, note: d.note ?? '', category: d.category ?? '', from: d.from ?? '', to: d.to ?? '', day: r.day!, shared: Boolean(d.shared), links: d.links ?? [] as Link[] }), { v: f, set } = form, [err, setErr] = useState<string | null>(null), signed = d.kind === 'adjustment';
+  const r = store.find('txn', id)!, d = r.data, loan = d.kind === 'loanPayment' || d.kind === 'emiBill', form = useForm({ amount: d.amount as number | null, interest: (d.interest ?? 0) as number | null, note: d.note ?? '', category: d.category ?? '', from: d.from ?? '', to: d.to ?? '', day: r.day!, shared: Boolean(d.shared), links: d.links ?? [] as Link[], projectId: d.projectId ?? '', tripId: d.tripId ?? '', itemId: d.itemId ?? '', fx: d.fx as Fx | undefined }), { v: f, set } = form, [err, setErr] = useState<string | null>(null), signed = d.kind === 'adjustment';
   const save = async (): Promise<void> => {
     if (!f.amount || (!signed && f.amount < 0)) { setErr('Type an amount.'); return; } if (loan && (f.interest ?? 0) > f.amount) { setErr('Interest can\'t be more than the payment.'); return; } const bad = badLink(f.links); if (bad) { setErr(bad); return; } if ((d.from && !f.from) || (d.to && !f.to)) { setErr('Choose an account.'); return; }
-    const change = (x: TxnData): TxnData => { const o: Record<string, unknown> = { ...x, amount: f.amount, note: f.note.trim(), category: f.category, from: f.from, to: f.to, shared: f.shared, links: cleanLinks(f.links), ...(loan ? { interest: f.interest ?? 0, principal: f.amount! - (f.interest ?? 0) } : {}) }; for (const k of Object.keys(o)) if (o[k] === '' || o[k] === undefined || o[k] === false) delete o[k]; return o as unknown as TxnData; };
+    const change = (x: TxnData): TxnData => { const o: Record<string, unknown> = { ...x, amount: f.amount, note: f.note.trim(), category: f.category, from: f.from, to: f.to, shared: f.shared, links: cleanLinks(f.links), projectId: f.projectId, tripId: f.tripId, itemId: f.itemId, fx: f.fx, ...(loan ? { interest: f.interest ?? 0, principal: f.amount! - (f.interest ?? 0) } : {}) }; for (const k of Object.keys(o)) if (o[k] === '' || o[k] === undefined || o[k] === false) delete o[k]; return o as unknown as TxnData; };
     const ops: Op[] = [{ edit: id, day: f.day, change: change as never }]; for (const a of store.all('allocation')) if (a.data.txnId === id && (f.amount !== d.amount || f.day !== r.day)) ops.push({ edit: a.id, day: f.day, change: ((x: object) => ({ ...x, amount: f.amount })) as never });
     if (f.day !== r.day) for (const p of store.all('incomePlan')) { const m = Object.entries(p.data.satisfied ?? {}).find(([, s]) => s.txnId === id)?.[0]; if (m) ops.push({ edit: p.id, change: ((x: { satisfied: object }) => ({ ...x, satisfied: { ...x.satisfied, [m]: { date: f.day, txnId: id } } })) as never }); }
     await go(ops, 'Saved. The earlier version is kept.', setErr, closeSheet);
@@ -75,8 +86,8 @@ function Edit({ id }: { id: string }) {
     <AmountField label={signed ? 'Correction (can be minus)' : 'Amount'} signed={signed} value={f.amount} onValue={amount => set({ amount })} />{loan && <AmountField label="Of this, interest" value={f.interest} onValue={interest => set({ interest })} hint={f.interest ? undefined : 'Interest not split. All of it counts as paying back.'} />}
     <TextField label="Note" value={f.note} onValue={note => set({ note })} />{(d.kind === 'expense' || d.kind === 'refund' || loan) && <CategorySelect value={f.category} none="None" onValue={category => set({ category })} />}
     {d.from && <AccountSelect label="From" value={f.from} onValue={from => set({ from })} />}{d.to && <AccountSelect label={signed ? 'Account' : 'To'} value={f.to} onValue={to => set({ to })} />}
-    <DateField label="Day" past today={today.value} value={f.day} onValue={day => day && set({ day })} />{(d.kind === 'expense' || d.kind === 'refund') && <Switch label="Shared household expense" value={f.shared} onValue={shared => set({ shared })} />}
-    <LinksEditor links={f.links} onLinks={links => set({ links })} />{err && <Err>{err}</Err>}<a class="link" href={`#/history/${id}`} onClick={closeSheet}>Earlier versions</a></Sheet>;
+    <DateField label="Day" past today={today.value} value={f.day} onValue={day => day && set({ day })} />{(d.kind === 'expense' || d.kind === 'refund') && <Switch label="Shared household expense" value={f.shared} onValue={shared => set({ shared })} />}{f.fx && <p class="hint">Paid as {sayFx(f.fx)}.</p>}
+    {(d.kind === 'expense' || d.kind === 'refund') && <More label="Trip, project, currency" open={Boolean(f.tripId || f.projectId || f.itemId || f.fx)}><TiedFields v={f} set={set} amount={amount => set({ amount })} /></More>}<LinksEditor links={f.links} onLinks={links => set({ links })} />{err && <Err>{err}</Err>}<a class="link" href={`#/history/${id}`} onClick={closeSheet}>Earlier versions</a></Sheet>;
 }
 // ---------- paying ----------
 export const openPay = (d: DueItem): void => openSheet(() => (accounts().length ? <Pay d={d} /> : <NeedAccount />));

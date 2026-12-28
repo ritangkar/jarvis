@@ -6,10 +6,10 @@ import { FIRST_DAY, isDate, isTime } from '../rules/dates';
 const LIMIT: Record<string, number> = { short: 200, text: 20000, blob: 280000 };
 const LIST_LIMIT = 200;
 /** Types whose own date is needed, and the daily logs that start on 1 January 2027. */
-export const DATED: ReadonlySet<RecType> = new Set<RecType>(['day', 'mealDay', 'txn', 'allocation', 'valuation', 'balanceCheck', 'session', 'measurement', 'reading', 'visit', 'testResult', 'achievement']);
+export const DATED: ReadonlySet<RecType> = new Set<RecType>(['day', 'mealDay', 'txn', 'allocation', 'valuation', 'balanceCheck', 'session', 'measurement', 'reading', 'visit', 'testResult', 'achievement', 'moment']);
 export const LOGGED: ReadonlySet<RecType> = new Set<RecType>(['day', 'mealDay', 'txn', 'allocation', 'valuation', 'balanceCheck', 'session', 'measurement', 'reading']);
 
-const LABEL: Record<string, string> = { limit: 'the limit', opening: 'the opening balance', weightG: 'weight', dayOfMonth: 'the day of the month', monthDay: 'the date' };
+const LABEL: Record<string, string> = { limit: 'the limit', opening: 'the opening balance', weightG: 'weight', qty: 'how much there is', front: 'the front of the card', b64: 'the file', dayOfMonth: 'the day of the month', monthDay: 'the date' };
 const words = (f: string): string => LABEL[f] ?? f.replace(/([A-Z])/g, ' $1').toLowerCase();
 
 export function isHttps(url: string): boolean { try { const u = new URL(url); return u.protocol === 'https:' && !u.username && !u.password; } catch { return false; } }
@@ -49,7 +49,7 @@ function badField(kind: string, value: unknown, f: string): string | null {
   }
 }
 
-const RANGE: Partial<Record<string, [number, number]>> = { mood: [1, 5], energy: [1, 5], level: [1, 5], dayOfMonth: [1, 31], statementDay: [1, 31], dueDay: [1, 31], steps: [0, 200000], weightG: [20000, 400000] };
+const RANGE: Partial<Record<string, [number, number]>> = { mood: [1, 5], energy: [1, 5], stress: [1, 5], recovery: [1, 5], severity: [1, 5], effort: [1, 5], rating: [1, 5], level: [1, 5], every: [1, 1000], dayOfMonth: [1, 31], statementDay: [1, 31], dueDay: [1, 31], steps: [0, 200000], weightG: [20000, 400000] };
 
 /** Returns a plain sentence when something is wrong, or null. */
 export function problem(rec: AnyRec): string | null {
@@ -65,7 +65,9 @@ export function problem(rec: AnyRec): string | null {
     if (info.area === 'Money' && typeof v === 'string' && looksLikeCard(v)) return "That looks like a card number. Jarvis doesn't keep card numbers. Use a short name instead.";
   }
   if (rec.type === 'txn' && (rec.data as { kind: string }).kind !== 'adjustment' && (d.amount as number) <= 0) return 'The amount must be more than zero.';
-  if ((rec.type === 'budget' && (d.limit as number) < 0) || (rec.type === 'allocation' && (d.amount as number) <= 0)) return 'The amount must be more than zero.';
+  if ((rec.type === 'budget' && (d.limit as number) < 0) || ((rec.type === 'allocation' || rec.type === 'purchase') && (d.amount as number) <= 0)) return 'The amount must be more than zero.';
+  if (rec.type === 'stock' && (d.qty as number) < 0) return 'There can\'t be less than nothing.';
+  if (rec.type === 'trip' && String(d.end) < String(d.start)) return 'The trip ends before it starts.';
   if (rec.day !== null && !isDate(rec.day)) return 'Choose a valid date.';
   if (DATED.has(rec.type) && !rec.day) return 'Choose a date.';
   return null;

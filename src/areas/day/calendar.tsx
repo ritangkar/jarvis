@@ -15,7 +15,8 @@ import { dayMarks } from './evening';
 import { DayPlan, detail, PlanRow } from './plan-view';
 import { dragProps, Timeline } from './timeline';
 import { ExtraRows, Extras, extrasBetween } from './extras';
-import { move, PLAN_TYPES, planData } from './service';
+import { editTask, move, PLAN_TYPES, planData } from './service';
+import { dropAct, openBulk } from '../shared/parts';
 import { areas, areaName } from '../shared/settings';
 
 type View = 'day' | 'week' | 'month';
@@ -42,7 +43,7 @@ export function BacklogCard({ drag }: { drag?: boolean }) {
   return <Card title="Backlog" aside={all.length > 0 && String(all.length)}>{used.length > 0 && all.length > 3 && <div class="chips">{[['', 'All'], ...used.map(a => [a.id, a.name])].map(([id, n]) => <button type="button" class="chip" aria-pressed={area === id} onClick={() => setArea(id!)}>{n}</button>)}</div>}
     {drag && all.length > 0 && <p class="tiny muted">Drag one onto a time, or press Plan.</p>}
     {list.length ? <ul class="rows">{list.map(i => <li key={i.id} {...(drag ? dragProps(i) : {})}><Item title={<button type="button" class="asbtn" onClick={() => openEditor(i)}>{i.title}</button>} detail={[i.high ? 'High priority' : '', detail(i) || (i.area ? areaName(i.area) : '')].filter(Boolean).join(' · ') || undefined}><span class="rowx"><Button small onClick={() => void move(i, { day: today.value })}>Today</Button><Button small aria-label={`Plan ${i.title}`} onClick={() => openMove(i, today.value)}>Plan</Button></span></Item></li>)}</ul> : <Empty>{all.length ? 'Nothing in this area.' : 'Tasks without a date wait here.'}</Empty>}
-    <div class="actions foot"><Button small icon="plus" onClick={() => openEditor(null, { date: null })}>Add a task</Button></div></Card>;
+    <div class="actions foot"><Button small icon="plus" onClick={() => openEditor(null, { date: null })}>Add a task</Button>{all.length > 2 && !drag && <Button small onClick={() => openBulk('Change several tasks', () => list.map(i => ({ id: i.id, title: i.title, detail: i.area ? areaName(i.area) : undefined })), [{ label: 'Plan for a day', ask: 'date', ops: (id, date) => editTask(id, { date }) }, { label: 'Area', ask: areas().map(a => [a.id, a.name]), ops: (id, area) => editTask(id, { area }) }, dropAct])}>Choose several</Button>}</div></Card>;
 }
 export function Backlog() {
   const ready = useTypes(PLAN_TYPES); if (!ready) return <Loading />; const n = backlog(planData().tasks).length;
