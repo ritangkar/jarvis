@@ -3,7 +3,7 @@
   "handoff_id": "JRV-A1-20261228-001",
   "package_id": "JRV-A2-20261228-001",
   "app_version": "2.0.0",
-  "created_at": "2026-12-28T13:09:20.425+00:00",
+  "created_at": "2026-12-28T13:15:18.834+00:00",
   "repository": {
     "url": "https://github.com/ritangkar/jarvis",
     "branch": "main",
@@ -158,14 +158,14 @@
       "id": "FR-DAY-12",
       "name": "Quick log",
       "implemented": true,
-      "tested": "with_limitations",
+      "tested": "successfully",
       "deployed": true,
-      "verified_by_user": false,
+      "verified_by_user": true,
       "evidence": [
         "tests/e2e/day.spec.ts: T-FR-DAY-12 T-FR-SYS-05 one tap is one glass, with undo; two devices add up",
         "tests/e2e/day.spec.ts: T-FR-DAY-05 T-FR-DAY-12 a task with only a title, done, undone, edited, dropped and restored"
       ],
-      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+      "notes": ""
     },
     {
       "id": "FR-DAY-13",
@@ -289,9 +289,9 @@
       "id": "FR-MON-03",
       "name": "One-line expense",
       "implemented": true,
-      "tested": "with_limitations",
+      "tested": "successfully",
       "deployed": true,
-      "verified_by_user": false,
+      "verified_by_user": true,
       "evidence": [
         "tests/e2e/money.spec.ts: T-FR-MON-03 no amount: it asks; the last use of the same words is suggested; T-FR-MON-13 shared is marked and filtered",
         "tests/e2e/privacy.spec.ts: T-FR-DAY-05 T-FR-MON-03 T-NFR-09 text is only ever text: a script in a record does not run",
@@ -299,7 +299,7 @@
         "tests/unit/reference-rules.test.ts: FR-MON-03: amounts in Indian formats",
         "tests/unit/rules-more.test.ts: FR-MON-03 FR-DAY-13 reading typed lines"
       ],
-      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+      "notes": ""
     },
     {
       "id": "FR-MON-04",

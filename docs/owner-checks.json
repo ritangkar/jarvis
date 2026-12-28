@@ -1,7 +1,9 @@
 {
-  "note": "Only what the owner said, 28 December 2026: 'everything done. working on laptop and mobile', then 'Icon works, release it'. Tried with the sign-in test page, before the full app was live.",
+  "note": "Only what the owner said, 28 December 2026: 'everything done. working on laptop and mobile', then 'Icon works, release it'. Tried with the sign-in test page, before the full app was live. On 2.0.0: 'Everything works', after being asked to try the update, an expense typed under +, pulling a sheet away, the day strip, the water button and the evening card on the phone. Only the requirements behind those are marked.",
   "requirements": [
-    "FR-SYS-01"
+    "FR-SYS-01",
+    "FR-DAY-12",
+    "FR-MON-03"
   ],
   "devices": [
     {

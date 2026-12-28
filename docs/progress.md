@@ -32,5 +32,4 @@ New design on every screen, the day strip, Add or find, evening card, opening, s
 
 ## Next action
 
-1. The owner tries 2.0.0 on the iPhone, Android and laptop: swiping sheets, the keyboard, the opening, the new icon. Write what works into `docs/owner-checks.json`, then `node tools/report.mjs --released <commit on main>`.
-2. Fix what the owner finds on `build`; ask before the next merge to `main`.
+Nothing is open. The owner said "Everything works" about 2.0.0 on 28 December 2026. Fix what they find on `build`; ask before the next merge to `main`.
