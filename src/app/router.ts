@@ -1,7 +1,9 @@
 // Addresses after the # sign. A page keeps its place when you go back.
 import { signal } from '@preact/signals';
+import { isReturn } from '../auth/google';
 export interface Route { path: string; parts: string[]; query: URLSearchParams }
-const parse = (): Route => { const [p = '', q = ''] = location.hash.replace(/^#\/?/, '').split('?'); const path = p.replace(/\/+$/, ''); return { path, parts: path ? path.split('/').map(decodeURIComponent) : [], query: new URLSearchParams(q) }; };
+/** An answer from Google is never an address in the app, so its token never becomes a route. */
+const parse = (): Route => { const [p = '', q = ''] = (isReturn(location.hash) ? '' : location.hash).replace(/^#\/?/, '').split('?'); const path = p.replace(/\/+$/, ''); return { path, parts: path ? path.split('/').map(decodeURIComponent) : [], query: new URLSearchParams(q) }; };
 export const route = signal<Route>(typeof location === 'undefined' ? { path: '', parts: [], query: new URLSearchParams() } : parse());
 export const href = (path: string, query?: Record<string, string>): string => `#/${path}${query && Object.keys(query).length ? '?' + new URLSearchParams(query) : ''}`;
 export const go = (path: string, query?: Record<string, string>): void => { location.hash = href(path, query).slice(1); };
@@ -11,7 +13,7 @@ export const back = (fallback = ''): void => { if ((history.state as { n?: numbe
 const places = new Map<number, number>(); let at = 0, top = 0;
 export function startRouter(): void {
   history.scrollRestoration = 'manual';
-  at = (history.state as { n?: number } | null)?.n ?? 0; top = at; history.replaceState({ n: at }, '');
+  at = (history.state as { n?: number } | null)?.n ?? 0; top = at; history.replaceState({ n: at }, ''); route.value = parse();
   window.addEventListener('scroll', () => places.set(at, window.scrollY), { passive: true });
   window.addEventListener('hashchange', () => {
     const known = (history.state as { n?: number } | null)?.n, isNew = known === undefined;

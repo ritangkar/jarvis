@@ -56,16 +56,35 @@ jobs:
   browser:
     name: Browser tests (${{ matrix.browser }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: { image: 'mcr.microsoft.com/playwright:v1.66.1-noble', options: --user root --ipc=host } # the browsers are already inside
     strategy: { fail-fast: false, matrix: { browser: [chromium, webkit] } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
-        with: { node-version: 24, cache: npm }
+        with: { node-version: 24 }
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run build:test
       - run: npm run test:e2e -- --trace off --project=${{ matrix.browser }}
-        env: { JARVIS_WEBKIT: "${{ matrix.browser == 'webkit' && '1' || '' }}" }
+        env: { HOME: /root, JARVIS_WEBKIT: "${{ matrix.browser == 'webkit' && '1' || '' }}" }
+
+  live:
+    name: Live page and real settings, without signing in
+    if: github.ref == 'refs/heads/build'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: { image: 'mcr.microsoft.com/playwright:v1.66.1-noble', options: --user root --ipc=host }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: node tools/check-live.mjs
+        env:
+          HOME: /root
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
 
   build:
     name: Build and check the files
