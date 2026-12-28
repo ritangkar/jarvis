@@ -3,10 +3,13 @@ import type { VNode } from 'preact';
 import type { IconName } from '../../design/icon';
 import { Button } from '../../design/ui';
 import type { Prompt } from '../../rules/prompts';
-import { addDays, weekStart } from '../../rules/dates';
+import { addDays, FIRST_DAY, weekStart } from '../../rules/dates';
 import { dateMid, dateMonth, rupees } from '../../rules/format';
 import { emisToBill, unpaidBills } from '../../rules/book';
 import { openEmi, openIncomeDue, openPay } from '../money/forms';
+import { store } from '../../app/boot';
+import { dayOf } from '../shared/day';
+import { hasCheckin, openCheckin } from '../body/checkin';
 import { accounts, book, checkDue, view } from '../money/service';
 export interface HomePrompt extends Prompt { icon: IconName; text: string; action: VNode }
 function money(day: string): HomePrompt[] {
@@ -17,4 +20,6 @@ function money(day: string): HomePrompt[] {
   if (checkDue(day)) out.push({ key: `check:${weekStart(day)}`, order: 6, icon: 'scale', text: 'Time to compare your balances with the real ones.', action: <a class="btn small main" href="#/money/check">Check balances</a> });
   return out;
 }
-export const morePrompts = (day: string): HomePrompt[] => [...money(day)];
+/** Only for someone who checks in at all, and only about yesterday. */
+function body(day: string): HomePrompt[] { const y = addDays(day, -1); return y >= FIRST_DAY && !hasCheckin(dayOf(y)) && store.all('day').some(d => d.day! < y && d.day! >= addDays(day, -14) && hasCheckin(d.data)) ? [{ key: `checkin:${y}`, order: 11, icon: 'moon', text: "Yesterday's check-in is still open.", action: <Button small kind="main" onClick={() => openCheckin(y)}>Fill it in</Button> }] : []; }
+export const morePrompts = (day: string): HomePrompt[] => [...money(day), ...body(day)];

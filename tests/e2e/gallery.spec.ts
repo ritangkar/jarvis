@@ -25,3 +25,7 @@ test('T-NFR-07 keyboard: scale, choices, picker, chart points and single keys', 
 test('T-NFR-07 the amount field groups while typing and keeps the cursor', async ({ world }) => {
   const p = await world.device(); await p.goto('#/gallery'); const f = p.getByLabel('Amount'); await f.fill(''); await f.pressSequentially('1234567.5'); await expect(f).toHaveValue('12,34,567.5'); await f.press('Home'); await f.press('Delete'); await expect(f).toHaveValue('2,34,567.5');
 });
+test('T-NFR-05 T-NFR-08 a press that ends typing always counts, wherever the button is', async ({ world }) => {
+  const p = await world.device({ width: 390, height: 700 }); const save = p.getByRole('button', { name: 'Save check-in' }), w = p.getByRole('textbox', { name: 'Weight' });
+  for (const bottom of [4, 12, 20, 60]) { if (bottom === 4) await p.goto('#/body/checkin'); else await p.reload(); await expect(save).toBeVisible(); await w.fill(String(70 + bottom / 100)); await save.evaluate((e, b) => scrollBy(0, e.getBoundingClientRect().bottom - (innerHeight - 70 - b)), bottom); const b = (await save.boundingBox())!; await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.waitForTimeout(120); await p.mouse.up(); await expect(p.getByText('Check-in saved.')).toBeVisible(); await expect.poll(() => (world.cloud.set('main').get('day_2027-02-10')?.data as { weightG?: number }).weightG).toBe(Math.round((70 + bottom / 100) * 1000)); }
+});

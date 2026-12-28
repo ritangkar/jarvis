@@ -9,7 +9,7 @@ import { dayOf, editDay } from '../shared/day';
 import { save } from '../shared/data';
 import { dateMid } from '../../rules/format';
 
-export const PLAN_TYPES: RecType[] = ['task', 'taskSeries', 'appointment', 'day', 'habit', 'settings', 'bill', 'txn', 'debt', 'account', 'incomePlan', 'savingsGoal', 'allocation', 'category', 'balanceCheck'];
+export const PLAN_TYPES: RecType[] = ['task', 'taskSeries', 'appointment', 'day', 'habit', 'settings', 'bill', 'txn', 'debt', 'account', 'incomePlan', 'savingsGoal', 'allocation', 'category', 'balanceCheck', 'mealDay', 'foodTarget', 'medicine', 'food', 'recipe'];
 export const planData = (): PlanData => ({ tasks: store.all('task'), series: store.all('taskSeries'), appointments: store.all('appointment') });
 
 const put = <T extends object>(d: T, change: Partial<T>): T => { const o = { ...d, ...change } as Record<string, unknown>; for (const k of Object.keys(o)) if (o[k] === undefined || o[k] === '') delete o[k]; return o as T; };

@@ -39,7 +39,8 @@ export function Shell({ nav, children }: { nav: { rail: NavItem[]; end: NavItem[
   const path = route.value.path, [typing, setTyping] = useState(false), [signing, setSigning] = useState(false);
   const area = nav.tabs.slice(0, -1).some(([p]) => isOn(p, path)) ? path.split('/')[0]! : 'more', logs = quick.value.length > 0 && LOG_ON.includes(path.split('/')[0]!);
   useEffect(() => {
-    const f = (e: FocusEvent): void => setTyping(e.type === 'focusin' && (e.target as HTMLElement).matches('input,textarea,select'));
+    let t = 0; // The dock comes back only after the press that ended the typing: otherwise it slides under the finger and takes the tap.
+    const f = (e: FocusEvent): void => { clearTimeout(t); if (e.type === 'focusin' && (e.target as HTMLElement).matches('input,textarea,select')) setTyping(true); else t = window.setTimeout(() => { if (!document.activeElement?.matches('input,textarea,select')) setTyping(false); }, 400); };
     document.addEventListener('focusin', f); document.addEventListener('focusout', f); document.addEventListener('keydown', onKey);
     return () => { document.removeEventListener('focusin', f); document.removeEventListener('focusout', f); document.removeEventListener('keydown', onKey); };
   }, []);
@@ -48,7 +49,7 @@ export function Shell({ nav, children }: { nav: { rail: NavItem[]; end: NavItem[
     <button type="button" class="skip" onClick={() => document.querySelector<HTMLElement>('main')?.focus()}>Skip to the page</button>
     <nav class="rail" aria-label="Areas"><b>Jarvis</b>{nav.rail.map(n => link(n, isOn(n[0], path)))}<div class="end">{nav.end.map(n => link(n, isOn(n[0], path)))}</div></nav>
     <div><main tabIndex={-1}>
-      {updateReady.value && <div class="card prompt" role="status"><div class="rowx wrap between"><span>Update ready.</span><Button small kind="main" disabled={openForms.value > 0} onClick={useUpdate}>Use it now</Button></div></div>}
+      {updateReady.value && <div class="card prompt" role="status"><div class="rowx wrap between"><span>Update ready.</span><Button small kind="main" disabled={openForms.value > 0 || readLocal<boolean>('workout') === true} onClick={useUpdate}>Use it now</Button></div></div>}
       <LockWarning />
       {needsSignIn.value && <div class="card prompt" role="status"><div class="rowx wrap between"><span>You're signed out. What you add stays on this device until you sign in.</span><Button small onClick={() => setSigning(true)}>Sign in</Button></div></div>}
       <ErrorBoundary resetKey={path} onError={n => logEvent(`screen ${n}`)}>{children}</ErrorBoundary></main></div>

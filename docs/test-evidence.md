@@ -58,3 +58,11 @@ FR-MON-01 to FR-MON-15: **Tested with limitations** (every acceptance point has 
 | 2,000 random ledgers: net worth changes by income minus spending plus corrections | Tested successfully |
 | "Mark paid" on two offline devices | One expense |
 | No mic on any money screen | Tested successfully |
+
+## Part 7, body (28 December 2026, Chromium in the cloud container, stand-in cloud, invented figures)
+
+FR-BOD-01 to FR-BOD-18: **Tested with limitations** (each acceptance point has a unit or browser test; not on a real phone).
+
+Counts from the owner's own list: 1,672 foods (165 Bengali, 847 marked as estimates), 60 exercises, 6 plans. Values were written by the owner's project; see `docs/food-data.md`.
+
+A fault found and fixed: after typing, a press on a button near the bottom could be swallowed by the returning quick-log bar, so nothing was saved. `tests/e2e/gallery.spec.ts` guards it (it fails without the fix).

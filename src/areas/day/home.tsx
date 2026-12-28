@@ -5,7 +5,7 @@ import { connected, nowMs, online, store, sync, today } from '../../app/boot';
 import { href } from '../../app/router';
 import { HeadActions, SyncNow } from '../../app/shell';
 import { addDays, FIRST_DAY, isDate, localTime } from '../../rules/dates';
-import { dateLong, litres, plural } from '../../rules/format';
+import { dateLong, group, litres, plain, plural } from '../../rules/format';
 import { dayHeadline, type DayFacts } from '../../rules/headline';
 import { itemsOn, leftovers } from '../../rules/plan';
 import { dismiss, snooze, visiblePrompts } from '../../rules/prompts';
@@ -26,6 +26,10 @@ import { unpaidBills } from '../../rules/book';
 import { SafeCard } from '../money/safe';
 import { accounts, book, view } from '../money/service';
 import { openAccount } from '../money/forms';
+import { sayTotal } from '../../rules/body';
+import { kcalOn, targets } from '../body/service';
+import { MedsCard } from '../body/medical';
+import { hasCheckin, openCheckin, sayCheckin } from '../body/checkin';
 import { morePrompts, type HomePrompt } from './prompts';
 
 function facts(day: string): DayFacts {
@@ -40,16 +44,25 @@ export function Home() {
   useEffect(() => { if (!offer || offered.current === day || openForms.value || document.activeElement?.matches('input,textarea')) return; offered.current = day; openPlanning(); }, [offer, day]);
   if (!ready) return <><h1 class="vh">Today</h1><Loading /></>;
   const f = facts(day), line = dayHeadline(f), left = leftovers(day, planData());
-  const plan = <><DayPlan day={day} /><Extras day={day} /><HabitsCard day={day} /></>;
+  const plan = <><DayPlan day={day} /><Extras day={day} /><HabitsCard day={day} /><MedsCard day={day} /><CheckinCard day={day} /></>;
   return <><Headline date={<>{dateLong(day)}<SyncNow /></>} main={line.main} second={line.second} actions={<HeadActions />} />
     {!online.value && <p class="note-line">You're offline. Everything you log is saved here and will sync later.</p>}{online.value && sync?.phase.value === 'quota' && <p class="note-line">Google's free daily limit is used up. Your entries are saved on this device and will sync after it resets.</p>}
     <div class="cols"><div class="stack"><Figures day={day} /><Prompts day={day} />{!f.anything && !settings().setupDone && <FirstSteps />}{left.length > 0 && dayOf(day).planned && <Card title="Left over" aside={String(left.length)}><LeftoverRows list={left} /></Card>}{!dayOf(day).planned && worthPlanning(day) && <Button icon="list-checks" onClick={openPlanning}>Plan the day</Button>}</div>
       {wide.value ? <><Card title="Timeline" aside={<a class="link" href={href('calendar')}>Calendar</a>}><Timeline days={[day]} /></Card><div class="stack">{plan}</div></> : <div class="stack">{plan}</div>}</div></>;
 }
+/** In the evening, or in the morning for sleep; afterwards what was said. */
+function CheckinCard({ day, always }: { day: string; always?: boolean }) {
+  const d = dayOf(day), h = +localTime(new Date(nowMs.value)).slice(0, 2), show = always || hasCheckin(d) || h >= 17 || (h >= 4 && h < 12); if (!show) return null; const said = sayCheckin(d);
+  return <Card title="Check-in"><p class={said ? '' : 'muted'}>{said ? `${said.charAt(0).toUpperCase()}${said.slice(1)}.` : h < 12 && !always ? 'How did you sleep?' : 'Sleep, mood, energy and weight, all optional.'}</p><div class="actions foot"><Button small onClick={() => openCheckin(day)}>{said ? 'Change' : 'Check in'}</Button></div></Card>;
+}
 function Figures({ day }: { day: string }) {
-  const h = habitCount(day), w = waterOn(day);
+  const h = habitCount(day);
   return <><SafeCard />
-    <div class="stats"><StatCard href={href('habits')} value={habits().length ? `${h.done} of ${h.all}` : '–'} label={habits().length ? 'habits done' : 'Add a habit'} ring={habits().length && h.all ? h.done / h.all : null} /><StatCard href={href('body')} value={w === null ? '–' : litres(w)} label={w === null ? 'No water yet' : 'water'} ring={null} colour="var(--ok)" /><StatCard href={href('mind/goals')} value="–" label="Choose a top goal" ring={null} colour="var(--warn)" /></div></>;
+    <div class="stats"><StatCard href={href('habits')} value={habits().length ? `${h.done} of ${h.all}` : '–'} label={habits().length ? 'habits done' : 'Add a habit'} ring={habits().length && h.all ? h.done / h.all : null} /><FoodStat day={day} /><StatCard href={href('mind/goals')} value="–" label="Choose a top goal" ring={null} colour="var(--warn)" /></div></>;
+}
+function FoodStat({ day }: { day: string }) {
+  const k = kcalOn(day), w = waterOn(day), t = targets(day), water = w === null ? 'No water yet' : t?.waterMl ? `Water ${plain(w / 1000, 2)} of ${litres(t.waterMl)}` : `${litres(w)} of water`;
+  return <StatCard href={href('body/food')} value={k ? sayTotal(k) : '–'} label={`${k ? (t?.kcal ? `of ${group(t.kcal)} kcal. ` : 'kcal. ') : 'No food yet. '}${water}`} ring={k && t?.kcal ? k.sum / t.kcal : w !== null && t?.waterMl ? w / t.waterMl : null} colour="var(--ok)" />;
 }
 const FirstSteps = () => <Card title="Start with one thing"><div class="stack-s"><Button icon="circle-check" onClick={() => openEditor(null, { date: today.value })}>Add a task</Button><Button icon="repeat" onClick={() => openHabit()}>Add a habit</Button><Button icon="wallet" onClick={() => openAccount()}>Add an account</Button><a class="btn" href={href('dump')}>Write a brain dump</a><Button small onClick={() => void setSettings(s => ({ ...s, setupDone: true }))}>I'll do it later</Button></div></Card>;
 
@@ -65,6 +78,6 @@ export function DayPage({ parts }: { parts: string[] }) {
   const ready = useTypes(PLAN_TYPES), t = today.value, d = isDate(parts[0]) ? parts[0] : t; if (!ready) return <Loading />;
   const can = d <= t && (d >= FIRST_DAY || d === t), w = waterOn(d);
   return <><Headline date={d === t ? 'Today' : d > t ? 'Coming up' : 'Looking back'} main={`${dateLong(d)}.`} actions={<HeadActions />} /><div class="rowx wrap"><a class="btn small" href={href(`day/${addDays(d, -1)}`)}>Day before</a>{d !== t && <a class="btn small" href={href(`day/${t}`)}>Today</a>}<a class="btn small" href={href(`day/${addDays(d, 1)}`)}>Day after</a></div>
-    <div class="g2 gap"><div class="stack"><DayPlan day={d} title="Plan" /><Extras day={d} /></div>{can ? <div class="stack"><HabitsCard day={d} /><Card title="Water" aside={w === null ? undefined : litres(w)}>{w === null && <p class="muted">No water logged.</p>}<WaterRow day={d} /></Card></div> : <Card title="Logging">{d > t ? "You can't log for a day that hasn't come yet." : 'Records start on 1 January 2027.'}</Card>}</div></>;
+    <div class="g2 gap"><div class="stack"><DayPlan day={d} title="Plan" /><Extras day={d} /></div>{can ? <div class="stack"><HabitsCard day={d} /><Card title="Water" aside={w === null ? undefined : litres(w)}>{w === null && <p class="muted">No water logged.</p>}<WaterRow day={d} /></Card><Card title="Meals" aside={kcalOn(d) ? sayTotal(kcalOn(d)!, 'kcal') : undefined}><a class="btn small" href={href(`body/food/${d}`)}>Open the food day</a></Card><MedsCard day={d} /><CheckinCard day={d} always /></div> : <Card title="Logging">{d > t ? "You can't log for a day that hasn't come yet." : 'Records start on 1 January 2027.'}</Card>}</div></>;
 }
 const WaterRow = ({ day }: { day: string }) => <Button small icon="droplet" onClick={() => void addWater(day)}>Add a glass</Button>;

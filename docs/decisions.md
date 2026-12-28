@@ -25,6 +25,9 @@ Handoff `JRV-A1-20261228-001`, package `JRV-A2-20261228-001`. Decisions from the
 | B-19 | Paying a bill that was not kept back (due after income, or on a card) counts as today's spending | Follows the tested rule; the form says so |
 | B-20 | "Not needed this time" passes over an old due date | Otherwise an unneeded bill would stay overdue for ever |
 | B-21 | Deleting a category with more than 100 entries saves them one by one, not as one group | The cloud takes at most 100 at once. On the device it is still all or nothing |
+| B-22 | A workout in progress stays on its device until it is finished | It changes with every tap; the finished session syncs once |
+| B-23 | A food value that is partly unknown in a recipe is logged as unknown | "At least" can't be added up honestly |
+| B-24 | A year of trends is drawn as weekly averages | 365 bars are not readable on a phone |
 
 ## Known rare case
 
