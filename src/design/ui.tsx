@@ -93,20 +93,25 @@ export function toPaise(text: string): number | null {
 }
 export const fromPaise = (p: number | null | undefined): string => (p == null ? '' : `${p < 0 ? '-' : ''}${group(Math.trunc(Math.abs(p) / 100))}${Math.abs(p) % 100 ? '.' + String(Math.abs(p) % 100).padStart(2, '0') : ''}`);
 const grouped = (t: string): string => { const m = /^(-?)([\d,]*)(\.\d{0,2})?/.exec(t.replace(/[^\d.,-]/g, '')); if (!m) return ''; const d = m[2]!.replace(/,/g, '').replace(/^0+(?=\d)/, '').slice(0, 11); return `${m[1]}${d ? group(Number(d)) : ''}${m[3] ?? ''}`; };
+/** The text of a number field. A new value from outside shows in the same moment, so nothing can be typed behind an old number. */
+function useNumberText(value: number | null, read: (t: string) => number | null, write: (v: number | null) => string): [string, (t: string) => void] {
+  const [text, setText] = useState(() => write(value)), last = useRef(value); let shown = text;
+  if (last.current !== value) { last.current = value; if (read(text) !== value) { shown = write(value); setText(shown); } }
+  return [shown, setText];
+}
+const toNumber = (t: string): number | null => (t === '' || Number.isNaN(Number(t)) ? null : Number(t)), fromNumber = (v: number | null): string => (v == null ? '' : String(v));
 export function AmountField({ label, hint, error, value, onValue, auto, signed }: Common & { value: number | null; onValue: (v: number | null) => void; auto?: boolean; signed?: boolean }) {
-  const [text, setText] = useState(fromPaise(value)), ref = useRef<HTMLInputElement>(null);
-  useEffect(() => { if (toPaise(text) !== value) setText(fromPaise(value)); }, [value]);
+  const [text, setText] = useNumberText(value, toPaise, fromPaise), ref = useRef<HTMLInputElement>(null);
   useEffect(() => { if (auto) ref.current?.focus(); }, []);
   return <Field label={label} hint={hint} error={error}>{p => <div class="money"><span aria-hidden="true">₹</span><input {...p} ref={ref} class="in" inputMode={signed ? 'text' : 'decimal'} autocomplete="off" value={text}
     onInput={e => { const el = e.currentTarget, right = el.value.length - (el.selectionStart ?? el.value.length), t = grouped(signed ? el.value : el.value.replace('-', '')); setText(t); el.value = t; const at = Math.max(0, t.length - right); el.setSelectionRange(at, at); onValue(toPaise(t)); }} /></div>}</Field>;
 }
 export function NumberField({ label, hint, error, value, onValue, step = 1, min, max, unit }: Common & { value: number | null; onValue: (v: number | null) => void; step?: number; min?: number; max?: number; unit?: string }) {
-  const [text, setText] = useState(value == null ? '' : String(value));
-  useEffect(() => { if ((text === '' ? null : Number(text)) !== value) setText(value == null ? '' : String(value)); }, [value]);
+  const [text, setText] = useNumberText(value, toNumber, fromNumber);
   const set = (n: number): void => { const v = Math.min(max ?? Infinity, Math.max(min ?? -Infinity, Math.round(n * 1000) / 1000)); setText(String(v)); onValue(v); };
   return <Field label={unit ? `${label} (${unit})` : label} hint={hint} error={error}>{p => <div class="step">
     <button type="button" aria-label={`Less ${label.toLowerCase()}`} onClick={() => set((value ?? 0) - step)}><Icon name="minus" /></button>
-    <input {...p} class="in" inputMode="decimal" autocomplete="off" value={text} onInput={e => { const t = e.currentTarget.value.replace(',', '.').replace(/[^\d.-]/g, ''); setText(t); onValue(t === '' || Number.isNaN(Number(t)) ? null : Number(t)); }} />
+    <input {...p} class="in" inputMode="decimal" autocomplete="off" value={text} onInput={e => { const t = e.currentTarget.value.replace(',', '.').replace(/[^\d.-]/g, ''); setText(t); onValue(toNumber(t)); }} />
     <button type="button" aria-label={`More ${label.toLowerCase()}`} onClick={() => set((value ?? 0) + step)}><Icon name="plus" /></button></div>}</Field>;
 }
 export function Select({ label, hint, error, value, onValue, options, none }: Common & { value: string; onValue: (v: string) => void; options: [string, string][]; none?: string }) {
@@ -158,7 +163,8 @@ export function Sheet({ title, onClose, dirty, children, footer, wide }: { title
   useEffect(() => {
     back.current = document.activeElement; const d = ref.current!; if (!d.open) d.showModal(); openForms.value++;
     const first = d.querySelector<HTMLElement>('[autofocus],.in-sheet input,.in-sheet textarea'); if (!d.contains(document.activeElement) || document.activeElement === d.querySelector('header button')) first?.focus();
-    return () => { openForms.value--; if (d.open) d.close(); (back.current as HTMLElement | null)?.focus?.(); };
+    // Back to where the user was, but never away from a field they have moved to already.
+    return () => { openForms.value--; const now = document.activeElement as HTMLElement | null, moved = now && now !== document.body && !d.contains(now) && now !== back.current; if (d.open) d.close(); if (!moved) (back.current as HTMLElement | null)?.focus?.(); else if (document.activeElement !== now) now.focus(); };
   }, []);
   const close = (): void => { if (dirty) setAsk(true); else onClose(); };
   const left = useRef(leaving.value); useEffect(() => { if (left.current !== leaving.value) { left.current = leaving.value; close(); } }, [leaving.value]);

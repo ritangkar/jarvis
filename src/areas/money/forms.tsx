@@ -11,6 +11,7 @@ import { dateMonth, dateYear, rupees } from '../../rules/format';
 import { matchIncome, type DueItem } from '../../rules/book';
 import { guess, OTHER } from '../../rules/keywords';
 import { parseExpense } from '../../rules/parse';
+import { QuickExpenses } from './often';
 import { closeSheet, openSheet } from '../shared/sheets';
 import { badLink, cleanLinks, LinksEditor, More, useForm } from '../shared/form';
 import { trySave } from '../shared/data';
@@ -48,6 +49,7 @@ function Add({ preset }: { preset: Partial<F> }) {
     <Segmented label="Kind" value={f.kind} onValue={kind => { set({ kind }); setErr(null); }} options={[['expense', 'Expense'], ['income', 'Income'], ['transfer', 'Transfer'], ['refund', 'Refund']]} />
     {form.restored && <p class="small muted" role="status">This is what you were typing last time.</p>}
     {f.kind === 'expense' && <TextField label="What was it?" auto placeholder="coffee 150" value={f.line} onValue={typed} hint="Type it in one line. Check the card below, then save." onEnter={() => { if (!f.amount) { setErr('How much was it?'); document.querySelector<HTMLInputElement>('dialog .money .in')?.focus(); } else save.current?.querySelector('button')?.focus(); }} />}
+    {f.kind === 'expense' && !f.line && <QuickExpenses onDone={close} />}
     <div class={f.kind === 'expense' ? 'confirm' : 'stack'}><AmountField label="Amount" value={f.amount} onValue={amount => pick({ amount })} error={err === 'How much was it?' ? err : null} auto={f.kind !== 'expense'} />
       <TextField label={f.kind === 'income' ? 'From' : 'Note'} value={f.note} onValue={note => pick({ note })} placeholder={f.kind === 'income' ? 'Salary' : undefined} />
       {spend && <CategorySelect value={f.category} onValue={category => pick({ category })} />}

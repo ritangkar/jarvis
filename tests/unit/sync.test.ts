@@ -113,3 +113,8 @@ test('NFR-12: a new entry is never shown without its waiting mark, not even for 
   const stop = effect(() => { for (const r of a.store.all('note')) seen.push(a.store.unsynced.value.has(r.id)); });
   await a.store.add('note', { text: 'x', kind: 'note' }); stop(); expect(seen.length).toBeGreaterThan(0); expect(seen).not.toContain(false);
 });
+test('FR-SYS-05 NFR-12: the clock is compared with the server only once a change of this start has gone through', async () => {
+  const c = new FakeCloud(), a = device(c); await a.sync.run(); expect(a.sync.clockGap.value).toBeNull();
+  c.time = clock.t + 600_000; await a.store.add('task', { title: 'x' }); await a.sync.run(); await a.sync.run(); expect(Math.round(a.sync.clockGap.value! / 60_000)).toBe(10);
+  clock.t = c.time; await a.store.add('task', { title: 'y' }); await a.sync.run(); await a.sync.run(); expect(Math.round(a.sync.clockGap.value! / 60_000)).toBe(0);
+});

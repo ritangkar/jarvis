@@ -16,6 +16,9 @@
 - Food values are typical or estimated.
 - After "Delete everything", a new start needs the security rules published once more, because Google gives a new user ID.
 
+- **Bank statement files:** CSV only. Tried with invented files in the layout of Indian banks, not with a real one. Every line needs the owner's tick; likely doubles are flagged, not removed.
+- **Clock check:** compares with Google only when an entry syncs, so a new start shows "Compared with Google when the next entry syncs" first.
+
 ## Ideas for later
 
 - **Needed around year 4:** the laptop loads only recent years. At about 25,000 records two laptop sign-ins a day would use up the free reads. Settings shows the estimate and warns from 15,000 records. Every record already carries the day this needs.

@@ -17,7 +17,9 @@ export class Sync {
   readonly phase = signal<SyncPhase>('never');
   readonly lastDone = signal<number | null>(null);
   /** Server time minus device time, when it can be told. */
-  readonly clockGap = signal(0);
+  readonly clockGap = signal<number | null>(null);
+  /** When each change left this device, by its own clock: the server's time for the same change shows how far apart the clocks are. */
+  private left = new Map<string, number>();
   private running: Promise<void> | null = null;
   private again = false;
   constructor(private store: Store, private cloud: Cloud, private lockName = 'jarvis-sync') {}
@@ -65,7 +67,7 @@ export class Sync {
       const resent = unit.some(i => i.tried);
       await db.outbox.bulkPut(unit.map(i => ({ ...i, tried: true })));
       try {
-        await this.accept(unit, await this.send(meta, unit, resent));
+        const at = this.store.env.now(); await this.accept(unit, await this.send(meta, unit, resent)); if (!resent) for (const i of unit) this.left.set(i.opId, at);
       } catch (e) {
         // A refusal can mean "wrong account" or "this one change is not allowed". If the set-up is readable, it is the change.
         if (e instanceof CloudError && e.code === 'refused' && await this.cloud.state().catch(() => null)) {
@@ -132,7 +134,7 @@ export class Sync {
       const changed: string[] = [];
       await db.transaction('rw', db.records, db.outbox, db.device, async () => {
         for (const rec of page) {
-          max = Math.max(max, rec.syncedAt ?? 0);
+          max = Math.max(max, rec.syncedAt ?? 0); const at = this.left.get(rec.opId); if (at !== undefined && rec.syncedAt) { this.clockGap.value = rec.syncedAt - at; this.left.delete(rec.opId); }
           if (await db.outbox.where('recId').equals(rec.id).count()) continue; // our unsent change goes through sending first
           const mine = await db.records.get(rec.id);
           if (mine && mine.syncedAt === rec.syncedAt && mine.opId === rec.opId) continue;

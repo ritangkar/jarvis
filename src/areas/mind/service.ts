@@ -16,7 +16,7 @@ import { planData } from '../day/service';
 import { sessions } from '../body/service';
 import { hrefOf } from '../shared/names';
 
-export const MIND_TYPES: RecType[] = ['goal', 'note', 'review', 'settings', 'day', 'mealDay', 'task', 'taskSeries', 'appointment', 'habit', 'savingsGoal', 'allocation', 'txn', 'account', 'incomePlan', 'bill', 'debt', 'session', 'balanceCheck', 'project', 'contact', 'visit', 'achievement', 'importantDate', 'category'];
+export const MIND_TYPES: RecType[] = ['goal', 'note', 'review', 'settings', 'day', 'mealDay', 'task', 'taskSeries', 'appointment', 'habit', 'savingsGoal', 'allocation', 'txn', 'account', 'incomePlan', 'bill', 'debt', 'session', 'balanceCheck', 'project', 'contact', 'visit', 'achievement', 'importantDate', 'category', 'workTarget'];
 export type Goal = Rec<'goal'>;
 export const goals = (): Goal[] => store.all('goal').sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0) || a.createdAt - b.createdAt);
 export function logs(): GoalLogs {
@@ -37,7 +37,10 @@ export function howWorked(g: Goal): string {
 export const sayProgress = (p: number | null, g: Goal): string => (p === null ? (g.data.method === 'milestones' ? 'Add a milestone' : 'No data yet') : pct(p));
 
 // ---------- links to other records: an address of this app, kept as an ordinary link ----------
-export const recordLink = (r: AnyRec, label: string): Link => ({ label, url: REDIRECT_URI + (hrefOf(r) ?? '') });
+export const recordLink = (r: AnyRec, label: string): Link => { const h = hrefOf(r) ?? ''; return { label, url: REDIRECT_URI + (h.split('/').includes(r.id) ? h : `${h}/${r.id}`) }; };
+const LINKED = ['goal', 'project', 'contact', 'visit', 'workTarget', 'achievement'] as const;
+/** false when the linked record was deleted. A link without an ID is never called missing. */
+export const linkAlive = (l: Link): boolean => { const id = l.url.split('/').pop()!; if (!/_[a-z0-9]+$/i.test(id)) return true; return LINKED.some(t => { const r = store.find(t, id); return Boolean(r && r.deletedAt === null); }); };
 export const isRecordLink = (l: Link): boolean => l.url.startsWith(`${REDIRECT_URI}#/`);
 export const localHref = (l: Link): string => l.url.slice(REDIRECT_URI.length);
 /** Notes of any kind that point at this record. */

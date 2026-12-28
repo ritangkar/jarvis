@@ -41,6 +41,7 @@ export class World {
       localStorage.setItem('jarvis.device', JSON.stringify({ id: 'dev_' + Math.random().toString(16).slice(2, 10), ...(k ? { kind: k } : {}) }));
       if (s) { localStorage.setItem('jarvis.session', JSON.stringify(u)); localStorage.setItem('jarvis.testAuth', u!); }
     }, [kind, signedIn ? '1' : '', uid] as const);
+    if (clock) this.cloud.time = Math.max(this.cloud.time, Date.parse(now)); // both clocks agree, unless a test says otherwise
     const page = await ctx.newPage(); page.on('pageerror', e => { throw e; });
     if (clock) await page.clock.install({ time: new Date(now) });
     return page;

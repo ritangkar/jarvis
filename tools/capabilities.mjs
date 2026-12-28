@@ -111,12 +111,17 @@ SYS-15|Drive links|Links to files you keep in Drive.|drive link file|
 SYS-16|Search|Finds anything, by area, date and tag.|search find|search
 SYS-17|Past days|Log and correct days back to 1 January 2027.|past day earlier|
 SYS-18|Days opened|How often you opened Jarvis, only for you.|usage opened|settings
+ADD-01|A meal again|Logs yesterday's or a usual meal in one press.|repeat meal yesterday usual again|body/food
+ADD-02|One-press expenses|Adds what you buy often with one press.|quick expense often repeat again|money
+ADD-03|Lent and borrowed|Who owes you, whom you owe, and part repayments.|lent borrowed owe friend repay|money/people
+ADD-04|Balance forecast|Your balance day by day until the next income.|forecast future balance payday|money/forecast
+ADD-05|Import a statement|Reads a CSV statement file, line by line, with your tick.|import csv bank statement file|money/import
 `.trim().split('\n').map(l => { const [id, name, description, keywords, where] = l.split('|'); return { id, name, description, keywords: keywords.split(' '), where }; });
 const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(f => (f.isDirectory() ? walk(join(d, f.name)) : [join(d, f.name)])), files = walk('tests').filter(f => /\.(test|spec)\.ts$/.test(f)).map(f => [f, readFileSync(f, 'utf8')]);
 const kindOf = f => (f.includes('/rules/') ? 'security rules' : f.includes('/e2e/') ? 'browser' : 'unit'), version = JSON.parse(readFileSync('package.json', 'utf8')).version, live = process.env.GITHUB_REF === 'refs/heads/main';
 /** Built-in checks in the app, by capability. */
 const CHECKS = { 'SYS-01': 'signin', 'SYS-04': 'sync', 'SYS-05': 'sync', 'SYS-13': 'storage', 'SYS-06': 'backup', 'SYS-07': 'backup', 'MON-06': 'safe', 'MON-15': 'safe', 'BOD-01': 'foods', 'DAY-15': 'prompts', 'SYS-16': 'search' };
-const out = LIST.map(c => { const how = [...new Set(files.filter(([, t]) => new RegExp(`FR-${c.id}\\b`).test(t)).map(([f]) => kindOf(f)))].sort(); return { id: `CAP-${c.id}`, name: c.name, description: c.description, keywords: c.keywords, where: c.where, version, status: how.length ? (live ? 'deployed' : 'tested') : 'planned', how, ...(CHECKS[c.id] ? { check: CHECKS[c.id] } : {}) }; });
+const out = LIST.map(c => { const how = [...new Set(files.filter(([, t]) => new RegExp(`${c.id.startsWith('ADD') ? '' : 'FR-'}${c.id}\\b`).test(t)).map(([f]) => kindOf(f)))].sort(); return { id: `CAP-${c.id}`, name: c.name, description: c.description, keywords: c.keywords, where: c.where, version, status: how.length ? (live ? 'deployed' : 'tested') : 'planned', how, ...(CHECKS[c.id] ? { check: CHECKS[c.id] } : {}) }; });
 const missing = out.filter(c => !c.how.length).map(c => c.id); if (process.argv.includes('--check') && missing.length) { console.error(`No test names: ${missing.join(', ')}`); process.exit(1); }
-if (new Set(out.map(c => c.id)).size !== 106 || out.length !== 106) { console.error(`${out.length} entries instead of 106`); process.exit(1); }
+if (new Set(out.map(c => c.id)).size !== 111 || out.length !== 111) { console.error(`${out.length} entries instead of 111`); process.exit(1); }
 writeFileSync('public/capabilities.json', JSON.stringify(out, null, 0).replaceAll('},{', '},\n{') + '\n'); console.log(`${out.length} capabilities, ${out.length - missing.length} with tests${missing.length ? `; not yet: ${missing.join(' ')}` : ''}`);

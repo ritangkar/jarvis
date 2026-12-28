@@ -12,7 +12,7 @@ import { dayOf } from '../shared/day';
 import { setSettings, settings } from '../shared/settings';
 
 export const BODY_TYPES: RecType[] = ['day', 'mealDay', 'food', 'recipe', 'foodTarget', 'exercise', 'routine', 'session', 'measurement', 'medicine', 'settings'];
-export const MEDICAL_TYPES: RecType[] = ['medicine', 'allergy', 'visit', 'testResult', 'reading', 'day', 'appointment', 'contact', 'emergency'];
+export const MEDICAL_TYPES: RecType[] = ['medicine', 'allergy', 'visit', 'testResult', 'reading', 'day', 'appointment', 'contact', 'emergency', 'note', 'goal', 'project'];
 
 // ---------- foods ----------
 let index: FoodIndex | null = null, loading: Promise<void> | null = null;

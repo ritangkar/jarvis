@@ -38,6 +38,11 @@ Handoff `JRV-A1-20261228-001`, package `JRV-A2-20261228-001`. Decisions from the
 | B-32 | Sets of records are numbered (`main`, `s1`, `s2`) | A restore or "Delete everything" finds every set without a list, also after a break |
 | B-33 | A device that has synced before never begins a new store when the cloud is empty | It would otherwise bring back what was deleted on another device. It shows the last copy and asks |
 | B-34 | Deleting everything needs a Google sign-in from the same run of the app, not older than 10 minutes | Someone holding an unlocked phone can't do it |
+| B-35 | Added by the owner on 28 December 2026 after 1.0.0: ADD-01 meal again, ADD-02 one-press expenses, ADD-03 lent and borrowed, ADD-04 forecast, ADD-05 statement file | Outside the 121 requirements, so they have their own IDs and are listed separately in the report |
+| B-36 | Lent money is an asset of kind `lent`, borrowed money a debt of kind `borrowed` | The published security rules accept both, and neither counts as spending or income |
+| B-37 | An imported line has an ID made from account, day, amount and text | Importing the same file twice, or on two devices, adds nothing twice |
+| B-38 | Account numbers, references and UPI addresses are cut from imported text; the file is not kept | Jarvis does not need them |
+| B-39 | The forecast counts bills, loans and card dues; usual spending only when chosen | A guess must not look like a fact |
 
 ## Known rare case
 

@@ -1,11 +1,11 @@
 # Progress
 
-**Now:** All parts are built. Part 2 (real sign-in) and the release wait for the owner. Parts 1 and 3 to 10 done. Part 2 waits for the owner. The owner agreed on 28 December 2026 to go on with all remaining parts before the iPhone result; stop before the release. **Next action:** see the end of this page.
+**Now:** Version 1.0.0 was released on 28 December 2026 (`main` at 4343194). **Next action:** see the end of this page.
 
 | Part | State |
 |---|---|
 | 1 Repository and safety net | Done, checked by the workflow |
-| 2 Sign-in, rules, real-phone test | Test page published from `main`. Waiting for the owner's Part C and real-device results |
+| 2 Sign-in, rules, real-phone test | Done: rules published, sign-in works on the laptop and from the iPhone's icon, says the owner |
 | 3 Data layer | Done: store, sync, versions, bin, undo, drafts, lock, migrations, technical list |
 | 4 Design system and shell | Done: tokens, parts, charts, gallery (`#/gallery`, test builds only), navigation, keys, update bar, Settings |
 | 5 Day and habits | Done: home, headline, planning, tasks, repeats, steps, backlog, lists, calendar, timeline, brain dump, mic, prompts, habits. Home cards for later areas joined in Parts 6 to 8 |
@@ -14,16 +14,19 @@
 | 8 Mind and profile | Done: goals, progress from logs, top goal, notes, journal, reviews, dates, contacts, documents, emergency |
 | 9 Work and handoff | Done: targets, achievements, projects, summaries, skills, feedback, meetings, career plan, starting data, capability list, prompts, report import |
 | 10 Views and search | Done: vision board with picture copies, year in dots, goal map, balance wheel, weekly letter, search, request box |
-| 11 Backup, full check, release | Built: export, restore, go back, delete everything, monthly card, documents, completion report. **Not released:** waits for the owner's Part C, real-device tests and sign-off |
+| 11 Backup, full check, release | Built: export, restore, go back, delete everything, monthly card, documents, completion report. Released on 28 December 2026 |
 
 ## Open defects
 
 None known.
 
+## Version 1.1.0 (on `build`, not released)
+
+- Gaps closed: a measured clock check, notes on bills and loans, the letter on the weekly review, deleted links marked, categories changed inside the list, fuller welcome steps, Enter right after the last letter.
+- Added by the owner: ADD-01 to ADD-05 (see B-35).
+- The security rules did not change.
+
 ## Next action
 
-1. Ask the owner: does sign-in work from the iPhone's Home Screen icon? If not, stop and offer Safari without installing, or Firebase Hosting.
-2. With the owner's go-ahead: merge `build` into `main`, wait for the workflow, then `node tools/report.mjs --released <commit>`.
-3. The owner removes the test entries (Mind, Notes) and tries the journeys.
-
-`main` stays on the sign-in test page until then.
+1. With the owner's go-ahead: merge `build` into `main`, wait for the workflow, then `node tools/report.mjs --released <commit>`.
+2. The owner tries a real bank file and the new screens, and says what works. Write it into `docs/owner-checks.json`.
