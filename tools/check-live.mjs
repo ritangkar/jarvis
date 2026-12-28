@@ -2,6 +2,7 @@
 // Reads only. Prints results, never a value or an address with a value in it.
 import { chromium, devices, webkit } from '@playwright/test';
 const APP = 'https://ritangkar.github.io/jarvis/', { FIREBASE_API_KEY: KEY, FIREBASE_PROJECT_ID: PROJECT, GOOGLE_WEB_CLIENT_ID: CLIENT, FIREBASE_AUTH_DOMAIN: DOMAIN } = process.env;
+const BOX = 'input[type=email], input[name=identifier], #identifierId';
 let bad = 0; const say = (ok, what, more = '') => { if (!ok) bad++; console.log(`${ok ? '✓' : '✗'} ${what}${more ? ': ' + more : ''}`); };
 const attempt = async (what, fn) => { try { await fn(); } catch (e) { say(false, what, `${e.name} ${String(e.message).split('\n')[0].replace(/https?:\S+/g, '(address)').slice(0, 160)}`); } };
 /** Google puts its reason, for example redirect_uri_mismatch, in an "authError" part of the address. */
@@ -34,8 +35,8 @@ for (const [name, engine] of [['Safari engine', webkit], ['Chrome engine', chrom
       const p = await c.newPage(); const broken = []; p.on('console', m => { if (p.url().startsWith(APP) && /Content Security Policy/i.test(m.text())) broken.push(m.text().match(/'([a-z-]+)[ ']/)?.[1] ?? 'policy'); });
       await p.goto(APP); const go = p.getByRole('button', { name: 'Continue with Google' }); await go.waitFor(); await p.waitForTimeout(4000);
       let g = p; if (installed) { await go.click(); await p.waitForURL(/accounts\.google\.com/, { timeout: 20000 }); } else { [g] = await Promise.all([p.waitForEvent('popup', { timeout: 20000 }), go.click()]); await g.waitForURL(/accounts\.google\.com/, { timeout: 20000 }); }
-      await g.waitForLoadState('domcontentloaded'); await g.locator('input[type=email]').first().waitFor({ timeout: 10000 }).catch(() => {}); const err = googleError(g.url());
-      const field = await g.locator('input[type=email]').count(); say(!err && field > 0, `${what}: Google shows its sign-in page`, err || (field ? '' : `no e-mail box; the page says "${((await g.locator('h1,h2,[role=heading]').allInnerTexts()).join(' / ') || await g.title()).replace(/\S+@\S+|\S+\.(com|app|io)\S*/g, '(…)').slice(0, 160)}"`)); if (broken.length) say(false, `${what}: the content policy blocked something`, [...new Set(broken)].join(', '));
+      await g.waitForLoadState('domcontentloaded'); await g.locator(BOX).first().waitFor({ timeout: 10000 }).catch(() => {}); const err = googleError(g.url());
+      const field = await g.locator(BOX).count() || (await g.getByRole('heading', { name: 'Sign in', exact: true }).count()); say(!err && field > 0, `${what}: Google shows its sign-in page`, err || (field ? '' : `no e-mail box; the page says "${((await g.locator('h1,h2,[role=heading]').allInnerTexts()).join(' / ') || await g.title()).replace(/\S+@\S+|\S+\.(com|app|io)\S*/g, '(…)').slice(0, 160)}"`)); if (broken.length) say(false, `${what}: the content policy blocked something`, [...new Set(broken)].join(', '));
     } finally { await b.close(); }
   });
 }

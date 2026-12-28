@@ -12,7 +12,8 @@ type Fmt = (n: number) => string;
 
 function useWidth(): [preact.RefObject<HTMLDivElement | null>, number] {
   const ref = useRef<HTMLDivElement>(null), [w, set] = useState(320);
-  useEffect(() => { const el = ref.current!; const o = new ResizeObserver(() => set(Math.max(200, Math.round(el.clientWidth)))); o.observe(el); return () => o.disconnect(); }, []);
+  useEffect(() => { const el = ref.current!; const read = (): void => set(Math.max(200, Math.round(el.clientWidth))); let f = 0; read();
+    const o = new ResizeObserver(() => { cancelAnimationFrame(f); f = requestAnimationFrame(read); }); o.observe(el); return () => { cancelAnimationFrame(f); o.disconnect(); }; }, []);
   return [ref, w];
 }
 /** Three to five round steps that hold all values. */

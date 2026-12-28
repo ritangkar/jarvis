@@ -23,3 +23,14 @@ Words used: Implemented, Tested successfully, Tested with limitations, Not teste
 | Keyboard use of sheets, choices, picker and charts | Tested successfully | NFR-07 |
 
 A fault found and fixed: a new entry could show "Synced" for a split second before "Waiting" (NFR-12). A unit test now covers it.
+
+## Live page against the real Google and Firebase settings, without an account (28 December 2026)
+
+| Check | Result |
+|---|---|
+| Firebase key, approved domain, Google sign-in on, matching client ID | Tested successfully |
+| The database exists and refuses someone who is not signed in | Tested successfully |
+| Installed app: Google accepts the return address and opens its sign-in page | Tested with limitations: iPhone imitated in WebKit |
+| Browser window: Google opens its sign-in page | **Failed**: `redirect_uri_mismatch`. One address is missing in Google Cloud |
+| Return from Google in the installed app, right and wrong answers | Tested with limitations: Google is a stand-in. Found and fixed: the app opened on "Nothing here" |
+| Signing in on a real iPhone or Android phone | Not tested |
