@@ -6,7 +6,7 @@ import type { Ingredient, MealItem } from '../../data/shapes';
 import { nowMs, store, today } from '../../app/boot';
 import { href } from '../../app/router';
 import { addDays, FIRST_DAY, isDate, localTime } from '../../rules/dates';
-import { dateLong, dateMid, dateYear, group, litres, plain, plural } from '../../rules/format';
+import { dateMid, dateYear, group, litres, plain, plural } from '../../rules/format';
 import { itemsOfMeal, mealAt, MEALS, NUTRIENTS, recipeServing, sayTotal, total, valuesFor, type Meal, type Values } from '../../rules/body';
 import type { Food } from '../../search/foods';
 import { waterOn } from '../day/service';

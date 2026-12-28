@@ -29,10 +29,10 @@ const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator
 /** Add or find: one sheet for everything. It is fetched when first asked for, and soon after the start. */
 export const finding = signal(false);
 export const openFind = (): void => { finding.value = true; void import('../areas/shared/command').then(m => m.openCommand(), () => { finding.value = false; toast('Connect to the internet once, then try again.'); }); };
-let afterG = 0;
+let afterG = 0; const inSheet = (): boolean => document.querySelector('dialog[open]') !== null;
 function onKey(e: KeyboardEvent): void {
-  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') { if (!openForms.value) { e.preventDefault(); openFind(); } return; }
-  if (!keysOn.value || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || openForms.value || (e.target as HTMLElement).closest('input,textarea,select,[contenteditable],[role=application]')) return;
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') { if (!inSheet()) { e.preventDefault(); openFind(); } return; }
+  if (!keysOn.value || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || inSheet() || (e.target as HTMLElement).closest('input,textarea,select,[contenteditable],[role=application]')) return;
   const k = e.key.toLowerCase(); if (Date.now() - afterG < 1200) { afterG = 0; const to = [...RAIL, ...RAIL_END].find(n => n[3].toLowerCase() === k); if (to) { e.preventDefault(); go(to[0]); return; } }
   if (k === 'g') { afterG = Date.now(); return; } if (e.key === '/') { e.preventDefault(); go('search'); return; } if (e.key === '?') { keyList.value = true; return; }
   const a = quick.value.find(q => q.key.toLowerCase() === k); if (a) { e.preventDefault(); a.run(); }
@@ -47,12 +47,14 @@ export function Shell({ nav, children }: { nav: { rail: typeof RAIL; end: typeof
   const area = nav.tabs.slice(0, -1).some(([p]) => isOn(p, path)) ? path.split('/')[0]! : 'more';
   useEffect(() => {
     let t = 0; // The dock comes back only after the press that ended the typing: otherwise it slides under the finger and takes the tap.
-    const f = (e: FocusEvent): void => { clearTimeout(t); if (e.type === 'focusin' && (e.target as HTMLElement).matches('input,textarea,select')) setTyping(true); else t = window.setTimeout(() => { if (!document.activeElement?.matches('input,textarea,select')) setTyping(false); }, 400); };
+    const f = (e: FocusEvent): void => { clearTimeout(t); if (e.type === 'focusin' && (e.target as HTMLElement).matches('input,textarea,select') && !(e.target as HTMLElement).closest('dialog')) setTyping(true); else t = window.setTimeout(() => { if (!document.activeElement?.matches('input,textarea,select')) setTyping(false); }, 400); };
     // What the keyboard covers, so sheets and their buttons stay above it.
     const vv = window.visualViewport, kb = (): void => { const h = vv ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0; document.documentElement.style.setProperty('--kb', `${h > 80 ? Math.round(h) : 0}px`); }; vv?.addEventListener('resize', kb); vv?.addEventListener('scroll', kb);
     document.addEventListener('focusin', f); document.addEventListener('focusout', f); document.addEventListener('keydown', onKey);
     return () => { vv?.removeEventListener('resize', kb); vv?.removeEventListener('scroll', kb); document.removeEventListener('focusin', f); document.removeEventListener('focusout', f); document.removeEventListener('keydown', onKey); };
   }, []);
+  // Safari says nothing when a field that was being typed in is taken away with its page.
+  useEffect(() => { if (typing && !document.activeElement?.matches('input,textarea,select')) setTyping(false); });
   const link = ([p, t, i]: NavItem, on: boolean, key?: string) => <a key={p} href={href(p)} aria-current={on ? 'page' : undefined}><Icon name={i} />{t}{key && keysOn.value && <kbd aria-hidden="true">{key.length === 1 && key !== '/' ? `G ${key}` : key}</kbd>}</a>;
   return <div class={`app ${typing ? 'typing' : ''}`}>
     <button type="button" class="skip" onClick={() => document.querySelector<HTMLElement>('main')?.focus()}>Skip to the page</button>
