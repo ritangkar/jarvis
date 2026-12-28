@@ -161,6 +161,7 @@ export function Sheet({ title, onClose, dirty, children, footer, wide }: { title
     return () => { openForms.value--; if (d.open) d.close(); (back.current as HTMLElement | null)?.focus?.(); };
   }, []);
   const close = (): void => { if (dirty) setAsk(true); else onClose(); };
+  const left = useRef(leaving.value); useEffect(() => { if (left.current !== leaving.value) { left.current = leaving.value; close(); } }, [leaving.value]);
   return <dialog ref={ref} class={`sheet ${wide ? 'wide' : ''}`} aria-labelledby={id} onCancel={e => { e.preventDefault(); close(); }} onClick={e => { if (e.target === ref.current) close(); }}>
     <header><h2 id={id}>{title}</h2><IconButton label="Close" icon="x" onClick={close} /></header>
     <div class="in-sheet">{children}</div>
@@ -169,6 +170,8 @@ export function Sheet({ title, onClose, dirty, children, footer, wide }: { title
 }
 /** How many forms are open. An update never reloads the app while this is above 0. */
 export const openForms = signal(0);
+/** Goes up when the page under an open sheet has changed: the sheet closes, or asks first when something typed would be lost. */
+export const leaving = signal(0);
 
 // ---------- snackbar ----------
 interface Snack { id: number; text: string; undo?: () => Promise<void> | void; action?: string }

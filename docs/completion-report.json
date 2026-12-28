@@ -3,7 +3,7 @@
   "handoff_id": "JRV-A1-20261228-001",
   "package_id": "JRV-A2-20261228-001",
   "app_version": "1.0.0",
-  "created_at": "2026-12-28T08:53:09.259+00:00",
+  "created_at": "2026-12-28T08:59:51.233+00:00",
   "repository": {
     "url": "https://github.com/ritangkar/jarvis",
     "branch": "build",
@@ -1365,7 +1365,8 @@
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/day.spec.ts: T-FR-SYS-04 T-FR-SYS-13 a half-typed task survives closing the app",
-        "tests/e2e/iphone.spec.ts: T-FR-SYS-01 T-FR-SYS-13 …"
+        "tests/e2e/iphone.spec.ts: T-FR-SYS-01 T-FR-SYS-13 …",
+        "tests/e2e/update.spec.ts: T-FR-SYS-13 T-NFR-09 an update is offered, never taken over an open form, and used when the user says so"
       ],
       "notes": "Installing was not tried on a real phone."
     },
@@ -1556,12 +1557,12 @@
       "deployed": false,
       "verified_by_user": false,
       "evidence": [
+        "tests/e2e/money.spec.ts: T-NFR-07 T-NFR-09 an open sheet leaves with its page, but asks first when something typed would be lost",
         "tests/e2e/money.spec.ts: T-NFR-09 T-FR-SYS-14 an edited entry keeps its earlier version, and deleting can be undone",
         "tests/e2e/privacy.spec.ts: T-FR-DAY-05 T-FR-MON-03 T-NFR-09 text is only ever text: a script in a record does not run",
+        "tests/e2e/update.spec.ts: T-FR-SYS-13 T-NFR-09 an update is offered, never taken over an open form, and used when the user says so",
         "tests/unit/data-more.test.ts: NFR-09 T-NFR-09 migration: each step runs once, in order, and nothing else changes",
-        "tests/unit/sync-random-1.test.ts: NFR-09 FR-SYS-04 FR-SYS-05: 600 random two-device runs, part 1 of 4",
-        "tests/unit/sync-random-2.test.ts: NFR-09 FR-SYS-04 FR-SYS-05: 600 random two-device runs, part 2 of 4",
-        "tests/unit/sync-random-3.test.ts: NFR-09 FR-SYS-04 FR-SYS-05: 600 random two-device runs, part 3 of 4"
+        "tests/unit/sync-random-1.test.ts: NFR-09 FR-SYS-04 FR-SYS-05: 600 random two-device runs, part 1 of 4"
       ],
       "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
     },

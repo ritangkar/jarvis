@@ -105,3 +105,6 @@ FR-SYS-06, 07, 08, 10 and NFR-04, NFR-13: **Tested with limitations** (stand-in 
 | Delete everything, broken off again and again: nothing left in any set, and another device brings nothing back | Tested successfully, also under the real rules |
 | Private words in web addresses, the technical list or requests | None found |
 | A script typed into records | Shown as text, never run |
+| An app update is offered, waits while a form is open, and loads when the user says so | Tested successfully, with a real service worker in Chromium |
+
+Found by the privacy test and fixed: a sheet opened by an address stayed open over the next page. Sheets now close with their page, and ask first when something typed would be lost.
