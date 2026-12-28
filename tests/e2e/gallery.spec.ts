@@ -19,7 +19,7 @@ test('T-NFR-07 keyboard: scale, choices, picker, chart points and single keys', 
   await p.getByRole('combobox', { name: 'Food' }).fill('do'); await p.keyboard.press('Enter'); await expect(p.getByRole('status').filter({ hasText: 'dosa' })).toBeVisible();
   const c = p.getByRole('slider', { name: 'Weight by day' }); await c.focus(); await p.keyboard.press('ArrowLeft'); await expect(c).toHaveAttribute('aria-valuetext', /Tue 9 Feb: 72\.\d kg/);
   await p.getByRole('button', { name: 'Show as table' }).first().click(); await expect(p.getByRole('cell', { name: 'No entry' }).first()).toBeVisible();
-  await p.locator('main').focus(); await p.keyboard.press('w'); await expect(p.getByText('Water added.')).toBeVisible(); await p.keyboard.press('?'); await expect(p.getByRole('dialog', { name: 'Keys' })).toBeVisible(); await p.keyboard.press('Escape');
+  await p.locator('main').focus(); await p.keyboard.press('w'); await expect(p.getByText('Water added.')).toBeVisible(); await p.keyboard.press('?'); await expect(p.getByRole('dialog', { name: 'Keys' })).toBeVisible(); await p.keyboard.press('Escape'); await expect(p.getByRole('dialog', { name: 'Keys' })).toHaveCount(0);
   await p.getByLabel('Title').fill('w'); await expect(p.getByLabel('Title')).toHaveValue('w'); // letters in a field are only letters
 });
 test('T-NFR-07 the amount field groups while typing and keeps the cursor', async ({ world }) => {
