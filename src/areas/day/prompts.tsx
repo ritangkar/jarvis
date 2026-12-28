@@ -4,7 +4,8 @@ import type { IconName } from '../../design/icon';
 import { Button } from '../../design/ui';
 import type { Prompt } from '../../rules/prompts';
 import { addDays, FIRST_DAY, weekStart } from '../../rules/dates';
-import { dateMid, dateMonth, rupees } from '../../rules/format';
+import { dateMid, dateMonth, dateYear, plural, rupees } from '../../rules/format';
+import { dateSoon, expiryStep } from '../../rules/mind';
 import { emisToBill, unpaidBills } from '../../rules/book';
 import { openEmi, openIncomeDue, openPay } from '../money/forms';
 import { store } from '../../app/boot';
@@ -22,4 +23,11 @@ function money(day: string): HomePrompt[] {
 }
 /** Only for someone who checks in at all, and only about yesterday. */
 function body(day: string): HomePrompt[] { const y = addDays(day, -1); return y >= FIRST_DAY && !hasCheckin(dayOf(y)) && store.all('day').some(d => d.day! < y && d.day! >= addDays(day, -14) && hasCheckin(d.data)) ? [{ key: `checkin:${y}`, order: 11, icon: 'moon', text: "Yesterday's check-in is still open.", action: <Button small kind="main" onClick={() => openCheckin(y)}>Fill it in</Button> }] : []; }
-export const morePrompts = (day: string): HomePrompt[] => [...money(day), ...body(day)];
+function profile(day: string): HomePrompt[] {
+  const out: HomePrompt[] = [], open = (h: string, t = 'Open') => <a class="btn small main" href={h}>{t}</a>;
+  for (const d of [...store.all('document').map(x => ({ id: x.id, name: x.data.name, expiry: x.data.expiry, to: '#/profile/documents' })), ...store.all('learning').filter(x => x.data.kind === 'certificate').map(x => ({ id: x.id, name: x.data.name, expiry: x.data.expiry, to: '#/work/skills' }))]) { const s = expiryStep(d.expiry, day); if (s) out.push({ key: `expiry:${d.id}:${d.expiry}:${s.step}`, order: 8, date: d.expiry, icon: 'id-card', text: s.step === 'expired' ? `${d.name} expired on ${dateYear(d.expiry!)}.` : `${d.name} expires ${s.days === 0 ? 'today' : `in ${plural(s.days, 'day')}`}.`, action: open(d.to) }); }
+  for (const d of store.all('importantDate')) { const s = dateSoon(d.data, day); if (s) out.push({ key: `date:${d.id}:${s.on}`, order: 9, date: s.on, icon: d.data.kind === 'birthday' ? 'cake' : 'gift', text: `${d.data.name}${d.data.kind === 'birthday' ? "'s birthday" : ''} is ${s.days === 0 ? 'today' : s.days === 1 ? 'tomorrow' : `on ${dateMid(s.on)}`}.`, action: open('#/profile/dates') }); }
+  for (const v of store.all('visit')) { const f = v.data.followUp, a = store.find('appointment', v.data.appointmentId); if (f && f >= day && f <= addDays(day, 7) && !(a && a.deletedAt === null)) out.push({ key: `followup:${v.id}:${f}`, order: 10, date: f, icon: 'stethoscope', text: `Follow-up with ${v.data.doctor || v.data.reason} is on ${dateMid(f)}.`, action: open('#/body/medical/visits') }); }
+  return out;
+}
+export const morePrompts = (day: string): HomePrompt[] => [...money(day), ...body(day), ...profile(day)];

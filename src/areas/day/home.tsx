@@ -5,7 +5,7 @@ import { connected, nowMs, online, store, sync, today } from '../../app/boot';
 import { href } from '../../app/router';
 import { HeadActions, SyncNow } from '../../app/shell';
 import { addDays, FIRST_DAY, isDate, localTime } from '../../rules/dates';
-import { dateLong, group, litres, plain, plural } from '../../rules/format';
+import { dateLong, group, litres, pct, plain, plural } from '../../rules/format';
 import { dayHeadline, type DayFacts } from '../../rules/headline';
 import { itemsOn, leftovers } from '../../rules/plan';
 import { dismiss, snooze, visiblePrompts } from '../../rules/prompts';
@@ -28,6 +28,9 @@ import { accounts, book, view } from '../money/service';
 import { openAccount } from '../money/forms';
 import { sayTotal } from '../../rules/body';
 import { kcalOn, targets } from '../body/service';
+import { goals, progress, sayProgress } from '../mind/service';
+import { journalOf } from '../mind/journal';
+import { questionsFor } from '../../rules/mind';
 import { MedsCard } from '../body/medical';
 import { hasCheckin, openCheckin, sayCheckin } from '../body/checkin';
 import { morePrompts, type HomePrompt } from './prompts';
@@ -44,7 +47,7 @@ export function Home() {
   useEffect(() => { if (!offer || offered.current === day || openForms.value || document.activeElement?.matches('input,textarea')) return; offered.current = day; openPlanning(); }, [offer, day]);
   if (!ready) return <><h1 class="vh">Today</h1><Loading /></>;
   const f = facts(day), line = dayHeadline(f), left = leftovers(day, planData());
-  const plan = <><DayPlan day={day} /><Extras day={day} /><HabitsCard day={day} /><MedsCard day={day} /><CheckinCard day={day} /></>;
+  const plan = <><DayPlan day={day} /><Extras day={day} /><HabitsCard day={day} /><MedsCard day={day} /><CheckinCard day={day} /><JournalCard day={day} /></>;
   return <><Headline date={<>{dateLong(day)}<SyncNow /></>} main={line.main} second={line.second} actions={<HeadActions />} />
     {!online.value && <p class="note-line">You're offline. Everything you log is saved here and will sync later.</p>}{online.value && sync?.phase.value === 'quota' && <p class="note-line">Google's free daily limit is used up. Your entries are saved on this device and will sync after it resets.</p>}
     <div class="cols"><div class="stack"><Figures day={day} /><Prompts day={day} />{!f.anything && !settings().setupDone && <FirstSteps />}{left.length > 0 && dayOf(day).planned && <Card title="Left over" aside={String(left.length)}><LeftoverRows list={left} /></Card>}{!dayOf(day).planned && worthPlanning(day) && <Button icon="list-checks" onClick={openPlanning}>Plan the day</Button>}</div>
@@ -58,11 +61,20 @@ function CheckinCard({ day, always }: { day: string; always?: boolean }) {
 function Figures({ day }: { day: string }) {
   const h = habitCount(day);
   return <><SafeCard />
-    <div class="stats"><StatCard href={href('habits')} value={habits().length ? `${h.done} of ${h.all}` : '–'} label={habits().length ? 'habits done' : 'Add a habit'} ring={habits().length && h.all ? h.done / h.all : null} /><FoodStat day={day} /><StatCard href={href('mind/goals')} value="–" label="Choose a top goal" ring={null} colour="var(--warn)" /></div></>;
+    <div class="stats"><StatCard href={href('habits')} value={habits().length ? `${h.done} of ${h.all}` : '–'} label={habits().length ? 'habits done' : 'Add a habit'} ring={habits().length && h.all ? h.done / h.all : null} /><FoodStat day={day} /><GoalStat /></div></>;
 }
 function FoodStat({ day }: { day: string }) {
   const k = kcalOn(day), w = waterOn(day), t = targets(day), water = w === null ? 'No water yet' : t?.waterMl ? `Water ${plain(w / 1000, 2)} of ${litres(t.waterMl)}` : `${litres(w)} of water`;
   return <StatCard href={href('body/food')} value={k ? sayTotal(k) : '–'} label={`${k ? (t?.kcal ? `of ${group(t.kcal)} kcal. ` : 'kcal. ') : 'No food yet. '}${water}`} ring={k && t?.kcal ? k.sum / t.kcal : w !== null && t?.waterMl ? w / t.waterMl : null} colour="var(--ok)" />;
+}
+function GoalStat() {
+  const g = goals().find(x => x.id === settings().topGoalId), p = g ? progress(g) : null; if (!g) return <StatCard href={href('mind/goals')} value="–" label="Choose a top goal" ring={null} colour="var(--warn)" />;
+  return <StatCard href={href(`mind/goals/${g.id}`)} value={p === null ? '–' : pct(p)} label={p === null ? `${g.data.title}. ${sayProgress(p, g)}` : g.data.title} ring={p} colour="var(--warn)" />;
+}
+/** Beside the evening check-in. */
+function JournalCard({ day }: { day: string }) {
+  const wrote = journalOf(day), h = +localTime(new Date(nowMs.value)).slice(0, 2); if (!wrote.length && h < 17) return null;
+  return <Card title="Journal">{wrote.length ? <><p class="clamp">{wrote[0]![1].text}</p><a class="link" href={href('mind/journal')}>Open</a></> : <><p class="muted">{questionsFor(day).map(q => q.q).join(' ')}</p><a class="btn small" href={href('mind/journal')}>Write a line</a></>}</Card>;
 }
 const FirstSteps = () => <Card title="Start with one thing"><div class="stack-s"><Button icon="circle-check" onClick={() => openEditor(null, { date: today.value })}>Add a task</Button><Button icon="repeat" onClick={() => openHabit()}>Add a habit</Button><Button icon="wallet" onClick={() => openAccount()}>Add an account</Button><a class="btn" href={href('dump')}>Write a brain dump</a><Button small onClick={() => void setSettings(s => ({ ...s, setupDone: true }))}>I'll do it later</Button></div></Card>;
 

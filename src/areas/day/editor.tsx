@@ -16,12 +16,12 @@ import { save, trySave } from '../shared/data';
 import { drop, editOccurrence, futureOps, move, setHigh, setTop, toggle, topKeys } from './service';
 
 type Repeat = 'none' | Rule['freq'];
-interface F { kind: 'task' | 'appointment'; title: string; date: string | null; time: string; part: '' | Part; duration: number | null; area: string; high: boolean; notes: string; links: Link[]; steps: Step[]; repeat: Repeat; days: number[]; place: string }
+interface F { kind: 'task' | 'appointment'; title: string; date: string | null; time: string; part: '' | Part; duration: number | null; area: string; high: boolean; notes: string; links: Link[]; steps: Step[]; repeat: Repeat; days: number[]; place: string; goalId: string }
 const PARTS: ['' | Part, string][] = [['', 'Any time'], ['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening']];
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const blank = (p: Partial<F>): F => ({ kind: 'task', title: '', date: null, time: '', part: '', duration: null, area: '', high: false, notes: '', links: [], steps: [], repeat: 'none', days: [], place: '', ...p });
+const blank = (p: Partial<F>): F => ({ kind: 'task', title: '', date: null, time: '', part: '', duration: null, area: '', high: false, notes: '', links: [], steps: [], repeat: 'none', days: [], place: '', goalId: '', ...p });
 const undef = <T extends object>(o: T): T => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== '' && v !== null)) as T;
-const taskOf = (f: F): TaskData => undef({ title: f.title.trim(), date: f.date ?? undefined, time: f.date ? f.time : undefined, part: f.time && f.date ? undefined : f.part || undefined, duration: f.duration ?? undefined, area: f.area, priority: f.high ? 1 : undefined, notes: f.notes.trim(), links: cleanLinks(f.links), steps: f.steps.some(s => s.text.trim()) ? f.steps.filter(s => s.text.trim()).map(s => ({ ...s, text: s.text.trim() })) : undefined });
+const taskOf = (f: F): TaskData => undef({ title: f.title.trim(), date: f.date ?? undefined, time: f.date ? f.time : undefined, part: f.time && f.date ? undefined : f.part || undefined, duration: f.duration ?? undefined, area: f.area, priority: f.high ? 1 : undefined, notes: f.notes.trim(), links: cleanLinks(f.links), goalId: f.goalId || undefined, steps: f.steps.some(s => s.text.trim()) ? f.steps.filter(s => s.text.trim()).map(s => ({ ...s, text: s.text.trim() })) : undefined });
 const ruleFrom = (f: F, start: string): Rule => (f.repeat === 'weekly' ? { freq: 'weekly', days: [...(f.days.length ? f.days : [weekday(start)])].sort((a, b) => a - b) } : f.repeat === 'daily' ? { freq: 'daily' } : { freq: f.repeat as 'monthly', dayOfMonth: +start.slice(8) });
 
 /** From a button: a new one, or the one that is open in the plan. */
@@ -29,7 +29,7 @@ export function openEditor(item?: PlanItem | null, preset: Partial<F> = {}): voi
 function Editor({ item, preset }: { item: PlanItem | null; preset: Partial<F> }) {
   const series = item?.kind === 'series' ? store.find('taskSeries', item.id)?.data : undefined, task = item?.kind === 'task' ? store.find('task', item.id)?.data : undefined, appt = item?.kind === 'appointment' ? store.find('appointment', item.id)?.data : undefined;
   const now = series && item?.occ ? { ...series, ...(series.exceptions?.[item.occ]?.override as Partial<TaskSeriesData> | undefined) } : undefined, src = task ?? now;
-  const first = item ? blank({ kind: appt ? 'appointment' : 'task', title: item.title, date: item.day, time: item.time ?? '', part: item.part ?? '', duration: item.duration ?? null, area: item.area ?? '', high: item.high, notes: (appt ?? src)?.notes ?? '', links: (appt ?? src)?.links ?? [], steps: item.steps, repeat: series?.rule.freq ?? 'none', days: series?.rule.days ?? [], place: appt?.place ?? '' }) : blank(preset);
+  const first = item ? blank({ kind: appt ? 'appointment' : 'task', title: item.title, date: item.day, time: item.time ?? '', part: item.part ?? '', duration: item.duration ?? null, area: item.area ?? '', high: item.high, notes: (appt ?? src)?.notes ?? '', links: (appt ?? src)?.links ?? [], steps: item.steps, repeat: series?.rule.freq ?? 'none', days: series?.rule.days ?? [], place: appt?.place ?? '', goalId: (task ?? series)?.goalId ?? '' }) : blank(preset);
   const form = useForm<F>(first, item ? undefined : 'new-task'), { v: f, set } = form, [scope, setScope] = useState<'one' | 'all'>('one'), [err, setErr] = useState<string | null>(null), [sure, setSure] = useState(false), [step, setStep] = useState('');
   if (!form.ready) return null;
   const isTask = f.kind === 'task', one = series && scope === 'one', close = (): void => { form.clear(); closeSheet(); };
@@ -41,16 +41,16 @@ function Editor({ item, preset }: { item: PlanItem | null; preset: Partial<F> })
       const data = undef({ title: t.title, date: f.date, time: f.time, duration: f.duration ?? undefined, place: f.place.trim(), notes: t.notes, links: t.links, sourceRef: appt?.sourceRef });
       ops = [{ put: { type: 'appointment', id: appt ? item!.id : undefined, data } }]; if (item && !appt) ops.push(...(series ? futureOps(item.id, item.occ!, null) : [{ bin: item.id }]));
     } else if (one) {
-      const { date, steps, ...rest } = t, same = (k: keyof typeof rest, val: unknown): boolean => JSON.stringify(series[k as keyof TaskSeriesData]) === JSON.stringify(val), o: Record<string, unknown> = {};
+      const { date, steps, goalId: _g, ...rest } = t, same = (k: keyof typeof rest, val: unknown): boolean => JSON.stringify(series[k as keyof TaskSeriesData]) === JSON.stringify(val), o: Record<string, unknown> = {};
       for (const [k, val] of Object.entries({ title: rest.title, time: rest.time ?? '', part: rest.part ?? '', duration: rest.duration, area: rest.area ?? '', priority: f.high ? 1 : 2, notes: rest.notes ?? '', links: rest.links ?? [] })) if (val !== undefined && !same(k as 'title', val) && !(series[k as 'title'] === undefined && (val === '' || val === 2 || (Array.isArray(val) && !val.length)))) o[k] = val;
       if (steps && JSON.stringify(steps.map(s => [s.id, s.text, !!s.done])) !== JSON.stringify((series.steps ?? []).map(s => [s.id, s.text, false]))) o.steps = steps;
       ops = [editOccurrence(item!.id, item!.occ!, x => ({ ...x, override: o, movedTo: date && date !== item!.occ ? date : undefined }))];
     } else if (f.repeat !== 'none') {
       const start = f.date ?? today.value, { date: _d, steps, ...rest } = t, data: TaskSeriesData = { ...rest, steps: steps?.map(s => ({ id: s.id, text: s.text })), rule: ruleFrom(f, start), start } as TaskSeriesData;
-      if (series) { const keep = { notes: undefined, links: undefined, time: undefined, part: undefined, duration: undefined, area: undefined, priority: undefined, steps: undefined }; ops = futureOps(item!.id, item!.occ!, { ...keep, ...data, start: start > item!.occ! ? start : undefined }); }
+      if (series) { const keep = { notes: undefined, links: undefined, time: undefined, part: undefined, duration: undefined, area: undefined, priority: undefined, steps: undefined, goalId: undefined }; ops = futureOps(item!.id, item!.occ!, { ...keep, ...data, start: start > item!.occ! ? start : undefined }); }
       else ops = [{ put: { type: 'taskSeries', data: undef(data) } }, ...(item ? [{ bin: item.id }] : [])];
     } else if (series) ops = [...futureOps(item!.id, item!.occ!, null), { put: { type: 'task', data: { ...t, status: 'open' } } }];
-    else ops = task ? [{ edit: item!.id, change: ((d: TaskData) => undef({ ...t, status: d.status, doneAt: d.doneAt, goalId: d.goalId, sourceRef: d.sourceRef })) as never }] : [{ put: { type: 'task', data: { ...t, status: 'open' } } }, ...(item ? [{ bin: item.id } as Op] : [])];
+    else ops = task ? [{ edit: item!.id, change: ((d: TaskData) => undef({ ...t, status: d.status, doneAt: d.doneAt, sourceRef: d.sourceRef })) as never }] : [{ put: { type: 'task', data: { ...t, status: 'open' } } }, ...(item ? [{ bin: item.id } as Op] : [])];
     const e = await trySave(store.commit(ops, { atomic: ops.length > 1 }), said); if (e) setErr(e); else close();
   };
   const del = async (): Promise<void> => { const ok = !series ? await drop(item!) : scope === 'one' ? await drop(item!) : await save(store.commit(futureOps(item!.id, item!.occ!, null)), 'It stops here. Earlier ones stay.'); if (ok) close(); };
@@ -74,6 +74,7 @@ function Editor({ item, preset }: { item: PlanItem | null; preset: Partial<F> })
         {f.repeat !== 'none' && <p class="small muted">{sayRule(ruleFrom(f, start), start)}, from {dateMid(start)}.</p>}</>}
       {isTask && <div class="field"><span class="lab">Steps</span><ul class="stack-s">{f.steps.map((s, i) => <li class="rowx" key={s.id}><input class="in grow" aria-label={`Step ${i + 1}`} value={s.text} maxLength={200} onInput={e => set({ steps: f.steps.map(x => (x.id === s.id ? { ...x, text: e.currentTarget.value } : x)) })} /><IconButton label={`Remove step ${i + 1}`} icon="x" onClick={() => set({ steps: f.steps.filter(x => x.id !== s.id) })} /></li>)}</ul>
         <div class="rowx"><input class="in grow" aria-label="New step" placeholder="Add a step" value={step} maxLength={200} onInput={e => setStep(e.currentTarget.value)} onKeyDown={e => { if (e.key === 'Enter' && step.trim()) { e.preventDefault(); set({ steps: [...f.steps, { id: stepId(), text: step.trim() }] }); setStep(''); } }} /><Button small disabled={!step.trim()} onClick={() => { set({ steps: [...f.steps, { id: stepId(), text: step.trim() }] }); setStep(''); }}>Add step</Button></div></div>}
+      {isTask && !one && store.all('goal').length > 0 && <Select label="Goal" none="None" value={f.goalId} onValue={goalId => set({ goalId })} options={store.all('goal').filter(g => g.data.status === 'active' || g.id === f.goalId).map(g => [g.id, g.data.title])} />}
       <TextField label="Notes" area value={f.notes} onValue={notes => set({ notes })} /><LinksEditor links={f.links} onLinks={links => set({ links })} /></More>
     {item && <a class="link" href={href(`history/${item.id}`)} onClick={closeSheet}>Earlier versions</a>}</Sheet>;
 }
