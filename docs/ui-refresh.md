@@ -34,5 +34,5 @@ Not done: the side panel for a list with its details on a wide screen, which the
 
 ## Pages that were checked
 
-Every page of `src/app/map.ts`, the pages of single records, Settings with its seven pages, Search, More and the tools of Jarvis, 83 addresses in all, at 320, 339, 390, 768, 1280 and 1440 px in both themes: nothing wider than the screen and no label cut off. At 320, 339, 390, 768 and 1280 px: no word and no amount broken across lines. At 200% text on a phone: nothing sticks out.
+Every page of `src/app/map.ts`, the pages of single records, Settings with its seven pages, Search, More and the tools of Jarvis, 128 screens in all, at 320, 339, 390, 768, 1280 and 1440 px in both themes: nothing wider than the screen and no label cut off. At 320, 339, 390, 768 and 1280 px: no word and no amount broken across lines. At 200% text on a phone: nothing sticks out.
 `tests/e2e/refresh.spec.ts` keeps the most important of these.

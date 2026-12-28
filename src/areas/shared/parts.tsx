@@ -13,7 +13,7 @@ import { go } from '../../app/router';
 import { CURRENCIES, toRupees } from '../../rules/ahead';
 import { group, plural, rupees } from '../../rules/format';
 import { MAX_BYTES, smallCopy } from '../views/picture';
-import { save, sayError } from './data';
+import { save, sayError, settled } from './data';
 import { detailOf, hrefOf, KINDS, titleOf } from './names';
 import { closeSheet, openSheet } from './sheets';
 import { setSettings, settings } from './settings';
@@ -118,5 +118,6 @@ export function RemoveButton({ id, to, small }: { id: string; to?: string; small
 export function AddHere({ items, empty }: { items: AddRow[]; empty?: boolean }) {
   const last = useRef(items); last.current = items; const names = items.map(i => i.label).join();
   useLayoutEffect(() => { const mine = items.map((x, n) => ({ ...x, run: () => last.current[n]?.run() })); pageAdd.value = mine; return () => { if (pageAdd.value === mine) pageAdd.value = []; }; }, [names]);
-  return empty ? <div class="actions start">{items.map(i => <Button key={i.label} icon={i.icon ?? 'plus'} onClick={i.run}>{i.label}</Button>)}</div> : null;
+  // Before the first sync of this start nobody knows whether the page is really empty.
+  return empty && settled() ? <div class="actions start">{items.map(i => <Button key={i.label} icon={i.icon ?? 'plus'} onClick={i.run}>{i.label}</Button>)}</div> : null;
 }

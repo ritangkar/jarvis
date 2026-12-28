@@ -159,7 +159,9 @@ export function useFit(n: number) {
   const ref = useRef<HTMLDivElement>(null), [fit, setFit] = useState<'' | 'two' | 'one'>('');
   useLayoutEffect(() => {
     const e = ref.current; if (!e) return; const put = (c: '' | 'two' | 'one'): boolean => { e.classList.remove('two', 'one'); if (c) e.classList.add(c); return ![...e.children].some(b => (b as HTMLElement).scrollWidth > (b as HTMLElement).clientWidth + 1); };
-    const look = (): void => setFit(put('') ? '' : n > 2 && put('two') ? 'two' : (put('one'), 'one')); look(); const o = new ResizeObserver(look); o.observe(e.parentElement ?? e); return () => o.disconnect();
+    // Looks again only when the width really changed. A taller control can bring a scroll bar, which must not set it going round and round.
+    let at = -1, now: '' | 'two' | 'one' = ''; const look = (): void => { const w = (e.parentElement ?? e).clientWidth; if (w === at || (now && w > at && w < at + 24)) return; at = w; now = put('') ? '' : n > 2 && put('two') ? 'two' : (put('one'), 'one'); setFit(now); };
+    look(); const o = new ResizeObserver(() => requestAnimationFrame(look)); o.observe(e.parentElement ?? e); return () => o.disconnect();
   }, [n]); return { ref, fit };
 }
 export function Segmented<T extends string>({ label, value, onValue, options, showLabel }: { label: string; value: T; onValue: (v: T) => void; options: [T, string][]; showLabel?: boolean }) {

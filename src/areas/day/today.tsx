@@ -63,7 +63,8 @@ export function Home() {
   // The rules look once a day and after changes, well after the page is there.
   const ok = ready && settled(); useEffect(() => { if (!ok) return; const t = setTimeout(() => void import('../insights/service').then(m => m.look()).catch(() => {}), 4000); return () => clearTimeout(t); }, [ok, day]);
   if (!ready) return <><h1 class="vh">Today</h1><Loading /></>;
-  const f = facts(day), line = dayLine(f), now = minutes(localTime(new Date(nowMs.value))), marks = dayMarks(day), order = partsInOrder(), todo = attention(day), first = !f.anything && !settings().setupDone, part = (k: string) => <Part key={k} k={k} day={day} todo={todo} fresh={first} three={three} />;
+  // On a new device the first sync decides whether this is a first day or records are on their way.
+  const f = facts(day), early = !f.anything && !settled(), line = early ? '' : dayLine(f), now = minutes(localTime(new Date(nowMs.value))), marks = dayMarks(day), order = partsInOrder(), todo = attention(day), first = !early && !f.anything && !settings().setupDone, part = (k: string) => <Part key={k} k={k} day={day} todo={todo} fresh={first} three={three} />;
   return <><header class="head plainly hello"><div class="date"><SyncNow quiet /></div><div class="acts"><button type="button" class="ib" aria-label={`${plural(todo.length, 'item needs', 'items need')} attention`} title="Needs attention" aria-haspopup="dialog" onClick={() => openAll(day)}><Icon name="bell" />{todo.length > 0 && <i class="count" aria-hidden="true">{todo.length}</i>}</button><span class="phone-only rowx"><IconButton label="Search" icon="search" onClick={() => go('search')} /><IconButton label="Settings" icon="circle-user" onClick={() => go('settings')} /></span></div>
       <h1 tabIndex={-1}><span class="name">{dateTitle(day)}</span>{line && <> <span class="mean">{line}</span></>}</h1></header>
     <AreaNav />
