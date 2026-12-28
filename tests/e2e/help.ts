@@ -42,7 +42,6 @@ export class World {
       if (s) { localStorage.setItem('jarvis.session', JSON.stringify(u)); localStorage.setItem('jarvis.testAuth', u!); }
     }, [kind, signedIn ? '1' : '', uid] as const);
     if (clock) this.cloud.time = Math.max(this.cloud.time, Date.parse(now)); // both clocks agree, unless a test says otherwise
-    await ctx.addInitScript(() => { const L: string[] = ((window as unknown as { __ev: string[] }).__ev = []), n = (e: EventTarget | null) => { const x = e as HTMLInputElement | null; return x?.tagName ? `${x.tagName}#${x.id}.${String(x.className).slice(0, 14)}[${x.getAttribute('aria-label') ?? (x.textContent ?? '').slice(0, 20)}]${x.isConnected ? '' : 'GONE'}=${x.value ?? ''}` : String(x); }; for (const t of ['beforeinput', 'input', 'focusin', 'focusout', 'click', 'keydown', 'select', 'close', 'toggle']) addEventListener(t, e => { L.push(`${Math.round(performance.now())} ${t} ${n(e.target)} data=${(e as InputEvent).data ?? ''} act=${n(document.activeElement)}`); if (L.length > 60) L.shift(); }, true); });
     const page = await ctx.newPage(); page.on('pageerror', e => { throw e; });
     if (clock) await page.clock.install({ time: new Date(now) });
     return page;
@@ -50,7 +49,7 @@ export class World {
   async close() { for (const c of this.open) await c.close(); }
 }
 export const test = base.extend<{ world: World }>({
-  world: async ({ browser, baseURL, timezoneId, locale }, use) => { const w = new World(browser, { baseURL, timezoneId, locale, serviceWorkers: 'block' }); await use(w); if (test.info().status !== test.info().expectedStatus) for (const c of w.open) for (const p of c.pages()) console.log('EV', (await p.evaluate(() => (window as unknown as { __ev: string[] }).__ev).catch(e => [String(e)])).join('\nEV ')); await w.close(); },
+  world: async ({ browser, baseURL, timezoneId, locale }, use) => { const w = new World(browser, { baseURL, timezoneId, locale, serviceWorkers: 'block' }); await use(w); await w.close(); },
 });
 export const noSideScroll = async (p: Page): Promise<void> => { expect(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0); };
 /** Everything this device saved has reached the cloud, the mark for today's opening included. */
