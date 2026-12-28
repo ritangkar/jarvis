@@ -1,0 +1,804 @@
+{
+ "note": "The parts of the request \"Jarvis 3.0\", numbered by its sections. Read by tools/capabilities.mjs and tools/report.mjs. Status is never typed here: it comes from the tests that name an ID.",
+ "features": [
+  {
+   "id": "V3-4.1",
+   "name": "Personal insights",
+   "description": "Notices changes in money, sleep, training, habits, tasks and learning, each with its sum and dates.",
+   "was": "New functionality",
+   "where": "insights",
+   "keywords": [
+    "insight",
+    "trend",
+    "pattern",
+    "noticed",
+    "change"
+   ]
+  },
+  {
+   "id": "V3-4.2",
+   "name": "What to focus on",
+   "description": "Suggests an order for today from fixed rules, with reasons. You decide.",
+   "was": "New functionality",
+   "where": "focus",
+   "keywords": [
+    "focus",
+    "priority",
+    "first",
+    "today",
+    "suggest"
+   ]
+  },
+  {
+   "id": "V3-4.3",
+   "name": "Life timeline",
+   "description": "Your story from trips, jobs, goals, visits and your own moments.",
+   "was": "New functionality",
+   "where": "life/timeline",
+   "keywords": [
+    "timeline",
+    "story",
+    "history",
+    "moment"
+   ]
+  },
+  {
+   "id": "V3-4.4",
+   "name": "Unusual things",
+   "description": "Points out possible doubles, large expenses, missing payments and logs.",
+   "was": "New functionality",
+   "where": "insights",
+   "keywords": [
+    "unusual",
+    "anomaly",
+    "duplicate",
+    "double",
+    "strange"
+   ]
+  },
+  {
+   "id": "V3-4.5",
+   "name": "Rules",
+   "description": "Switch rules on or off, change their numbers, add your own.",
+   "was": "New functionality",
+   "where": "insights/rules",
+   "keywords": [
+    "rule",
+    "automation",
+    "trigger"
+   ]
+  },
+  {
+   "id": "V3-5.1",
+   "name": "Money calendar",
+   "description": "Income, bills, loans, cards, savings and purchases by day, week and month.",
+   "was": "New functionality",
+   "where": "money/calendar",
+   "keywords": [
+    "money",
+    "calendar",
+    "due",
+    "dates"
+   ]
+  },
+  {
+   "id": "V3-5.2",
+   "name": "Runway",
+   "description": "How long your money lasts, for essentials and for everything.",
+   "was": "New functionality",
+   "where": "money/runway",
+   "keywords": [
+    "runway",
+    "reserve",
+    "last",
+    "months"
+   ]
+  },
+  {
+   "id": "V3-5.3",
+   "name": "Goal projections",
+   "description": "When a savings goal is reached, and what its date needs.",
+   "was": "Existed in part, extended",
+   "where": "money/goals",
+   "keywords": [
+    "goal",
+    "projection",
+    "when",
+    "reached"
+   ]
+  },
+  {
+   "id": "V3-5.4",
+   "name": "Statement comparison",
+   "description": "Matches a bank file with your entries and keeps a history.",
+   "was": "Existed in part, extended",
+   "where": "money/import",
+   "keywords": [
+    "reconcile",
+    "match",
+    "statement",
+    "bank"
+   ]
+  },
+  {
+   "id": "V3-5.5",
+   "name": "Tax papers",
+   "description": "Tax papers by financial year. No tax is worked out.",
+   "was": "New functionality",
+   "where": "money/tax",
+   "keywords": [
+    "tax",
+    "form",
+    "16",
+    "salary",
+    "slip"
+   ]
+  },
+  {
+   "id": "V3-5.6",
+   "name": "Things of value",
+   "description": "What you own, with your own estimates.",
+   "was": "New functionality",
+   "where": "money/things",
+   "keywords": [
+    "asset",
+    "property",
+    "valuables",
+    "register"
+   ]
+  },
+  {
+   "id": "V3-5.7",
+   "name": "Commitments",
+   "description": "What a year of bills, insurance, fees and loans costs, and planned purchases.",
+   "was": "Existed in part, extended",
+   "where": "money/commitments",
+   "keywords": [
+    "commitment",
+    "insurance",
+    "annual",
+    "fee",
+    "purchase"
+   ]
+  },
+  {
+   "id": "V3-5.8",
+   "name": "What if",
+   "description": "Compare saving more, spending more, a loan or another income.",
+   "was": "New functionality",
+   "where": "money/whatif",
+   "keywords": [
+    "what",
+    "if",
+    "scenario",
+    "simulate",
+    "car",
+    "loan"
+   ]
+  },
+  {
+   "id": "V3-5.9",
+   "name": "Other currencies",
+   "description": "An expense in another currency, with the rate you typed.",
+   "was": "New functionality",
+   "where": "money",
+   "keywords": [
+    "currency",
+    "foreign",
+    "dollar",
+    "euro",
+    "rate"
+   ]
+  },
+  {
+   "id": "V3-6.1",
+   "name": "Medicines day by day",
+   "description": "Times, taken or missed, refill and end dates. No dose advice.",
+   "was": "Existed in part, extended",
+   "where": "body/medical/medicines",
+   "keywords": [
+    "medicine",
+    "missed",
+    "taken",
+    "refill"
+   ]
+  },
+  {
+   "id": "V3-6.2",
+   "name": "Medical papers",
+   "description": "Prescriptions, reports and scans as a small copy or a link.",
+   "was": "New functionality",
+   "where": "body/medical/papers",
+   "keywords": [
+    "prescription",
+    "report",
+    "scan",
+    "medical",
+    "document"
+   ]
+  },
+  {
+   "id": "V3-6.3",
+   "name": "Health timeline",
+   "description": "Visits, results, medicines and symptoms in one line.",
+   "was": "New functionality",
+   "where": "body/medical/timeline",
+   "keywords": [
+    "health",
+    "history",
+    "timeline"
+   ]
+  },
+  {
+   "id": "V3-6.4",
+   "name": "Check-ups",
+   "description": "Dentist, eyes, vaccinations, with the interval your doctor named.",
+   "was": "New functionality",
+   "where": "body/medical/care",
+   "keywords": [
+    "dentist",
+    "checkup",
+    "vaccination",
+    "preventive"
+   ]
+  },
+  {
+   "id": "V3-6.5",
+   "name": "Health trends",
+   "description": "Seven-day averages, the time before, and gaps in the entries.",
+   "was": "Existed in part, extended",
+   "where": "body/trends",
+   "keywords": [
+    "trend",
+    "average",
+    "compare",
+    "weight",
+    "sleep"
+   ]
+  },
+  {
+   "id": "V3-6.6",
+   "name": "Fitness progress",
+   "description": "Weights, repetitions, volume and routines over time.",
+   "was": "Existed in part, extended",
+   "where": "body/progress",
+   "keywords": [
+    "progress",
+    "volume",
+    "strength",
+    "exercise"
+   ]
+  },
+  {
+   "id": "V3-6.7",
+   "name": "Recovery",
+   "description": "Workouts, sleep, stress and energy side by side.",
+   "was": "New functionality",
+   "where": "body/recovery",
+   "keywords": [
+    "recovery",
+    "stress",
+    "effort"
+   ]
+  },
+  {
+   "id": "V3-6.8",
+   "name": "Symptoms and injuries",
+   "description": "When it began, how strong, what may set it off.",
+   "was": "New functionality",
+   "where": "body/medical/symptoms",
+   "keywords": [
+    "symptom",
+    "pain",
+    "injury"
+   ]
+  },
+  {
+   "id": "V3-6.9",
+   "name": "Page for a doctor",
+   "description": "A page for a visit from your own notes, to change, copy or print.",
+   "was": "New functionality",
+   "where": "body/medical/report",
+   "keywords": [
+    "doctor",
+    "visit",
+    "report",
+    "questions"
+   ]
+  },
+  {
+   "id": "V3-7.1",
+   "name": "Things at home",
+   "description": "Appliances, furniture and more, with price, place and invoice.",
+   "was": "New functionality",
+   "where": "household/things",
+   "keywords": [
+    "inventory",
+    "appliance",
+    "furniture"
+   ]
+  },
+  {
+   "id": "V3-7.2",
+   "name": "Warranties",
+   "description": "Shows a warranty or insurance before it ends.",
+   "was": "New functionality",
+   "where": "household/things",
+   "keywords": [
+    "warranty",
+    "insurance"
+   ]
+  },
+  {
+   "id": "V3-7.3",
+   "name": "Upkeep",
+   "description": "Services that come back, with history and cost.",
+   "was": "New functionality",
+   "where": "household/upkeep",
+   "keywords": [
+    "maintenance",
+    "service",
+    "repair",
+    "filter"
+   ]
+  },
+  {
+   "id": "V3-7.4",
+   "name": "Home bills",
+   "description": "Bills of the household, the same entries as under Money.",
+   "was": "Existed in part, extended",
+   "where": "household/bills",
+   "keywords": [
+    "electricity",
+    "water",
+    "rent",
+    "internet",
+    "gas"
+   ]
+  },
+  {
+   "id": "V3-7.5",
+   "name": "Chores",
+   "description": "Repeating tasks for the home, with who does them.",
+   "was": "Existed in part, extended",
+   "where": "household/chores",
+   "keywords": [
+    "chore",
+    "laundry",
+    "clean"
+   ]
+  },
+  {
+   "id": "V3-7.6",
+   "name": "Pantry",
+   "description": "What is there, what runs low, and a shopping list from it.",
+   "was": "Existed in part, extended",
+   "where": "household/pantry",
+   "keywords": [
+    "pantry",
+    "grocery",
+    "stock",
+    "low"
+   ]
+  },
+  {
+   "id": "V3-7.7",
+   "name": "Home projects",
+   "description": "Repairs and changes with budget, tasks and milestones.",
+   "was": "Existed in part, extended",
+   "where": "household/projects",
+   "keywords": [
+    "renovation",
+    "painting",
+    "home",
+    "project"
+   ]
+  },
+  {
+   "id": "V3-8.1",
+   "name": "Trips",
+   "description": "Trips with dates, people, budget and state.",
+   "was": "New functionality",
+   "where": "travel",
+   "keywords": [
+    "trip",
+    "travel",
+    "holiday"
+   ]
+  },
+  {
+   "id": "V3-8.2",
+   "name": "Trip plan",
+   "description": "Day by day, with times, stays and ideas.",
+   "was": "New functionality",
+   "where": "travel",
+   "keywords": [
+    "itinerary",
+    "plan",
+    "day"
+   ]
+  },
+  {
+   "id": "V3-8.3",
+   "name": "Bookings",
+   "description": "Flights, stays and tickets with reference and price.",
+   "was": "New functionality",
+   "where": "travel",
+   "keywords": [
+    "booking",
+    "flight",
+    "hotel",
+    "train",
+    "ticket"
+   ]
+  },
+  {
+   "id": "V3-8.4",
+   "name": "Trip papers",
+   "description": "Passport, visa and insurance linked to a trip.",
+   "was": "New functionality",
+   "where": "travel",
+   "keywords": [
+    "passport",
+    "visa",
+    "travel",
+    "document"
+   ]
+  },
+  {
+   "id": "V3-8.5",
+   "name": "Trip money",
+   "description": "Budget and spending of a trip. Every expense counts once.",
+   "was": "New functionality",
+   "where": "travel",
+   "keywords": [
+    "trip",
+    "budget",
+    "cost"
+   ]
+  },
+  {
+   "id": "V3-8.6",
+   "name": "Packing",
+   "description": "Lists for everyone or each person, from templates.",
+   "was": "Existed in part, extended",
+   "where": "travel",
+   "keywords": [
+    "packing",
+    "list",
+    "template"
+   ]
+  },
+  {
+   "id": "V3-8.7",
+   "name": "Trips before",
+   "description": "Trips that are over, with costs and highlights.",
+   "was": "New functionality",
+   "where": "travel",
+   "keywords": [
+    "travel",
+    "history",
+    "past",
+    "trips"
+   ]
+  },
+  {
+   "id": "V3-8.8",
+   "name": "Trip on one screen",
+   "description": "Dates, plan, bookings, money, packing and papers together.",
+   "was": "New functionality",
+   "where": "travel",
+   "keywords": [
+    "trip",
+    "overview"
+   ]
+  },
+  {
+   "id": "V3-9.1",
+   "name": "Reading",
+   "description": "Books and articles, pages, rating and what you take away.",
+   "was": "New functionality",
+   "where": "learn/reading",
+   "keywords": [
+    "book",
+    "read",
+    "article"
+   ]
+  },
+  {
+   "id": "V3-9.2",
+   "name": "Learning paths",
+   "description": "Parts and lessons with progress and your own finish line.",
+   "was": "New functionality",
+   "where": "learn/paths",
+   "keywords": [
+    "learning",
+    "path",
+    "course",
+    "lesson"
+   ]
+  },
+  {
+   "id": "V3-9.3",
+   "name": "Languages",
+   "description": "Words, phrases and characters with how they are read.",
+   "was": "New functionality",
+   "where": "learn/cards",
+   "keywords": [
+    "language",
+    "vocabulary",
+    "kanji",
+    "japanese",
+    "word"
+   ]
+  },
+  {
+   "id": "V3-9.4",
+   "name": "Skills over time",
+   "description": "Every change of a level is kept with its day.",
+   "was": "Existed in part, extended",
+   "where": "work/skills",
+   "keywords": [
+    "skill",
+    "level",
+    "history"
+   ]
+  },
+  {
+   "id": "V3-9.5",
+   "name": "Revision",
+   "description": "Cards come back before you forget them. You can change the pace.",
+   "was": "New functionality",
+   "where": "learn",
+   "keywords": [
+    "revise",
+    "spaced",
+    "repetition",
+    "card"
+   ]
+  },
+  {
+   "id": "V3-9.6",
+   "name": "Knowledge library",
+   "description": "Notes with categories, source, pins and links.",
+   "was": "Existed in part, extended",
+   "where": "mind/notes",
+   "keywords": [
+    "note",
+    "category",
+    "library",
+    "source"
+   ]
+  },
+  {
+   "id": "V3-10",
+   "name": "People",
+   "description": "When to get in touch, birthdays, gifts and promises.",
+   "was": "Existed in part, extended",
+   "where": "life/people",
+   "keywords": [
+    "people",
+    "birthday",
+    "gift",
+    "contact",
+    "touch"
+   ]
+  },
+  {
+   "id": "V3-11",
+   "name": "Project board",
+   "description": "Board, timeline, milestones, waiting tasks, budget and time.",
+   "was": "Existed in part, extended",
+   "where": "work/projects",
+   "keywords": [
+    "project",
+    "kanban",
+    "board",
+    "milestone",
+    "dependency"
+   ]
+  },
+  {
+   "id": "V3-12",
+   "name": "Document vault",
+   "description": "Every paper with dates, issuer, tags, copies and links.",
+   "was": "Existed in part, extended",
+   "where": "profile/documents",
+   "keywords": [
+    "document",
+    "vault",
+    "paper",
+    "certificate",
+    "contract"
+   ]
+  },
+  {
+   "id": "V3-13.1",
+   "name": "Closing the day",
+   "description": "The day in figures, tomorrow, and three questions.",
+   "was": "Existed in part, extended",
+   "where": "",
+   "keywords": [
+    "evening",
+    "review",
+    "day",
+    "wins"
+   ]
+  },
+  {
+   "id": "V3-13.2",
+   "name": "Week and month",
+   "description": "Learning, projects, travel, savings, wins and moments.",
+   "was": "Existed in part, extended",
+   "where": "mind/reviews",
+   "keywords": [
+    "weekly",
+    "monthly",
+    "review"
+   ]
+  },
+  {
+   "id": "V3-13.4",
+   "name": "The year",
+   "description": "The year from your records, beside the year before.",
+   "was": "Existed in part, extended",
+   "where": "mind/reviews",
+   "keywords": [
+    "annual",
+    "year",
+    "review"
+   ]
+  },
+  {
+   "id": "V3-13.5",
+   "name": "Earlier years",
+   "description": "What happened around this day in other years.",
+   "was": "New functionality",
+   "where": "life/timeline",
+   "keywords": [
+    "years",
+    "ago",
+    "memory"
+   ]
+  },
+  {
+   "id": "V3-14.1",
+   "name": "Search everywhere",
+   "description": "All new areas, exact words, previews and earlier searches.",
+   "was": "Existed in part, extended",
+   "where": "search",
+   "keywords": [
+    "search",
+    "exact",
+    "quotes"
+   ]
+  },
+  {
+   "id": "V3-14.2",
+   "name": "Data quality",
+   "description": "Finds doubles, broken links and dates that don't fit.",
+   "was": "New functionality",
+   "where": "insights/quality",
+   "keywords": [
+    "quality",
+    "broken",
+    "duplicate",
+    "clean"
+   ]
+  },
+  {
+   "id": "V3-14.3",
+   "name": "Changes",
+   "description": "What was changed, when, and from what to what.",
+   "was": "Existed in part, extended",
+   "where": "insights/changes",
+   "keywords": [
+    "audit",
+    "history",
+    "change",
+    "log"
+   ]
+  },
+  {
+   "id": "V3-14.4",
+   "name": "Your own fields",
+   "description": "Own fields, kinds of documents and words for categories.",
+   "was": "New functionality",
+   "where": "settings",
+   "keywords": [
+    "custom",
+    "field",
+    "category"
+   ]
+  },
+  {
+   "id": "V3-14.5",
+   "name": "Several at once",
+   "description": "Change or delete several records in one step, with Undo.",
+   "was": "New functionality",
+   "where": "money/list",
+   "keywords": [
+    "bulk",
+    "several",
+    "many"
+   ]
+  },
+  {
+   "id": "V3-14.6",
+   "name": "Backup in parts",
+   "description": "One area as a file, adding what is missing, tables as CSV.",
+   "was": "Existed in part, extended",
+   "where": "backup",
+   "keywords": [
+    "backup",
+    "csv",
+    "export",
+    "part"
+   ]
+  },
+  {
+   "id": "V3-14.7",
+   "name": "Changes on two devices",
+   "description": "Shows what waits and what was replaced.",
+   "was": "Existed in part, extended",
+   "where": "insights/status",
+   "keywords": [
+    "conflict",
+    "sync",
+    "two",
+    "devices"
+   ]
+  },
+  {
+   "id": "V3-14.8",
+   "name": "System",
+   "description": "Room, reads, copies, sync, backup and version.",
+   "was": "New functionality",
+   "where": "insights/status",
+   "keywords": [
+    "storage",
+    "usage",
+    "quota",
+    "system"
+   ]
+  }
+ ],
+ "reused": [
+  [
+   "Chores",
+   "are repeating tasks (taskSeries), so they show in the day and the calendar"
+  ],
+  [
+   "Packing lists and shopping lists",
+   "are both lists"
+  ],
+  [
+   "Tax, medical and travel papers",
+   "are documents"
+  ],
+  [
+   "Home and personal projects",
+   "are projects"
+  ],
+  [
+   "Trip, project and thing costs",
+   "are ordinary money entries with a link"
+  ],
+  [
+   "Preventive care",
+   "uses the same record as servicing"
+  ],
+  [
+   "Promises to people",
+   "are tasks"
+  ],
+  [
+   "Revision of a note",
+   "is a card that knows its note"
+  ],
+  [
+   "Reminders inside the app, Undo, bin, versions, sync, sign-in, drafts",
+   "unchanged from 2.0"
+  ]
+ ]
+}

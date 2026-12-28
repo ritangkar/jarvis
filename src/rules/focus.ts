@@ -21,7 +21,7 @@ export function focus(i: FocusInput): Focus[] {
     if (t.day === i.today) add(t.time ? 30 : 25, t.time ? 'has a time today' : 'planned for today');
     if (t.high) add(25, 'marked important');
     if (p?.status === 'active') { const d = p.deadline ? diffDays(i.today, p.deadline) : null; if (d !== null && d <= 14) add(d < 0 ? 25 : 20, d < 0 ? `${p.title} is past its deadline` : `${p.title} is due in ${plural(d, 'day')}`); else add(5, `part of ${p.title}`); }
-    if (g?.status === 'active') add(t.goalId === i.topGoal || p?.goalId === i.topGoal ? 15 : 8, t.goalId === i.topGoal || p?.goalId === i.topGoal ? 'moves your top goal' : `helps ${g.title}`);
+    const top = i.topGoal !== undefined && (t.goalId === i.topGoal || p?.goalId === i.topGoal); if (g?.status === 'active') add(top ? 15 : 8, top ? 'moves your top goal' : `helps ${g.title}`);
     if ((t.data?.moved ?? 0) >= 3) add(8, `postponed ${plural(t.data!.moved!, 'time')}`);
     const waits = (t.data?.needs ?? []).filter(n => i.open.has(n)).length; if (waits) { points -= 40; reasons.push(`waits for ${plural(waits, 'other task')}`); }
     const long = t.duration ?? 0, fits = long <= free; if (!fits) { points -= 15; reasons.push(`${duration(long)} is more than the time left today`); }

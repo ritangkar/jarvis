@@ -48,6 +48,18 @@ Handoff `JRV-A1-20261228-001`, package `JRV-A2-20261228-001`. Decisions from the
 | B-42 | A glass of water keeps its minute inside its own key (`w0790t…`) | The strip can place it without a new field, so the security rules stay as published |
 | B-43 | Times are shown as "2:30 pm"; they are stored as before | The owner asked for dates and times as people say them |
 | B-44 | One reminder shows, the rest wait in a pile under it | Fewer choices on every screen |
+| B-45 | Version 3 (owner, 28 December 2026): asked for in "Jarvis 3.0", numbered V3-4.1 to V3-14.8 in `docs/v3/features.json` | Kept apart from the 121 requirements, reported beside them |
+| B-46 | 14 new record types and new optional fields; nothing is migrated and the format number stays 1 | Version 2 can still read everything, so going back stays possible |
+| B-47 | Chores are repeating tasks, packing lists are lists, tax, medical and travel papers are documents, home projects are projects | One place for each thing; nothing is counted or stored twice |
+| B-48 | Attachments are copies of up to 200 KB in the database; larger files stay in Drive as links | Cloud Storage is ruled out by the owner's cost rule |
+| B-49 | Rules are 30 fixed calculations with numbers the owner can change. There is no free rule builder | Asked for only if it can be reliable and understandable. Nothing stored is ever run as code |
+| B-50 | What a rule notices is saved once, with the same ID on every device | Its history stays, and two devices never list it twice |
+| B-51 | Assignments of chores are names only | One person uses Jarvis. Sharing would need another privacy model |
+| B-52 | Things of value have the owner's own estimate and are not part of net worth | An estimate must not look like money. An investment is the way to count one |
+| B-53 | A bill shows on Today 7 days before instead of 3 | Asked for in V3-4.5. The number can be changed under Insights, Rules |
+| B-54 | A backup of single areas can only be added, never put in place of everything | It would otherwise delete the areas that are not in it |
+| B-55 | Revision follows the published SM-2 idea with three factors the owner can change | Fixed and explainable |
+| B-56 | Exchange rates are typed by the owner | No paid or outside service, and the rate that was really paid |
 
 ## Known rare case
 

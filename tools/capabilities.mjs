@@ -117,11 +117,13 @@ ADD-03|Lent and borrowed|Who owes you, whom you owe, and part repayments.|lent b
 ADD-04|Balance forecast|Your balance day by day until the next income.|forecast future balance payday|money/forecast
 ADD-05|Import a statement|Reads a CSV statement file, line by line, with your tick.|import csv bank statement file|money/import
 `.trim().split('\n').map(l => { const [id, name, description, keywords, where] = l.split('|'); return { id, name, description, keywords: keywords.split(' '), where }; });
+const V3 = JSON.parse(readFileSync('docs/v3/features.json', 'utf8')).features.map(f => ({ id: f.id, name: f.name, description: f.description, keywords: f.keywords, where: f.where }));
 const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(f => (f.isDirectory() ? walk(join(d, f.name)) : [join(d, f.name)])), files = walk('tests').filter(f => /\.(test|spec)\.ts$/.test(f)).map(f => [f, readFileSync(f, 'utf8')]);
 const kindOf = f => (f.includes('/rules/') ? 'security rules' : f.includes('/e2e/') ? 'browser' : 'unit'), version = JSON.parse(readFileSync('package.json', 'utf8')).version, live = process.env.GITHUB_REF === 'refs/heads/main';
 /** Built-in checks in the app, by capability. */
 const CHECKS = { 'SYS-01': 'signin', 'SYS-04': 'sync', 'SYS-05': 'sync', 'SYS-13': 'storage', 'SYS-06': 'backup', 'SYS-07': 'backup', 'MON-06': 'safe', 'MON-15': 'safe', 'BOD-01': 'foods', 'DAY-15': 'prompts', 'SYS-16': 'search' };
-const out = LIST.map(c => { const how = [...new Set(files.filter(([, t]) => new RegExp(`${c.id.startsWith('ADD') ? '' : 'FR-'}${c.id}\\b`).test(t)).map(([f]) => kindOf(f)))].sort(); return { id: `CAP-${c.id}`, name: c.name, description: c.description, keywords: c.keywords, where: c.where, version, status: how.length ? (live ? 'deployed' : 'tested') : 'planned', how, ...(CHECKS[c.id] ? { check: CHECKS[c.id] } : {}) }; });
+const ALL = [...LIST, ...V3], esc = s => s.replaceAll('.', '\\.');
+const out = ALL.map(c => { const how = [...new Set(files.filter(([, t]) => new RegExp(`${/^(ADD|V3)/.test(c.id) ? '' : 'FR-'}${esc(c.id)}(?![\\d.]*\\d)`).test(t)).map(([f]) => kindOf(f)))].sort(); return { id: `CAP-${c.id}`, name: c.name, description: c.description, keywords: c.keywords, where: c.where, version, status: how.length ? (live ? 'deployed' : 'tested') : 'planned', how, ...(CHECKS[c.id] ? { check: CHECKS[c.id] } : {}) }; });
 const missing = out.filter(c => !c.how.length).map(c => c.id); if (process.argv.includes('--check') && missing.length) { console.error(`No test names: ${missing.join(', ')}`); process.exit(1); }
-if (new Set(out.map(c => c.id)).size !== 111 || out.length !== 111) { console.error(`${out.length} entries instead of 111`); process.exit(1); }
+if (new Set(out.map(c => c.id)).size !== ALL.length || LIST.length !== 111) { console.error(`${LIST.length} entries instead of 111, or an ID twice`); process.exit(1); }
 writeFileSync('public/capabilities.json', JSON.stringify(out, null, 0).replaceAll('},{', '},\n{') + '\n'); console.log(`${out.length} capabilities, ${out.length - missing.length} with tests${missing.length ? `; not yet: ${missing.join(' ')}` : ''}`);

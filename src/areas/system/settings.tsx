@@ -37,7 +37,7 @@ export function Settings() {
   return <><Headline main="Settings." /><div class="cols even">
     <div class="stack"><Card title="Look"><Segmented<Theme> label="Colours" value={theme.value} onValue={setTheme} options={[['device', 'Device'], ['light', 'Light'], ['dark', 'Dark']]} /></Card>
       <Card title="Water"><NumberField label="Glass size" unit="ml" value={g} step={50} min={50} max={2000} onValue={v => { setGlass(v); if (v && v >= 50 && v <= 2000) void setSettings(d => ({ ...d, glassMl: Math.round(v) })); }} hint="The Water button adds this much." /></Card>
-      <AreaEditor /><OwnFields /></div>
+      <AreaEditor /><TodayParts /><OwnFields /></div>
     <div class="stack"><Card title="This device"><div class="stack"><Segmented label="This device is a" showLabel value={kind} onValue={k => chooseDevice(k)} options={KINDS} /><p class="small muted">{kind === 'laptop' ? 'Locks after 2 hours without use and removes your records from this device.' : 'Stays signed in. Your screen lock protects Jarvis.'}</p>
         {!isInstalled() && <InstallHelp />}<Switch label="Single-key shortcuts" detail="On a keyboard. Press ? for the list" value={keysOn.value} onValue={setKeys} /></div></Card>
       <Card title="Sync" aside={<SyncNow />}><div class="stack-s"><p class="small muted">{sync?.lastDone.value ? `Last synced at ${clock(localTime(new Date(sync.lastDone.value)))}` : 'Not synced since Jarvis was opened'}</p><Item href="#/insights/status" icon="activity" title="System" detail="Storage, sync, version" /><Item href="#/sync" icon="cloud-upload" title="Waiting entries" detail={store.attention.value ? `${store.attention.value} need attention` : plural(store.waiting.value, 'entry', 'entries')} />
@@ -53,6 +53,8 @@ export function Settings() {
 const PRIVACY = ['Records are kept in your own Firebase project in Mumbai, behind your Google sign-in. Google holds them under its own terms. Jarvis does not encrypt them separately.', 'Other sites on ritangkar.github.io share this address. A fault in one of them could expose records saved on this device.', 'Backup files are not encrypted.', 'No analytics, ads or trackers.', "GitHub sees that the app's files were opened, as with any website. It gets no records."];
 export const InstallHelp = () => { const ios = /iPhone|iPad|iPod/.test(navigator.userAgent); return <Remind icon="smartphone">{ios ? 'To add Jarvis to your Home Screen: in Safari press Share, then Add to Home Screen.' : 'To install Jarvis: open the browser menu, then Install app or Add to Home screen.'}</Remind>; };
 
+const TODAY: [string, string][] = [['habits', 'Habits'], ['meds', 'Medicines and supplements'], ['checkin', 'Check-in'], ['journal', 'Journal'], ['focus', 'What should I focus on?']];
+function TodayParts() { const off = settings().prefs?.hide ?? []; return <Card title="On Today"><p class="small muted">The plan, the figures and reminders always show.</p>{TODAY.map(([k, n]) => <Switch key={k} label={n} value={!off.includes(k)} onValue={v => void save(setPrefs(p => ({ ...p, hide: v ? off.filter(x => x !== k) : [...off, k] })), v ? `${n}: shown on Today.` : `${n}: hidden on Today. The page stays.`)} />)}</Card>; }
 /** Fields the owner adds to documents, things and projects. Text only, so nothing else can break. */
 function OwnFields() {
   const l = settings().prefs?.fields ?? [], [on, setOn] = useState('document'), [name, setName] = useState('');

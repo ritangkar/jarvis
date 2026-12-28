@@ -49,6 +49,15 @@ Every grey has the same hue. All text reaches 4.5:1 (`tests/unit/contrast.test.t
 
 Number rolls: safe to spend and the four figures. Text and icon swaps: buttons, + turning into ×. Tick: draws itself. Bars burst: a day with every task done. Tilt: the evening card, with a mouse. Pile of cards: reminders beyond the first. Shake: a field with an error. Dissolve: clearing the add box. Shimmer: loading shapes and "syncing" only. Morph: the More menu. Like: favourite foods. Arrow nudge: links. Word by word: the opening.
 
+## Added in version 3
+
+The rules above did not change. New screens use the same tokens, cards, sheets and forms.
+
+- **Life** holds household, travel, people and the timeline; **Learning** and **Insights** stand beside the areas. On the phone they are under More; the dock keeps its four places.
+- Today got one new line, "What should I focus on?". Its parts can be hidden in Settings.
+- `Facts` (a name and its value) replaces long sentences on detail pages. Board and timeline of a project use the bars of the day strip; brick still means "now".
+- "Choose several" is one sheet for every list that has it.
+
 ## Not used, and why
 
 - **Avatars that spread on hover:** Jarvis has one person and no faces.

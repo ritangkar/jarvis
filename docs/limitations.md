@@ -18,6 +18,14 @@
 
 - **Bank statement files:** CSV only. Tried with invented files in the layout of Indian banks, not with a real one. Every line needs the owner's tick; likely doubles are flagged, not removed.
 - **Clock check:** compares with Google only when an entry syncs, so a new start shows "Compared with Google when the next entry syncs" first.
+- **Version 3 on real phones:** tested in Chromium and WebKit with invented records, not on a real phone.
+- **Copies of documents** are limited to 200 KB each and 10 for each record. They are not encrypted separately. A backup file holds them.
+- **Insights** need entries to compare: most need several weeks. They show what happened together, never why.
+- **Categories of household costs** follow the built-in Home and Groceries categories and expenses marked as shared.
+- **Expenses by traveller** are read from names in the notes of expenses.
+- **Google's own figures** for reads and storage can't be read by the app. The System page shows counts and estimates made on the device.
+- **The print button** uses the browser's own print page. On an iPhone "Copy" is the easier way.
+- **Changes from another device** can be compared under Insights, System. Two people can't share a list or a chore.
 
 ## Ideas for later
 

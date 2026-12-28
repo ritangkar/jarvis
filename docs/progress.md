@@ -30,6 +30,23 @@ None known.
 
 New design on every screen, the day strip, Add or find, evening card, opening, sheets that swipe, icon and preview image. Security rules and stored data did not change.
 
+## Version 3.0.0 (on `build`, waiting for the owner)
+
+Asked for on 28 December 2026. 59 parts, listed with their tests in `docs/v3/features.json` and `docs/completion-report.json`. The assessment made before building is `docs/v3/ASSESSMENT.md`.
+
+| Part | State |
+|---|---|
+| Foundations: 14 record types, new fields, rules, shared parts | Done |
+| Insights, focus, timeline, rules | Done |
+| Money: calendar, runway, projections, comparison, tax papers, things of value, commitments, what if, currencies | Done |
+| Health: medicines, papers, timeline, check-ups, trends, progress, recovery, symptoms, visit page | Done |
+| Household and travel | Done |
+| Learning, people, projects | Done |
+| Vault, reviews, earlier years | Done |
+| Search, quality, changes, own fields, several at once, backup in parts, system | Done |
+
 ## Next action
 
-Nothing is open. The owner said "Everything works" about 2.0.0 on 28 December 2026. Fix what they find on `build`; ask before the next merge to `main`.
+1. The owner publishes the new security rules (`firebase/firestore.rules.template` with their own user ID). They accept everything the old ones did, so version 2.0.0 keeps working.
+2. `node tools/rules-first.mjs --published`, commit, push to `build`.
+3. Merge to `main`, check the live version, `node tools/report.mjs --released <commit>`.

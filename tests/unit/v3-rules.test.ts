@@ -1,14 +1,15 @@
 // The calculations of 3.0, each with a case worked out by hand.
 import { describe, expect, test } from 'vitest';
-import type { CardData, DayData, HabitData, TaskData, TxnData } from '../../src/data/schema.gen';
+import type { CardData, DayData, HabitData, TaskData } from '../../src/data/schema.gen';
 import { commitments, emi, mean, median, monthsBefore, pace, project, runway, sayMonths, toRupees, whatIf, yearly } from '../../src/rules/ahead';
-import { entries, type Book, type R } from '../../src/rules/book';
+import type { R } from '../../src/rules/book';
 import { focus, freeMinutes, type FocusInput, type FocusTask } from '../../src/rules/focus';
-import { findingId, rulesOf, runRules, stdId, TEMPLATES, type Ctx } from '../../src/rules/insight';
+import { findingId, rulesOf, runRules, stdId, TEMPLATES } from '../../src/rules/insight';
 import { check, type QRec } from '../../src/rules/quality';
 import { isDue, nextGap, practice, queue, revise, strength } from '../../src/rules/revise';
 import { dueState, nextDue, step } from '../../src/rules/upkeep';
 import { addDays } from '../../src/rules/dates';
+import { ctx, empty, run, T, txn } from './v3-kit';
 
 const rs = (n: number): number => n * 100;
 describe('V3-5.2 runway', () => {
@@ -54,11 +55,6 @@ test('V3-7.3 V3-6.4 the next service or check-up', () => {
 });
 
 // ---------- rules ----------
-const T = '2027-02-18', empty: Book = { accounts: [], txns: [], bills: [], plans: [], goals: [], allocations: [], debts: [], assets: [], valuations: [] }; // a Thursday
-const txn = (id: string, day: string, amount: number, o: Partial<TxnData> = {}): R<TxnData> => ({ id, day, createdAt: 1, data: { kind: 'expense', amount: rs(amount), from: 'a', category: 'category_food', note: 'food', ...o } });
-const cats = ['food', 'home', 'fun'].map(n => ({ id: `category_${n}`, data: { name: n[0]!.toUpperCase() + n.slice(1) } }));
-const ctx = (o: Partial<Ctx> & { txns?: R<TxnData>[] } = {}): Ctx => { const { txns = [], ...rest } = o, book = { ...empty, ...o.book, txns }; return { today: T, money: entries(book), cats, budgets: [], checks: [], days: new Map(), sessions: [], habits: [], habitDays: () => new Set(), plan: { tasks: [], series: [], appointments: [] }, tasks: [], projects: [], documents: [], items: [], upkeep: [], medicines: [], cards: [], paths: [], trips: [], measures: [], ...rest, book }; };
-const run = (id: string, c: Ctx, w?: Record<string, number>) => runRules(rulesOf(w ? [{ id: stdId(id), data: { template: id, on: true, with: w } }] : []).filter(r => r.template.id === id), c);
 describe('V3-4.1 V3-4.4 V3-4.5 rules', () => {
   test('V3-4.5 every rule is complete, says nothing without records, and names no unknown', () => {
     expect(new Set(TEMPLATES.map(t => t.id)).size).toBe(TEMPLATES.length); expect(runRules(rulesOf([]), ctx())).toEqual([]);
