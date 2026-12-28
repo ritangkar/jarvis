@@ -11,7 +11,7 @@ Done by the owner, with the set-up guide. No secret is ever typed into Jarvis, t
 | Return address of the installed app, `https://ritangkar.github.io/jarvis/` | Done | Google opens its sign-in page |
 | Return address of the browser window, `https://PROJECT-ID.firebaseapp.com/__/auth/handler` | Done | Google opens its sign-in page |
 | Part C: security rules with the owner's ID published | Done, says the owner | The test page says "Connected" only when the rules let the owner in |
-| Google sign-in tried on Android, iPhone and laptop | Works on laptop and mobile, says the owner. Which phones, and from the icon, still to be confirmed | |
+| Google sign-in tried on Android, iPhone and laptop | Works on the laptop and on the iPhone from its icon, says the owner | |
 
 The workflow job "Live page and real settings" repeats these checks on every push to `build`.
 

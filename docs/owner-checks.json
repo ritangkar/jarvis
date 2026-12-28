@@ -1,7 +1,20 @@
 {
-  "note": "Only what the owner said, 28 December 2026: 'everything done. working on laptop and mobile'. Which phones, and whether from the icon, is still to be confirmed.",
-  "requirements": ["FR-SYS-01"],
-  "devices": [{ "device": "Laptop", "context": "browser", "result": "Google sign-in works on the test page" }],
+  "note": "Only what the owner said, 28 December 2026: 'everything done. working on laptop and mobile', then 'Icon works, release it'. Tried with the sign-in test page, before the full app was live.",
+  "requirements": [
+    "FR-SYS-01"
+  ],
+  "devices": [
+    {
+      "device": "Laptop",
+      "context": "browser",
+      "result": "Google sign-in works on the test page"
+    },
+    {
+      "device": "iPhone",
+      "context": "installed",
+      "result": "Google sign-in works from the Home Screen icon, on the test page"
+    }
+  ],
   "rulesPublished": true,
   "spark": true
 }
