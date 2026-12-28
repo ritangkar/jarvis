@@ -150,3 +150,13 @@ Found by the privacy test and fixed: a sheet opened by an address stayed open ov
 | Goals in deposits and funds, corrections, deleting with and without entries, undo, the bin, value between investments | Tested with limitations: Chromium and invented records | V4.1 |
 | Edit and Delete on things, projects, books, paths, documents, trips and contacts | Tested with limitations: the same | V4.1 |
 | All 218 browser tests, both themes | Tested with limitations: a stand-in for Google, no real phone | all |
+
+## Version 4.2.0, 28 December 2026 (cloud container and GitHub)
+
+| Test | Result | Part |
+|---|---|---|
+| Unit tests: 287 | Tested successfully | all |
+| 230 browser tests, in Chromium and in WebKit on GitHub | Tested with limitations: a stand-in for Google, no real phone | all |
+| 128 screens at 320, 339, 390, 768, 1280 and 1440 px, both themes; text at twice the size on a phone | Tested with limitations: Chromium | V4.2 |
+| Tests of 1.0 to 4.1 | Many were changed because labels and places changed on purpose; none was removed | all |
+| Real phones, the owner's own records, the update of an installed app to 4.2.0 | Not tested | all |
