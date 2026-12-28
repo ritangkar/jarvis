@@ -44,7 +44,7 @@ export const KINDS: { [T in RecType]: Kind } = {
 export const titleOf = (r: AnyRec): string => { try { return KINDS[r.type].title(r.data as never, r.day) || KINDS[r.type].name; } catch { return KINDS[r.type].name; } };
 export const hrefOf = (r: AnyRec): string | null => { const h = KINDS[r.type].href; return h ? `#/${h(r.id, r.data as never, r.day)}` : null; };
 /** The second line: kind and date. */
-export const detailOf = (r: AnyRec): string => [KINDS[r.type].name, r.day && r.type !== 'day' ? dateMid(r.day) : ''].filter(Boolean).join(' · ');
+export const detailOf = (r: AnyRec): string => [KINDS[r.type].name, r.day && r.type !== 'day' ? dateMid(r.day) : ''].filter(Boolean).join(', ');
 
 const FIELD: Record<string, string> = { weightG: 'Weight', everyday: 'Everyday account', opening: 'Opening balance', openingDate: 'Opening date', dayOfMonth: 'Day of the month', labRange: 'Lab range', doseText: 'Dose as written', b64: 'Picture', kcal: 'kcal', from: 'From', rateBp: 'Interest rate', fx: 'Paid in another currency', refNo: 'Reference', fy: 'Financial year', qty: 'How much', min: 'Keep at least', who: 'Who', extra: 'Own fields', with: 'Numbers' };
 export const fieldName = (f: string): string => FIELD[f] ?? f.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase()).toLowerCase().replace(/^./, c => c.toUpperCase());

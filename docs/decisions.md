@@ -76,3 +76,8 @@ Handoff `JRV-A1-20261228-001`, package `JRV-A2-20261228-001`. Decisions from the
 ## Known rare case
 
 If a phone sends a tap, loses the answer, and the same tap is undone on another device before the first phone tries again, the tap may return once. It can be removed by hand.
+
+## The interface refresh (branch `ui-refresh`)
+
+`DESIGN.md` is the authority for the interface from here on. Older design notes in this file and under `docs/v2` to `docs/v4` stay as history. What changed and why is in `docs/ui-refresh.md`.
+

@@ -10,15 +10,15 @@ import { rulesOf } from '../../rules/insight';
 import { letterDue, letterOf } from '../views/letter';
 import { backupDue } from '../system/backup-due';
 import { settings } from '../shared/settings';
-import { emisToBill, unpaidBills } from '../../rules/book';
+import { emisToBill, type DueItem } from '../../rules/book';
 import { openEmi, openIncomeDue, openPay } from '../money/forms';
 import { store } from '../../app/boot';
 import { dayOf } from '../shared/day';
 import { hasCheckin, openCheckin } from '../body/checkin';
-import { accounts, book, checkDue, view } from '../money/service';
-export interface HomePrompt extends Prompt { icon: IconName; text: string; action: VNode }
+import { accounts, book, checkDue, duesUntil, view } from '../money/service';
+export interface HomePrompt extends Prompt { icon: IconName; text: string; action: VNode; /** Shown grouped by its day, as a row that can be ticked. */ due?: DueItem }
 /** How early a bill shows is a rule the owner can change (Insights, Rules). Switched off, only late ones show. */
-function billDays(): number { const r = store.find('rule', 'rule_std_bill-soon'); return !r || r.deletedAt !== null ? 7 : r.data.on ? r.data.with?.days ?? 7 : -1; }
+export function billDays(): number { const r = store.find('rule', 'rule_std_bill-soon'); return !r || r.deletedAt !== null ? 7 : r.data.on ? r.data.with?.days ?? 7 : -1; }
 /** What a rule noticed and should be on Today. Bills and papers have their own cards already. */
 function noticed(day: string): HomePrompt[] {
   const acts = new Map(rulesOf(store.all('rule')).map(r => [r.id, r]));
@@ -27,7 +27,7 @@ function noticed(day: string): HomePrompt[] {
 }
 function money(day: string): HomePrompt[] {
   if (!accounts().length) return []; const b = book(), v = view(day), out: HomePrompt[] = [];
-  for (const d of unpaidBills(b, addDays(day, billDays()))) { const late = d.due < day; out.push({ key: `bill:${d.id}:${d.due}:${late ? 'late' : 'soon'}`, order: late ? 2 : 4, date: d.due, icon: 'receipt-indian-rupee', text: late ? `${d.name} was due on ${dateMonth(d.due)}. ${rupees(d.amount)}.` : `${d.name} is due ${d.due === day ? 'today' : `on ${dateMid(d.due)}`}. ${rupees(d.amount)}.`, action: <Button small onClick={() => openPay(d)}>Mark paid</Button> }); }
+  for (const d of duesUntil(addDays(day, billDays()))) { const late = d.due < day; out.push({ key: `bill:${d.id}:${d.due}:${late ? 'late' : 'soon'}`, order: late ? 2 : 4, date: d.due, icon: 'receipt-indian-rupee', due: d, text: late ? `${d.name} was due on ${dateMonth(d.due)}. ${rupees(d.amount)}.` : `${d.name} is due ${d.due === day ? 'today' : `on ${dateMid(d.due)}`}. ${rupees(d.amount)}.`, action: <Button small onClick={() => openPay(d)}>Mark paid</Button> }); }
   if (v.safe.state === 'incomeDue') out.push({ key: `income:${v.next}`, order: 3, icon: 'banknote', text: 'Has your income arrived?', action: <Button small onClick={openIncomeDue}>Answer</Button> });
   for (const e of emisToBill(b, day)) out.push({ key: `emi:${e.id}:${e.due}`, order: 5, date: e.due, icon: 'credit-card', text: `Was the EMI for ${e.name} billed on ${dateMid(e.due)}?`, action: <Button small onClick={() => openEmi(e)}>Yes, billed</Button> });
   if (checkDue(day)) out.push({ key: `check:${weekStart(day)}`, order: 6, icon: 'scale', text: 'Time to compare your balances with the real ones.', action: <a class="btn small" href="#/money/check">Check balances</a> });

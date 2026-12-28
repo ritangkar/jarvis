@@ -1,6 +1,7 @@
+import { AddHere } from '../shared/parts';
 // Habits: list, one habit, form (FR-HAB-01 to FR-HAB-03).
 import { useState } from 'preact/hooks';
-import { Button, Card, DateField, Empty, HabitRow, Headline, Item, Loading, NumberField, Ring, Segmented, Select, Sheet, TextField, Tile, COLOURS } from '../../design/ui';
+import { Button, Card, DateField, Empty, HabitRow, Headline, Item, Loading, NumberField, Segmented, Select, Sheet, TextField, Tile, COLOURS, Period } from '../../design/ui';
 import { Icon, type IconName } from '../../design/icon';
 import type { HabitData } from '../../data/schema.gen';
 import type { Pause } from '../../data/shapes';
@@ -33,21 +34,21 @@ export function Habits({ parts }: { parts: string[] }) {
   const ready = useTypes(['habit', 'day', 'settings', 'goal']), [filter, setFilter] = useState<'all' | 'todo' | 'done'>('all'); if (!ready) return <Loading />; if (parts[0]) return <OneHabit id={parts[0]} />;
   const t = today.value, m = doneDays(), all = habits(), old = habits(true), c = habitCount(t), show = all.filter(h => { const s = m.get(h.id) ?? NONE; return filter === 'all' || (filter === 'done' ? s.has(t) : !s.has(t) && dueToday(ruleOf(h.data), s, t)); });
   const groups = [...areas().map(a => [a.id, a.name]), ['', 'Other']] as [string, string][], known = new Set(areas().map(a => a.id));
-  return <><Headline date="Habits" main={!all.length ? 'No habits yet.' : c.all ? `${c.done ? sentence(count(c.done)) : 'None'} of ${count(c.all)} done today.` : 'Nothing is due today.'} actions={<HeadActions />} /><AreaNav />
-    {all.length > 0 && <Card><div class="rowx between wrap"><div class="rowx"><Ring value={c.all ? c.done / c.all : null} size={56} /><span>{c.done} of {c.all} today</span></div><div class="grow filters"><Segmented label="Show" value={filter} onValue={setFilter} options={[['all', 'All'], ['todo', 'To do'], ['done', 'Done']]} /></div></div></Card>}
+  return <><Headline date="Habits" main={!all.length ? '' : c.all ? `${c.done ? sentence(count(c.done)) : 'None'} of ${count(c.all)} done today.` : 'Nothing is due today.'} actions={<HeadActions />} /><AreaNav />
+    {all.length > 0 ? <div class="filters"><Segmented label="Show" value={filter} onValue={setFilter} options={[['all', 'All'], ['todo', 'To do'], ['done', 'Done']]} /></div> : <Card><p>A habit is something small you want to do again and again. Tick it here or on Today, and see how many days in a row.</p><p class="small muted foot">Some to start with. Press one to change it before it is added.</p><div class="chips foot">{STARTERS.map(([n, icon, area]) => <button type="button" class="chip" key={n} onClick={() => openSheet(() => <HabitForm start={{ name: n, icon, area }} />)}><Icon name={icon} small />{n}</button>)}</div></Card>}
     <div class="cols even gap">{groups.map(([id, name]) => { const l = show.filter(h => (id ? h.data.area === id : !known.has(h.data.area))); return l.length > 0 && <Card title={name} key={id}><div class="rows">{l.map(h => <div key={h.id}><HabitLine h={h} done={m.get(h.id) ?? NONE} /><a class="link past" href={href(`habits/${h.id}`)}><span>History<span class="vh"> of {h.data.name}</span></span></a></div>)}</div></Card>; })}</div>
     {all.length > 0 && !show.length && <Empty>{filter === 'done' ? 'Nothing is done yet today.' : 'Nothing is left for today.'}</Empty>}
-    <div class="gap"><Button kind={all.length ? 'soft' : 'main'} icon="plus" onClick={() => openHabit()}>Add a habit</Button></div>
+    <AddHere items={[{ label: 'Add a habit', run: () => openHabit() }]} empty={!all.length} />
     {old.length > 0 && <div class="gap"><Card title="Archived"><div class="rows">{old.map(h => <Item key={h.id} href={href(`habits/${h.id}`)} icon={iconOf(h.data)} title={h.data.name} detail="History kept" />)}</div></Card></div>}</>;
 }
 function OneHabit({ id }: { id: string }) {
   const h = store.find('habit', id), t = today.value, [month, setMonth] = useState(monthOf(t)); if (!h || h.deletedAt !== null) return <><Headline main="Not found." /><Empty action={<Button onClick={() => back('habits')}>Go back</Button>}>This habit is not here any more.</Empty></>;
   const done = doneDays().get(id) ?? NONE, r = ruleOf(h.data), now = streak(r, done, t), best = bestStreak(r, done, t), paused = pausedOn(h.data.pauses, t), u = (s: typeof now): string => plural(s.n, s.unit), grid = monthGrid(month), inMonth = grid.filter(d => monthOf(d) === month && done.has(d)).length;
   const edit = (change: (d: HabitData) => HabitData, said: string): void => void save(store.edit('habit', id, change), said);
-  return <><Headline date={<><a href={href('habits')}>Habits</a><span>{areaName(h.data.area)}</span>{store.find('goal', h.data.goalId) && <a href={href(`mind/goals/${h.data.goalId}`)}>{store.find('goal', h.data.goalId)!.data.title}</a>}</>} main={`${h.data.name}.`} second={paused ? 'Paused.' : now.n ? `${u(now)} in a row.` : undefined} />
+  return <><Headline back={{ href: href('habits'), name: 'Habits' }} date={h.data.name} main={[areaName(h.data.area), store.find('goal', h.data.goalId)?.data.title].filter(Boolean).join(', ')} second={paused ? 'Paused.' : now.n ? `${u(now)} in a row.` : undefined} actions={<HeadActions />} />
     <div class="cols even"><Card title="Streaks"><div class="rowx"><Tile icon={iconOf(h.data)} colour={COLOURS[1]} /><div><p class="strong">Now: {u(now)}</p><p class="muted small">Best: {u(best)}</p></div></div><p class="small muted">{h.data.cadence === 'daily' ? 'Every day.' : `${plural(h.data.target, 'time')} a week. Rest days never break a streak.`} Since {dateYear(h.data.start)}.</p>
         {(h.data.pauses ?? []).length > 0 && <ul class="small gap">{h.data.pauses!.map(p => <li>Paused from {dateYear(p.from)} {p.to ? `to ${dateYear(p.to)}` : 'until you start again'}</li>)}</ul>}</Card>
-      <Card title={monthLong(month)} aside={`${inMonth} done`}><div class="rowx between"><Button small icon="chevron-left" onClick={() => setMonth(monthOf(addMonths(`${month}-01`, -1)))}>Earlier</Button><Button small disabled={month >= monthOf(t)} onClick={() => setMonth(monthOf(addMonths(`${month}-01`, 1)))}>Later</Button></div>
+      <Card title="History" aside={`${inMonth} done`}><Period label={monthLong(month)} onBack={() => setMonth(monthOf(addMonths(`${month}-01`, -1)))} onNext={month >= monthOf(t) ? null : () => setMonth(monthOf(addMonths(`${month}-01`, 1)))} now={month === monthOf(t) ? null : { name: 'This month', go: () => setMonth(monthOf(t)) }} />
         <div class="mgrid" role="group" aria-label={`${h.data.name} in ${monthLong(month)}`}>{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => <span aria-hidden="true">{d}</span>)}{grid.map(d => (monthOf(d) !== month ? <span /> : <button type="button" key={d} disabled={d > t || (d < FIRST_DAY && d !== t)} aria-pressed={done.has(d)} aria-label={`${dateMid(d)}: ${done.has(d) ? 'done' : pausedOn(h.data.pauses, d) ? 'paused' : 'not done'}`} class={`${done.has(d) ? 'on' : ''} ${pausedOn(h.data.pauses, d) ? 'rest' : ''} ${d === t ? 'is-today' : ''}`} onClick={() => void mark(h, d, !done.has(d))}>{+d.slice(8)}</button>))}</div><p class="tiny muted">Press a day to correct it.</p></Card>
       <Card title="Change"><div class="stack-s"><Button icon="pen-line" onClick={() => openHabit(h)}>Edit</Button>
         {paused ? <Button icon="play" onClick={() => edit(d => ({ ...d, pauses: d.pauses!.map(p => (pausedOn([p], t) ? { ...p, to: addDays(t, -1) } : p)).filter(p => p.to === null || p.to >= p.from) }), 'Started again.')}>Start again</Button> : <Button icon="pause" onClick={() => openSheet(() => <PauseForm h={h} />)}>Pause</Button>}
@@ -61,8 +62,9 @@ function PauseForm({ h }: { h: Habit }) {
 }
 interface F { name: string; icon: IconName; area: string; cadence: 'daily' | 'weekly'; target: number | null; start: string | null; goalId: string }
 export const openHabit = (h?: Habit): void => openSheet(() => <HabitForm h={h} />);
-function HabitForm({ h }: { h?: Habit }) {
-  const form = useForm<F>(h ? { name: h.data.name, icon: iconOf(h.data), area: h.data.area, cadence: h.data.cadence as 'daily', target: h.data.target, start: h.data.start, goalId: h.data.goalId ?? '' } : { name: '', icon: 'repeat', area: areas()[0]?.id ?? '', cadence: 'daily', target: 3, start: today.value, goalId: '' }, h ? undefined : 'new-habit'), { v: f, set } = form, [err, setErr] = useState<string | null>(null); if (!form.ready) return null;
+const STARTERS: [string, IconName, string][] = [['Walk 20 minutes', 'footprints', 'health'], ['Read 10 pages', 'book-open', 'mind'], ['Sleep before 11', 'bed', 'health']];
+function HabitForm({ h, start }: { h?: Habit; start?: { name: string; icon: IconName; area: string } }) {
+  const form = useForm<F>(h ? { name: h.data.name, icon: iconOf(h.data), area: h.data.area, cadence: h.data.cadence as 'daily', target: h.data.target, start: h.data.start, goalId: h.data.goalId ?? '' } : { name: start?.name ?? '', icon: start?.icon ?? 'repeat', area: areas().find(a => a.id === start?.area)?.id ?? areas()[0]?.id ?? '', cadence: 'daily', target: 3, start: today.value, goalId: '' }, h || start ? undefined : 'new-habit'), { v: f, set } = form, [err, setErr] = useState<string | null>(null); if (!form.ready) return null;
   const close = (): void => { form.clear(); closeSheet(); };
   const submit = async (): Promise<void> => {
     const weekly = f.cadence === 'weekly'; if (!f.name.trim()) { setErr('Give the habit a name.'); return; } if (weekly && !(f.target && f.target >= 1 && f.target <= 7)) { setErr('Choose 1 to 7 times a week.'); return; }

@@ -24,6 +24,11 @@
       "id": "V4.1",
       "name": "Correcting and deleting, goals in investments",
       "description": "Edit and delete on every record; goal money in funds and deposits; value moved between investments"
+    },
+    {
+      "id": "V4.2",
+      "name": "Interface refresh",
+      "description": "One design system, bills and safe to spend said the same way everywhere, sections as indexes, sidebar and phone layouts"
     }
   ]
 }

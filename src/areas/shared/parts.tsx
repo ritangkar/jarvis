@@ -1,7 +1,8 @@
 // Parts several areas share: attachments, tags, short lists, related records, other currencies, texts to copy, choosing several at once.
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
-import { AmountField, Button, DateField, Err, Field, IconButton, Item, Loading, NumberField, Picker, Select, Sheet, TextField, TickRow, toast } from '../../design/ui';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { pageAdd, type AddRow } from '../../app/add';
+import { AmountField, Button, DateField, Err, Field, IconButton, Item, Loading, NumberField, Picker, Select, Sheet, TextField, TickRow, toast, Menu } from '../../design/ui';
 import { Icon } from '../../design/icon';
 import type { AnyRec, Rec } from '../../data/db';
 import { TYPES, type RecType } from '../../data/schema.gen';
@@ -12,7 +13,7 @@ import { go } from '../../app/router';
 import { CURRENCIES, toRupees } from '../../rules/ahead';
 import { group, plural, rupees } from '../../rules/format';
 import { MAX_BYTES, smallCopy } from '../views/picture';
-import { save, sayError } from './data';
+import { save, sayError, settled } from './data';
 import { detailOf, hrefOf, KINDS, titleOf } from './names';
 import { closeSheet, openSheet } from './sheets';
 import { setSettings, settings } from './settings';
@@ -73,7 +74,7 @@ export function FxField({ value, onValue, last }: { value: Fx | undefined; onVal
   const [cur, setCur] = useState(value?.currency ?? ''), [amount, setAmount] = useState<number | null>(value ? value.amount / 100 : null), [rate, setRate] = useState<number | null>(value?.rate ?? null), [src, setSrc] = useState(value?.source ?? '');
   const out = (c: string, a: number | null, r: number | null, s: string): void => { if (!c) { onValue(undefined, null); return; } if (a && r && a > 0 && r > 0) { const fx: Fx = { amount: Math.round(a * 100), currency: c, rate: r, ...(s.trim() ? { source: s.trim() } : {}) }; onValue(fx, toRupees(fx)); } };
   return <div class="stack-s"><Select label="Paid in another currency" none="No, in rupees" value={cur} onValue={c => { const r = rate ?? (c === last?.currency ? last.rate ?? null : null); setCur(c); setRate(r); out(c, amount, r, src); }} options={[...new Set([...(last?.currency ? [last.currency] : []), ...CURRENCIES])].map(c => [c, c])} />
-    {cur && <><div class="g2"><NumberField label={`Amount in ${cur}`} min={0} value={amount} onValue={v => { setAmount(v); out(cur, v, rate, src); }} /><NumberField label={`Rupees for 1 ${cur}`} min={0} step={0.5} value={rate} onValue={v => { setRate(v); out(cur, amount, v, src); }} /></div><TextField label="Where the rate is from (optional)" value={src} placeholder="Card statement, exchange counter" onValue={s => { setSrc(s); out(cur, amount, rate, s); }} /><p class="hint" role="status">{amount && rate ? `Counts as ${rupees(Math.round(amount * 100 * rate))}.` : 'Type the amount and the rate you paid.'}</p></>}</div>;
+    {cur && <><div class="g2"><NumberField label={`Amount in ${cur}`} min={0} value={amount} onValue={v => { setAmount(v); out(cur, v, rate, src); }} /><NumberField label={`Rupees for 1 ${cur}`} min={0} step={0.5} value={rate} onValue={v => { setRate(v); out(cur, amount, v, src); }} /></div><TextField label="Where the rate is from (optional)" value={src} placeholder="For example: Card statement, exchange counter" onValue={s => { setSrc(s); out(cur, amount, rate, s); }} /><p class="hint" role="status">{amount && rate ? `Counts as ${rupees(Math.round(amount * 100 * rate))}.` : 'Type the amount and the rate you paid.'}</p></>}</div>;
 }
 
 // ---------- texts to take away ----------
@@ -105,7 +106,18 @@ function Bulk({ title, rows, acts }: { title: string; rows: BulkRow[]; acts: Bul
 }
 export { AmountField };
 /** Beside every "Edit" on a record's own page. It goes to the bin at once, and Undo brings it back. */
+/** Edit and Delete of a record in a list, behind one button. */
+export function RecordMenu({ id, name, edit, to }: { id: string; name: string; edit: () => void; to?: string }) {
+  return <Menu small label={`More for ${name}`} items={[{ label: 'Edit', onClick: edit }, { label: 'Delete', danger: true, onClick: () => void save(store.remove(id), `${name} moved to the bin.`).then(d => { if (d && to) go(to); }) }]} />;
+}
 export function RemoveButton({ id, to, small }: { id: string; to?: string; small?: boolean }) {
   const drop = (): void => { const r = (Object.keys(TYPES) as RecType[]).flatMap(t => store.withBin(t) as AnyRec[]).find(x => x.id === id); void save(store.remove(id), `${r ? titleOf(r) : 'It'} moved to the bin.`).then(d => { if (d && to) go(to); }); };
   return <Button small={small} icon="trash-2" kind="danger" onClick={drop}>Delete</Button>;
+}
+/** Tells the + what belongs on this page. With nothing here yet it also shows as a quiet button. */
+export function AddHere({ items, empty }: { items: AddRow[]; empty?: boolean }) {
+  const last = useRef(items); last.current = items; const names = items.map(i => i.label).join();
+  useLayoutEffect(() => { const mine = items.map((x, n) => ({ ...x, run: () => last.current[n]?.run() })); pageAdd.value = mine; return () => { if (pageAdd.value === mine) pageAdd.value = []; }; }, [names]);
+  // Before the first sync of this start nobody knows whether the page is really empty.
+  return empty && settled() ? <div class="actions start">{items.map(i => <Button key={i.label} icon={i.icon ?? 'plus'} onClick={i.run}>{i.label}</Button>)}</div> : null;
 }

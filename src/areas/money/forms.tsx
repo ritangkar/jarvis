@@ -61,10 +61,10 @@ function Add({ preset }: { preset: Partial<F> }) {
   return <Sheet title="Add money" dirty={form.dirty} onClose={close} footer={<div ref={save} class="grow"><Button kind="main" wide onClick={() => void submit()}>Save</Button></div>}>
     <Segmented label="Kind" value={f.kind} onValue={kind => { set({ kind }); setErr(null); }} options={[['expense', 'Expense'], ['income', 'Income'], ['transfer', 'Transfer'], ['refund', 'Refund']]} />
     {form.restored && <p class="small muted" role="status">This is what you were typing last time.</p>}
-    {f.kind === 'expense' && <TextField label="What was it?" auto placeholder="coffee 150" value={f.line} onValue={typed} hint="Type it in one line. Check the card below, then save." onEnter={() => { if (!f.amount) { setErr('How much was it?'); document.querySelector<HTMLInputElement>('dialog .money .in')?.focus(); } else save.current?.querySelector('button')?.focus(); }} />}
+    {f.kind === 'expense' && <TextField label="What was it?" auto placeholder="For example: coffee 150" value={f.line} onValue={typed} hint="Type it in one line. Check the card below, then save." onEnter={() => { if (!f.amount) { setErr('How much was it?'); document.querySelector<HTMLInputElement>('dialog .money .in')?.focus(); } else save.current?.querySelector('button')?.focus(); }} />}
     {f.kind === 'expense' && !f.line && <QuickExpenses onDone={close} />}
     <div class={f.kind === 'expense' ? 'confirm' : 'stack'}><AmountField need label="Amount" value={f.amount} onValue={amount => pick({ amount })} error={err === 'How much was it?' ? err : null} auto={f.kind !== 'expense'} />
-      <TextField label={f.kind === 'income' ? 'From' : 'Note'} value={f.note} onValue={note => pick({ note })} placeholder={f.kind === 'income' ? 'Salary' : undefined} />
+      <TextField label={f.kind === 'income' ? 'From' : 'Note'} value={f.note} onValue={note => pick({ note })} placeholder={f.kind === 'income' ? 'For example: Salary' : undefined} />
       {spend && <CategorySelect value={f.category} onValue={category => pick({ category })} />}
       <AccountSelect label={f.kind === 'expense' ? 'Paid from' : f.kind === 'transfer' ? 'From' : 'Into'} value={f.account} onValue={account => pick({ account })} />
       {f.kind === 'transfer' && <AccountSelect label="To" value={f.to} not={f.account} onValue={to => pick({ to })} hint="Paying a card is a transfer to it. It is not spending again." />}
@@ -118,10 +118,10 @@ function AccountForm({ id }: { id?: string }) {
     await go([{ put: { type: 'account', id: key, data } }, ...(f.isDefault ? defaultOps(key) : [])], id ? 'Saved.' : `${data.name} added.`, setErr, close);
   };
   return <Sheet title={id ? 'Edit account' : 'New account'} dirty={form.dirty} onClose={close} footer={<SaveBar label={id ? 'Save' : 'Add'} onSave={() => void save()} />}>
-    <Select label="Type" value={f.type} onValue={type => set({ type, everyday: type !== 'savings' && type !== 'card' })} options={Object.entries(TYPE_NAMES)} /><TextField need label="Name" auto value={f.name} onValue={name => { set({ name }); setErr(null); }} placeholder={card ? 'Blue card' : 'Main bank'} hint="Don't enter card numbers, PINs or passwords." />
+    <Select label="Type" value={f.type} onValue={type => set({ type, everyday: type !== 'savings' && type !== 'card' })} options={Object.entries(TYPE_NAMES)} /><TextField need label="Name" auto value={f.name} onValue={name => { set({ name }); setErr(null); }} placeholder={card ? 'For example: Blue card' : 'For example: Main bank'} />
     <AmountField label={card ? 'You owe now' : 'Balance now'} value={f.opening} onValue={opening => { set({ opening }); setErr(null); }} hint={card ? 'All unpaid dues on this card.' : 'As your bank or purse shows it.'} signed /><DateField label="As of" past today={today.value} value={f.day} onValue={day => day && set({ day })} hint="Entries before this day are already in the balance." />
     {card && <div class="g2"><NumberField label="Statement day" min={1} max={31} value={f.statementDay} onValue={statementDay => set({ statementDay })} /><NumberField label="Payment due day" min={1} max={31} value={f.dueDay} onValue={dueDay => set({ dueDay })} /></div>}
-    {!card && <Switch label="Everyday account" detail="Its balance counts towards safe to spend" value={f.everyday} onValue={everyday => set({ everyday })} />}<Switch label="Use this one unless I choose another" value={f.isDefault} onValue={isDefault => set({ isDefault })} />{err && <Err>{err}</Err>}</Sheet>;
+    {!card && <Switch label="Everyday account" detail="Its balance counts towards safe to spend" value={f.everyday} onValue={everyday => set({ everyday })} />}<Switch label="Use this one unless I choose another" value={f.isDefault} onValue={isDefault => set({ isDefault })} /><Remind>Don't enter card numbers, PINs or passwords. A short name is enough.</Remind>{err && <Err>{err}</Err>}</Sheet>;
 }
 export const openIncomePlan = (id?: string): void => openSheet(() => <PlanForm id={id} />);
 function PlanForm({ id }: { id?: string }) {

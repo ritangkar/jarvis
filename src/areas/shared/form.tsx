@@ -1,7 +1,7 @@
 // Parts of forms: a draft that survives closing the app, links, and the mic.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Button, Err, IconButton, Remind, Sheet } from '../../design/ui';
+import { Button, Err, IconButton, Remind, Sheet, NumberField } from '../../design/ui';
 import { Icon } from '../../design/icon';
 import type { Link } from '../../data/shapes';
 import { isDrive, isHttps } from '../../data/validate';
@@ -35,7 +35,8 @@ export const LinkList = ({ links }: { links?: Link[] }) => (links?.length ? <ul 
 // ---------- mic (FR-SYS-12): only in tasks, brain dump and private notes ----------
 interface Speech { lang: string; interimResults: boolean; start(): void; stop(): void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: ((e: { error: string }) => void) | null; onend: (() => void) | null }
 const Engine = (): (new () => Speech) | undefined => { const w = window as unknown as Record<string, new () => Speech>; return w.SpeechRecognition ?? w.webkitSpeechRecognition; };
-export function MicButton({ onText, reminder }: { onText: (t: string) => void; reminder?: boolean }) {
+/** inside = an icon at the end of a field. */
+export function MicButton({ onText, reminder, inside }: { onText: (t: string) => void; reminder?: boolean; inside?: boolean }) {
   const [on, setOn] = useState(false), [notice, setNotice] = useState(false), [off, setOff] = useState(() => !Engine() || readLocal<boolean>('micBroken') === true), [said, setSaid] = useState(''), rec = useRef<Speech | null>(null);
   useEffect(() => () => rec.current?.stop(), []);
   const start = (): void => {
@@ -46,7 +47,13 @@ export function MicButton({ onText, reminder }: { onText: (t: string) => void; r
     try { setSaid(''); r.start(); setOn(true); } catch { writeLocal('micBroken', true); setOff(true); setSaid("Dictation doesn't work here. Your keyboard's own mic does."); }
   };
   if (off) return said ? <Remind icon="mic">{said}</Remind> : null;
-  return <div class="mic"><Button small icon={on ? 'pause' : 'mic'} aria-pressed={on} onClick={() => { if (on) rec.current?.stop(); else if (settings().micNoticeSeen) start(); else setNotice(true); }}>{on ? 'Stop' : 'Speak'}</Button>{reminder && <span class="tiny muted">Don't speak private details</span>}<span class="tiny" role="status">{on ? 'Listening…' : said}</span>
+  const press = (): void => { if (on) rec.current?.stop(); else if (settings().micNoticeSeen) start(); else setNotice(true); };
+  return <div class={`mic ${inside ? 'inside' : ''}`}>{inside ? <IconButton label={on ? 'Stop' : 'Speak'} icon={on ? 'pause' : 'mic'} aria-pressed={on} onClick={press} /> : <Button small icon={on ? 'pause' : 'mic'} aria-pressed={on} onClick={press}>{on ? 'Stop' : 'Speak'}</Button>}{reminder && <span class="tiny muted">Your browser's speech service, for example Google's or Apple's, may receive the sound. Keep private details out.</span>}<span class="tiny" role="status">{on ? 'Listening…' : said}</span>
     {notice && <Sheet title="Before you speak" onClose={() => setNotice(false)} footer={<><Button onClick={() => setNotice(false)}>Not now</Button><Button kind="main" onClick={() => { setNotice(false); void setSettings(s => ({ ...s, micNoticeSeen: true })); start(); }}>I understand</Button></>}><p>Your browser may send your voice to its maker, such as Google or Apple, to turn it into text. Don't say health, money or work details.</p></Sheet>}</div>;
 }
 export const stepId = (): string => randomId(6);
+/** How long: the usual lengths, or any other. Nothing is chosen until it is pressed. */
+export function LengthField({ value, onValue }: { value: number | null; onValue: (v: number | null) => void }) {
+  const usual = [15, 30, 45, 60], [own, setOwn] = useState(value !== null && !usual.includes(value));
+  return <div class="field" role="group" aria-label="Length"><div class="labline"><span>Length</span><span class="need">optional</span></div><div class="chips">{usual.map(n => <button type="button" key={n} class="chip" aria-pressed={!own && value === n} onClick={() => { setOwn(false); onValue(value === n && !own ? null : n); }}>{n} min</button>)}<button type="button" class="chip" aria-pressed={own} onClick={() => setOwn(!own)}>Custom</button></div>{own && <NumberField label="Length" unit="minutes" step={15} min={0} max={1440} value={value} onValue={onValue} />}</div>;
+}

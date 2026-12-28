@@ -1,33 +1,37 @@
-/* The design system of Jarvis 4 (docs/v4/DESIGN.md). Stone, charcoal, brick, with steel for data. Light is warm stone, dark is steel; inside each theme every grey has one hue. tests/unit/contrast.test.ts reads this file. */
+/* The design system of Jarvis, by role. DESIGN.md is the authority; tests/unit/contrast.test.ts reads this file. */
 :root{
   color-scheme:light;
-  /* Surfaces: page, card, sunk (fields and groups inside a card), fill (tracks, hover). */
-  --bg:#F1EFEB;--card:#FFFEFC;--sunk:#F4F2EE;--fill:#E2DED7;--line:#E6E2DB;--soft:#B0A99E;--control:#7A756D;
-  /* Words: main, second, quiet. */
-  --ink:#25221E;--sec:#47433D;--muted:#5D5850;
-  /* Brick is the one thing to press, and now. Steel is what was chosen, ticked or measured. */
-  --btn:#8C3A25;--btn-ink:#FFFAF7;--now:#8C3A25;--accent:#2B424C;--on-accent:#FBFAF7;--pick:#2B424C;--pick-ink:#FBFAF7;
-  --ok:#1F5A40;--warn:#6E460E;--over:#8A1C33;
-  --c-orange:#A34A1C;--c-violet:#5E4A9A;--c-blue:#2B639E;--c-teal:#1C6F6E;--c-rose:#983A5C;--c-amber:#80590B;--c-green:#3B6C38;--c-slate:#4F6069;
-  --night:#22333B;--night-ink:#FBFAF7;--night-soft:#B9C4C7;
-  --edge:0 0 0 1px rgb(37 34 30/.045),0 1px 2px rgb(37 34 30/.04);--shadow:0 1px 2px rgb(37 34 30/.08);--shadow-up:0 12px 32px rgb(37 34 30/.15),0 2px 6px rgb(37 34 30/.07);--scrim:rgb(37 34 30/.44);
-  --r-card:20px;--r-control:14px;--r-small:12px;--r-tick:7px;
-  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s7:40px;
-  /* Type: page name, big figure, section, body, small, tiny. Nothing below 13 px except the dock. */
-  --t-page:clamp(1.75rem,1.35rem + 1.5vw,2.125rem);--t-figure:3rem;--t-section:1.0625rem;--t-body:1rem;--t-small:.9375rem;--t-tiny:.8125rem;
-  /* The phone's own font for reading, one display face from 20 px up. */
+  /* page, card, field fill, stone (tracks, neutral buttons, the open tab), the lifted part of a segment */
+  --bg:#F2F0EA;--card:#FFFEFC;--sunk:#F3F2EE;--fill:#E3E0D8;--thumb:#FFFEFC;--track:#E3E0D8;
+  /* border: decorative only. control: what a field or a mark needs to be seen. soft: what is still to come. */
+  --line:#D3D0C8;--control:#7A766D;--soft:#A39E92;
+  --ink:#252827;--sec:#5F615C;--muted:#5F615C;--ph:#686A65;
+  /* Brick is for the one action of a screen. Nothing else. */
+  --btn:#A34E39;--btn-ink:#FFFFFF;--btn-press:#8C3A25;
+  /* Steel is for data: bars, charts, trend lines. Graphite is for what is chosen, ticked, and now. */
+  --accent:#2B414C;--pick:#252827;--pick-ink:#FFFEFC;--on-accent:#FFFEFC;--now:#252827;
+  --ok:#3F6B4F;--warn:#80570F;--over:#8A1D34;
+  /* Parts of a chart: steel and stone, told apart by lightness and by their names beside them. */
+  --c-blue:#2B414C;--c-teal:#4E6B78;--c-slate:#7A919C;--c-green:#3F6B4F;--c-orange:#6A5F4F;--c-amber:#948667;--c-violet:#4A4D4A;--c-rose:#8A8983;
+  --night:#252827;--night-ink:#F2F0EA;--night-soft:#B2B3AD;
+  --edge:0 0 0 1px rgb(37 40 39/.05);--shadow:0 1px 2px rgb(37 40 39/.1);--shadow-up:0 0 0 1px rgb(37 40 39/.05),0 12px 32px rgb(37 40 39/.16);--scrim:rgb(37 40 39/.46);
+  --r-card:20px;--r-control:12px;--r-small:10px;--r-tick:7px;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s6:24px;--s8:32px;
+  /* One scale: page title, large figure, section heading, body, label, small. The bottom bar alone is smaller. */
+  --t-page:clamp(1.75rem,1.5rem + 1vw,2rem);--t-figure:2.5rem;--t-head:1.125rem;--t-body:1rem;--t-label:.9375rem;--t-small:.875rem;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;--disp:"Instrument Sans Variable","Instrument Sans",system-ui,sans-serif;
-  /* One curve; small things are fast, large things a little slower. */
-  --curve:cubic-bezier(.22,1,.36,1);--ease:160ms var(--curve);--mid:240ms var(--curve);--slow:420ms var(--curve);
+  /* 150 ms for an answer to a press, 240 ms for what enters. */
+  --curve:cubic-bezier(.22,1,.36,1);--ease:150ms ease-out;--mid:240ms ease-out;--slow:240ms ease-out;
 }
 :root[data-theme=dark]{
   color-scheme:dark;
-  --bg:#0D1012;--card:#161B1E;--sunk:#20272B;--fill:#2C353A;--line:#273035;--soft:#4A5860;--control:#7D8A91;
-  --ink:#EFF2F3;--sec:#C5CDD1;--muted:#99A5AB;
-  --btn:#B34C31;--btn-ink:#FFFAF7;--now:#F0957A;--accent:#C9D8DD;--on-accent:#0D1012;--pick:#C9D8DD;--pick-ink:#0D1012;
-  --ok:#8FD3AE;--warn:#E9BE80;--over:#F4A3AE;
-  --c-orange:#F0A06C;--c-violet:#B7A2F5;--c-blue:#8DBBF5;--c-teal:#7CCFC6;--c-rose:#F29BB6;--c-amber:#E5BE62;--c-green:#9BD08F;--c-slate:#AEBBC2;
-  --edge:inset 0 1px 0 rgb(239 242 243/.05);--shadow:none;--shadow-up:0 0 0 1px rgb(239 242 243/.07),0 16px 40px rgb(3 5 6/.6);--scrim:rgb(3 5 6/.7);
+  --bg:#171A1B;--card:#252A2B;--sunk:#1E2223;--fill:#393E3E;--thumb:#393E3E;--track:#1E2223;
+  --line:#393E3E;--control:#858C89;--soft:#6B7270;
+  --ink:#F2F0EA;--sec:#B2B3AD;--muted:#B2B3AD;--ph:#B2B3AD;
+  --btn:#D17A61;--btn-ink:#171A1B;--btn-press:#E08D75;
+  --accent:#8FA9B5;--pick:#F2F0EA;--pick-ink:#171A1B;--on-accent:#171A1B;--now:#F2F0EA;
+  --ok:#8FBF9F;--warn:#DDB465;--over:#F08A95;
+  --c-blue:#8FA9B5;--c-teal:#C3D2D9;--c-slate:#7390A0;--c-green:#8FBF9F;--c-orange:#CFC4B0;--c-amber:#A89A7C;--c-violet:#DAD8D1;--c-rose:#97968F;
+  --night:#252A2B;
+  --edge:none;--shadow:none;--shadow-up:0 0 0 1px rgb(242 240 234/.08),0 16px 40px rgb(8 10 10/.6);--scrim:rgb(8 10 10/.66);
 }
-/* Continuous corners need a larger radius to look as round as plain ones. */
-@supports(corner-shape:squircle){:root{--r-card:34px;--r-control:24px;--r-small:21px;--r-tick:11px}}
