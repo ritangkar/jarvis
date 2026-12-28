@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Version 1.0.0 was released on 28 December 2026 (`main` at 4343194). **Next action:** see the end of this page.
+**Now:** Version 1.1.0 was released on 28 December 2026 (`main` at 2adda8c). Version 1.0.0 came earlier that day (4343194). **Next action:** see the end of this page.
 
 | Part | State |
 |---|---|
@@ -20,7 +20,7 @@
 
 None known.
 
-## Version 1.1.0 (on `build`, not released)
+## Version 1.1.0 (released)
 
 - Gaps closed: a measured clock check, notes on bills and loans, the letter on the weekly review, deleted links marked, categories changed inside the list, fuller welcome steps, Enter right after the last letter.
 - Added by the owner: ADD-01 to ADD-05 (see B-35).
@@ -28,5 +28,5 @@ None known.
 
 ## Next action
 
-1. With the owner's go-ahead: merge `build` into `main`, wait for the workflow, then `node tools/report.mjs --released <commit>`.
-2. The owner tries a real bank file and the new screens, and says what works. Write it into `docs/owner-checks.json`.
+1. The owner tries a real bank file and the new screens on real devices, and says what works. Write it into `docs/owner-checks.json`, then `node tools/report.mjs --released <commit on main>`.
+2. Fix what the owner finds on `build`; ask before the next merge to `main`.

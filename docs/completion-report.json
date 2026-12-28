@@ -2,12 +2,12 @@
   "report_schema_version": "1.0",
   "handoff_id": "JRV-A1-20261228-001",
   "package_id": "JRV-A2-20261228-001",
-  "app_version": "1.0.0",
-  "created_at": "2026-12-28T10:14:06.879+00:00",
+  "app_version": "1.1.0",
+  "created_at": "2026-12-28T11:10:14.599+00:00",
   "repository": {
     "url": "https://github.com/ritangkar/jarvis",
     "branch": "main",
-    "commit": "434319478f7ee57d77a7fc5d20743759ac789fcc"
+    "commit": "2adda8c05067a1b81e5aa5b0efe53b26e6fc1eed"
   },
   "live_url": "https://ritangkar.github.io/jarvis/",
   "released": true,
@@ -175,6 +175,7 @@
       "deployed": true,
       "verified_by_user": false,
       "evidence": [
+        "tests/e2e/additions.spec.ts: T-FR-DAY-13 T-FR-SYS-05 lines sorted before the accounts have arrived take the account when it comes",
         "tests/e2e/day.spec.ts: T-FR-DAY-13 UJ-04 brain dump: nothing saved until added, unclear times ask, text stays",
         "tests/e2e/money.spec.ts: T-FR-DAY-13 T-FR-DAY-14 T-FR-DAY-15 money in the brain dump, the calendar and the prompts",
         "tests/unit/reference-rules.test.ts: FR-DAY-13: brain dump examples from the PRD, with D-104 (always ask am/pm)",
@@ -276,6 +277,7 @@
       "deployed": true,
       "verified_by_user": false,
       "evidence": [
+        "tests/e2e/additions.spec.ts: T-FR-MON-02 the category changes inside the list; T-FR-MON-07 T-FR-MON-10 notes on a bill and a loan are kept",
         "tests/e2e/money.spec.ts: T-FR-MON-02 T-FR-MON-12 paying the card and moving money change balances, not spending",
         "tests/unit/book.test.ts: FR-MON-13 FR-MON-02 sums: shared spending, transfers are neither, bills and what was kept",
         "tests/unit/reference-rules.test.ts: FR-MON-15 FR-MON-02: 2,000 random ledgers: spending lowers safe by exactly that amount; net worth identity holds",
@@ -351,6 +353,7 @@
       "deployed": true,
       "verified_by_user": false,
       "evidence": [
+        "tests/e2e/additions.spec.ts: T-FR-MON-02 the category changes inside the list; T-FR-MON-07 T-FR-MON-10 notes on a bill and a loan are kept",
         "tests/e2e/money.spec.ts: T-FR-MON-07 weekly check: a difference becomes a correction, not spending"
       ],
       "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
@@ -390,6 +393,7 @@
       "deployed": true,
       "verified_by_user": false,
       "evidence": [
+        "tests/e2e/additions.spec.ts: T-FR-MON-02 the category changes inside the list; T-FR-MON-07 T-FR-MON-10 notes on a bill and a loan are kept",
         "tests/e2e/money.spec.ts: T-FR-MON-10 goals: set aside, move, spend; balance unchanged by setting aside",
         "tests/unit/book.test.ts: FR-MON-10 goals: saved, left, share, this period, never planned past the target",
         "tests/unit/book.test.ts: FR-MON-06 FR-MON-10 FR-MON-11 FR-MON-14 the less usual cases",
@@ -477,6 +481,7 @@
       "deployed": true,
       "verified_by_user": false,
       "evidence": [
+        "tests/e2e/additions.spec.ts: T-FR-BOD-01 T-NFR-09 another portion shows its number at once: the old number is never there to be typed behind",
         "tests/e2e/body.spec.ts: T-FR-BOD-01 T-FR-BOD-02 UJ-05 log a meal by serving and by weight; totals at once; recents first; works offline",
         "tests/unit/body.test.ts: FR-BOD-01 starter foods"
       ],
@@ -720,6 +725,7 @@
       "deployed": true,
       "verified_by_user": false,
       "evidence": [
+        "tests/e2e/additions.spec.ts: T-FR-MND-02 a note link to a deleted goal is marked; T-FR-MND-08 the weekly review leads to its letter",
         "tests/e2e/mind.spec.ts: T-FR-MND-01 T-FR-MND-02 T-FR-MND-03 a goal by milestones: how it is worked out, top goal on home, pause, achieve",
         "tests/unit/mind.test.ts: FR-MND-02 progress by method, on any day",
         "tests/unit/reference-rules.test.ts: FR-MND-02 FR-VIS-04: goals and wheel",
@@ -798,6 +804,7 @@
       "deployed": true,
       "verified_by_user": false,
       "evidence": [
+        "tests/e2e/additions.spec.ts: T-FR-MND-02 a note link to a deleted goal is marked; T-FR-MND-08 the weekly review leads to its letter",
         "tests/e2e/mind.spec.ts: T-FR-MND-06 T-FR-MND-07 T-FR-MND-08 UJ-07 reviews: figures from logs, frozen when saved, updated on request, too little said",
         "tests/unit/mind.test.ts: FR-MND-06 FR-MND-07 FR-MND-08 review figures against logs"
       ],
@@ -1243,12 +1250,12 @@
       "deployed": true,
       "verified_by_user": false,
       "evidence": [
+        "tests/e2e/additions.spec.ts: T-FR-DAY-13 T-FR-SYS-05 lines sorted before the accounts have arrived take the account when it comes",
         "tests/e2e/day.spec.ts: T-FR-DAY-12 T-FR-SYS-05 one tap is one glass, with undo; two devices add up",
         "tests/e2e/signin.spec.ts: T-FR-SYS-04 T-FR-SYS-05 offline entry waits, then reaches the other device",
         "tests/e2e/system.spec.ts: T-FR-SYS-05 the older version from another device can be seen and brought back",
         "tests/rules/roundtrip.test.ts: FR-SYS-04 FR-SYS-05: one record of every type goes up and comes down the same",
-        "tests/rules/roundtrip.test.ts: FR-SYS-05 FR-SYS-14: edits on two devices, an atomic group, the bin and old versions",
-        "tests/unit/sync-random-1.test.ts: NFR-09 FR-SYS-04 FR-SYS-05: 600 random two-device runs, part 1 of 4"
+        "tests/rules/roundtrip.test.ts: FR-SYS-05 FR-SYS-14: edits on two devices, an atomic group, the bin and old versions"
       ],
       "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
     },
@@ -1523,12 +1530,12 @@
       "deployed": true,
       "verified_by_user": false,
       "evidence": [
+        "tests/e2e/additions.spec.ts: T-NFR-07 T-NFR-09 a closing window leaves the focus in the field that has it already, else returns it",
         "tests/e2e/backup.spec.ts: T-NFR-07 T-NFR-08 backup and delete screens … …",
         "tests/e2e/body.spec.ts: T-NFR-07 T-NFR-08 T-FR-SYS-12 body screens … …: readable, no sideways scroll, no mic",
         "tests/e2e/day.spec.ts: T-NFR-07 T-NFR-08 day screens … …: no serious axe finding, no sideways scroll",
         "tests/e2e/gallery.spec.ts: T-FR-SYS-11 T-NFR-07 T-NFR-08 gallery … …",
-        "tests/e2e/gallery.spec.ts: T-NFR-07 sheet: focus goes in, stays, asks before losing changes, and comes back",
-        "tests/e2e/gallery.spec.ts: T-NFR-07 keyboard: scale, choices, picker, chart points and single keys"
+        "tests/e2e/gallery.spec.ts: T-NFR-07 sheet: focus goes in, stays, asks before losing changes, and comes back"
       ],
       "notes": "Automated checks and keyboard tests. VoiceOver on an iPhone was not tried."
     },
@@ -1557,12 +1564,12 @@
       "deployed": true,
       "verified_by_user": false,
       "evidence": [
+        "tests/e2e/additions.spec.ts: T-NFR-07 T-NFR-09 a closing window leaves the focus in the field that has it already, else returns it",
+        "tests/e2e/additions.spec.ts: T-FR-BOD-01 T-NFR-09 another portion shows its number at once: the old number is never there to be typed behind",
         "tests/e2e/money.spec.ts: T-NFR-07 T-NFR-09 an open sheet leaves with its page, but asks first when something typed would be lost",
         "tests/e2e/money.spec.ts: T-NFR-09 T-FR-SYS-14 an edited entry keeps its earlier version, and deleting can be undone",
         "tests/e2e/privacy.spec.ts: T-FR-DAY-05 T-FR-MON-03 T-NFR-09 text is only ever text: a script in a record does not run",
-        "tests/e2e/update.spec.ts: T-FR-SYS-13 T-NFR-09 an update is offered, never taken over an open form, and used when the user says so",
-        "tests/unit/data-more.test.ts: NFR-09 T-NFR-09 migration: each step runs once, in order, and nothing else changes",
-        "tests/unit/sync-random-1.test.ts: NFR-09 FR-SYS-04 FR-SYS-05: 600 random two-device runs, part 1 of 4"
+        "tests/e2e/update.spec.ts: T-FR-SYS-13 T-NFR-09 an update is offered, never taken over an open form, and used when the user says so"
       ],
       "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
     },
@@ -1601,10 +1608,12 @@
       "deployed": true,
       "verified_by_user": false,
       "evidence": [
+        "tests/e2e/additions.spec.ts: T-NFR-12 the clock line says only what was measured, and a clock that is far off is named on Home",
         "tests/unit/data-more.test.ts: FR-SYS-09 NFR-12: every record type has a readable name",
         "tests/unit/report.test.ts: NFR-15 NFR-12 the completion report lists all 121 requirements with evidence, and claims nothing the owner did not say",
         "tests/unit/rules-more.test.ts: NFR-12 words and numbers: Indian grouping, real minus sign, paise only when needed",
-        "tests/unit/sync.test.ts: NFR-12: a new entry is never shown without its waiting mark, not even for a moment"
+        "tests/unit/sync.test.ts: NFR-12: a new entry is never shown without its waiting mark, not even for a moment",
+        "tests/unit/sync.test.ts: FR-SYS-05 NFR-12: the clock is compared with the server only once a change of this start has gone through"
       ],
       "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
     },
@@ -1697,7 +1706,55 @@
     "Some category colours look alike to colour-blind people, so every chart has labels and a table.",
     "The weekly letter and the brain dump follow fixed rules. They do not understand language.",
     "Food values are typical or estimated.",
-    "After \"Delete everything\", a new start needs the security rules published once more, because Google gives a new user ID."
+    "After \"Delete everything\", a new start needs the security rules published once more, because Google gives a new user ID.",
+    "Bank statement files: CSV only. Tried with invented files in the layout of Indian banks, not with a real one. Every line needs the owner's tick; likely doubles are flagged, not removed.",
+    "Clock check: compares with Google only when an entry syncs, so a new start shows \"Compared with Google when the next entry syncs\" first."
+  ],
+  "additions_after_release": [
+    {
+      "id": "ADD-01",
+      "name": "A meal again",
+      "tested_by": [
+        "browser",
+        "unit"
+      ],
+      "verified_by_user": false
+    },
+    {
+      "id": "ADD-02",
+      "name": "One-press expenses",
+      "tested_by": [
+        "browser",
+        "unit"
+      ],
+      "verified_by_user": false
+    },
+    {
+      "id": "ADD-03",
+      "name": "Lent and borrowed",
+      "tested_by": [
+        "browser"
+      ],
+      "verified_by_user": false
+    },
+    {
+      "id": "ADD-04",
+      "name": "Balance forecast",
+      "tested_by": [
+        "browser",
+        "unit"
+      ],
+      "verified_by_user": false
+    },
+    {
+      "id": "ADD-05",
+      "name": "Import a statement",
+      "tested_by": [
+        "browser",
+        "unit"
+      ],
+      "verified_by_user": false
+    }
   ],
   "remaining_issues": [],
   "approved_exceptions": [],
