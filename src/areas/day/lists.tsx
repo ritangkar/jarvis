@@ -38,5 +38,5 @@ function OneList({ id, data }: { id: string; data: ListData }) {
 function NameForm({ id, name = '' }: { id?: string; name?: string }) {
   const [v, setV] = useState(name), [err, setErr] = useState<string | null>(null);
   const ok = async (): Promise<void> => { const n = v.trim(); if (!n) { setErr('Give the list a name.'); return; } const w = id ? store.edit('list', id, d => ({ ...d, name: n })) : store.add('list', { name: n, order: lists().length }), e = await trySave(w, id ? 'Renamed.' : 'List added.'); if (e) setErr(e); else { closeSheet(); if (!id) go(`lists/${(await w).ids[0]}`); } };
-  return <Sheet title={id ? 'Rename list' : 'New list'} onClose={closeSheet} footer={<Button kind="main" onClick={() => void ok()}>{id ? 'Save' : 'Add'}</Button>}><TextField label="Name" auto value={v} onValue={x => { setV(x); setErr(null); }} onEnter={() => void ok()} error={err} placeholder="Groceries" /></Sheet>;
+  return <Sheet title={id ? 'Rename list' : 'New list'} onClose={closeSheet} footer={<Button kind="main" onClick={() => void ok()}>{id ? 'Save' : 'Add'}</Button>}><TextField label="Name" auto value={v} onValue={x => { setV(x); setErr(null); }} onEnter={() => void ok()} error={err} placeholder="For example: Groceries" /></Sheet>;
 }
