@@ -31,9 +31,9 @@ A fault found and fixed: a new entry could show "Synced" for a split second befo
 | Firebase key, approved domain, Google sign-in on, matching client ID | Tested successfully |
 | The database exists and refuses someone who is not signed in | Tested successfully |
 | Installed app: Google accepts the return address and opens its sign-in page | Tested with limitations: iPhone imitated in WebKit |
-| Browser window: Google opens its sign-in page | **Failed**: `redirect_uri_mismatch`. One address is missing in Google Cloud |
+| Browser window: Google opens its sign-in page | Tested successfully. It failed until the owner added one address in Google Cloud |
 | Return from Google in the installed app, right and wrong answers | Tested with limitations: Google is a stand-in. Found and fixed: the app opened on "Nothing here" |
-| Signing in on a real iPhone or Android phone | Not tested |
+| Signing in with a real account | Works on laptop and mobile, says the owner |
 
 ## Part 5, day and habits (28 December 2026, Chromium in the cloud container, stand-in cloud)
 

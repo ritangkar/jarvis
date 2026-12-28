@@ -2,7 +2,7 @@
 
 ## Limitations
 
-- **Not tried on real devices yet:** Google sign-in, installing, dictation, screen readers and pinch zoom. Tests use Chromium and WebKit on Linux and a stand-in for Google.
+- **Not tried on real devices yet:** dictation, screen readers and pinch zoom. The owner has signed in on a laptop and a phone with the test page only. Tests use Chromium and WebKit on Linux and a stand-in for Google.
 - Changes from another device appear on opening or within about two minutes, not at once.
 - After a laptop locks, opening it again needs the internet.
 - Dictation is the browser's own. Where it does not work, the button disappears and the keyboard's microphone can be used.

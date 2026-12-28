@@ -18,13 +18,12 @@
 
 ## Open defects
 
-- **Set-up, waits for the owner:** Google refuses the browser sign-in window with `redirect_uri_mismatch`, because the OAuth client has no `https://<project>.firebaseapp.com/__/auth/handler` address. The owner adds it in Google Cloud. `tools/check-live.mjs` (workflow job "Live page") turns green when it is there.
+None known.
 
 ## Next action
 
-1. Owner: add the browser return address in Google Cloud and publish the security rules (`docs/setup-checklist.md`).
-2. Owner: try sign-in on Android, iPhone (installed) and laptop. If the installed iPhone app can't sign in: stop and offer Safari without installing, or Firebase Hosting. Do not decide.
-3. Write what the owner confirmed into `docs/owner-checks.json`, run `node tools/rules-first.mjs --published` and `node tools/report.mjs`.
-4. After the owner's sign-off: look at the free limits once more, merge `build` into `main`, wait for the workflow, then `node tools/report.mjs --released <commit>`.
+1. Ask the owner: does sign-in work from the iPhone's Home Screen icon? If not, stop and offer Safari without installing, or Firebase Hosting.
+2. With the owner's go-ahead: merge `build` into `main`, wait for the workflow, then `node tools/report.mjs --released <commit>`.
+3. The owner removes the test entries (Mind, Notes) and tries the journeys.
 
 `main` stays on the sign-in test page until then.

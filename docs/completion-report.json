@@ -3,7 +3,7 @@
   "handoff_id": "JRV-A1-20261228-001",
   "package_id": "JRV-A2-20261228-001",
   "app_version": "1.0.0",
-  "created_at": "2026-12-28T08:59:51.233+00:00",
+  "created_at": "2026-12-28T09:54:27.525+00:00",
   "repository": {
     "url": "https://github.com/ritangkar/jarvis",
     "branch": "build",
@@ -1172,9 +1172,9 @@
       "id": "FR-SYS-01",
       "name": "Google sign-in",
       "implemented": true,
-      "tested": "with_limitations",
+      "tested": "successfully",
       "deployed": false,
-      "verified_by_user": false,
+      "verified_by_user": true,
       "evidence": [
         "tests/e2e/iphone.spec.ts: T-FR-SYS-01 T-FR-SYS-13 …",
         "tests/e2e/signin.spec.ts: T-FR-SYS-01 sign in, say which device, sign out",
@@ -1183,7 +1183,7 @@
         "tests/unit/signin.test.ts: T-FR-SYS-01 refused: %s",
         "tests/unit/signin.test.ts: T-FR-SYS-01 refused: wrong state, too late, cancelled, broken token; other addresses are left alone"
       ],
-      "notes": "Real Google sign-in was not tried. The browser window is refused until the owner adds one return address in Google Cloud."
+      "notes": ""
     },
     {
       "id": "FR-SYS-02",
@@ -1650,7 +1650,7 @@
   "rules": {
     "emulator_tested": true,
     "types_tested": 53,
-    "published_by_user": false
+    "published_by_user": true
   },
   "real_devices": [
     {
@@ -1680,12 +1680,12 @@
     {
       "device": "Laptop",
       "context": "browser",
-      "result": "not tested",
-      "confirmed_by_user": false
+      "result": "Google sign-in works on the test page",
+      "confirmed_by_user": true
     }
   ],
   "limitations": [
-    "Not tried on real devices yet: Google sign-in, installing, dictation, screen readers and pinch zoom. Tests use Chromium and WebKit on Linux and a stand-in for Google.",
+    "Not tried on real devices yet: dictation, screen readers and pinch zoom. The owner has signed in on a laptop and a phone with the test page only. Tests use Chromium and WebKit on Linux and a stand-in for Google.",
     "Changes from another device appear on opening or within about two minutes, not at once.",
     "After a laptop locks, opening it again needs the internet.",
     "Dictation is the browser's own. Where it does not work, the button disappears and the keyboard's microphone can be used.",
@@ -1700,14 +1700,12 @@
     "After \"Delete everything\", a new start needs the security rules published once more, because Google gives a new user ID."
   ],
   "remaining_issues": [
-    "Owner: add https://PROJECT-ID.firebaseapp.com/__/auth/handler to the web client in Google Cloud, then try sign-in on real devices.",
-    "Owner: publish the security rules (Part C).",
     "Release to main after the owner's sign-off."
   ],
   "approved_exceptions": [],
   "costs": {
     "plan": "Spark",
     "billing_account": false,
-    "confirmed_by_user": false
+    "confirmed_by_user": true
   }
 }
