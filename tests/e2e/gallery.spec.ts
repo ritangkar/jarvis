@@ -1,11 +1,10 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, noSideScroll, test } from './help';
+import { axeClean, expect, noSideScroll, test } from './help';
 const SIZES = [320, 390, 768, 1024, 1366, 1920], OUT = process.env.JARVIS_SHOTS;
 for (const theme of ['light', 'dark'] as const) for (const width of SIZES)
   test(`T-FR-SYS-11 T-NFR-07 T-NFR-08 gallery ${theme} ${width}`, async ({ world }) => {
     const p = await world.device({ theme, width, height: 900, kind: width >= 1024 ? 'laptop' : 'phone' }); await p.goto('#/gallery'); await expect(p.getByRole('heading', { level: 1 })).toContainText('You can spend'); await p.waitForTimeout(500);
     await noSideScroll(p); if (OUT) await p.screenshot({ path: `${OUT}/gallery-${theme}-${width}.png`, fullPage: width !== 390 });
-    if ([390, 1366].includes(width)) { const r = await new AxeBuilder({ page: p }).analyze(); expect(r.violations.filter(v => ['serious', 'critical'].includes(v.impact ?? '')).map(v => `${v.id}: ${v.nodes.slice(0, 3).map(n => n.html.slice(0, 160)).join(' | ')}`)).toEqual([]); }
+    if ([390, 1366].includes(width)) { await axeClean(p); }
     const small = await p.evaluate(() => [...document.querySelectorAll('button,a,input,select,[role=option]')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && !(e as HTMLElement).closest('.dots7,.vh,.skip') && (r.height < 43.5 || r.width < 43.5); }).map(e => e.outerHTML.slice(0, 120))); expect(small).toEqual([]);
   });
 test('T-NFR-07 sheet: focus goes in, stays, asks before losing changes, and comes back', async ({ world }) => {

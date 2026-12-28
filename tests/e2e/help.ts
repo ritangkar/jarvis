@@ -1,4 +1,5 @@
 // One fake cloud per test, shared by any number of browser contexts ("devices").
+import AxeBuilder from '@axe-core/playwright';
 import { test as base, expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { FakeCloud } from '../fake-cloud';
 import { CloudError, type MetaState } from '../../src/data/cloud';
@@ -52,3 +53,8 @@ export const test = base.extend<{ world: World }>({
 export const noSideScroll = async (p: Page): Promise<void> => { expect(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0); };
 /** Everything this device saved has reached the cloud, the mark for today's opening included. */
 export const settled = async (p: Page): Promise<void> => { await expect.poll(() => p.evaluate(() => new Promise<number>(ok => { const r = indexedDB.open('jarvis-v1'); r.onsuccess = () => { const d = r.result, t = d.transaction(['outbox', 'records']); const a = t.objectStore('outbox').count(), b = t.objectStore('records').count(); t.oncomplete = () => { ok(b.result ? a.result : 99); d.close(); }; }; }))).toBe(0); };
+/** No serious accessibility finding. Says which colours were measured, so a finding can be understood. */
+export const axeClean = async (p: Page, name = ''): Promise<void> => {
+  const r = await new AxeBuilder({ page: p }).analyze(), theme = await p.evaluate(() => `${document.documentElement.dataset.theme} ${matchMedia('(prefers-color-scheme: dark)').matches}`);
+  expect(r.violations.filter(v => ['serious', 'critical'].includes(v.impact ?? '')).map(v => `${name} [${theme}] ${v.id}: ${v.nodes.slice(0, 3).map(n => `${n.html.slice(0, 160)} (${(n.any[0]?.message ?? '').slice(0, 160)})`).join(' | ')}`)).toEqual([]);
+};

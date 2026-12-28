@@ -1,6 +1,5 @@
-import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { expect, noSideScroll, test, type World } from './help';
+import { axeClean, expect, noSideScroll, test, type World } from './help';
 import { seed, type Seed } from './seed';
 
 const T = '2027-02-10', Y = '2027-02-09';
@@ -104,8 +103,8 @@ for (const theme of ['light', 'dark'] as const) for (const kind of ['phone', 'la
   test(`T-NFR-07 T-NFR-08 day screens ${kind} ${theme}: no serious axe finding, no sideways scroll`, async ({ world }) => {
     seed(world, full); const p = await world.device({ theme, kind, ...(kind === 'phone' ? { width: 390 } : {}) }), out = process.env.JARVIS_SHOTS;
     for (const [n, a] of [['home', ''], ['calweek', '#/calendar'], ['calmonth', '#/calendar?v=month'], ['habits', '#/habits'], ['habit', '#/habits/habit_1'], ['lists', '#/lists'], ['dump', '#/dump'], ['more', '#/more'], ['editor', '#/task/task_3']] as const) {
-      await p.goto(a || '#/'); await expect(h1(p)).toBeVisible(); await p.waitForTimeout(250); if (n === 'dump') { await p.getByLabel('Everything on your mind').fill('dentist tue 4'); await p.getByRole('button', { name: 'Sort it' }).click(); } if (n === 'editor') await expect(p.getByRole('dialog')).toBeVisible();
-      if (out) await p.screenshot({ path: `${out}/day-${n}-${kind}-${theme}.png` }); await noSideScroll(p); const r = await new AxeBuilder({ page: p }).analyze(); expect(r.violations.filter(v => ['serious', 'critical'].includes(v.impact ?? '')).map(v => `${n} ${v.id}: ${v.nodes.slice(0, 2).map(x => x.html.slice(0, 200)).join(' | ')}`)).toEqual([]);
+      await p.goto(a || '#/'); await expect(h1(p)).toBeVisible(); await p.waitForTimeout(250); if (n === 'dump') { await p.getByLabel('Everything on your mind').fill('dentist tue 4'); await p.getByRole('button', { name: 'Sort it' }).click(); } if (n === 'home') await expect(p.getByText('Dentist').first()).toBeVisible(); if (n === 'editor') await expect(p.getByRole('dialog')).toBeVisible();
+      if (out) await p.screenshot({ path: `${out}/day-${n}-${kind}-${theme}.png` }); await noSideScroll(p); await axeClean(p, n);
     }
     if (kind === 'phone') { await p.setViewportSize({ width: 320, height: 640 }); for (const a of ['#/', '#/calendar', '#/calendar?v=month', '#/habits', '#/habits/habit_1', '#/lists/list_1', '#/dump']) { await p.goto(a); await p.waitForTimeout(120); await noSideScroll(p); } }
   });
