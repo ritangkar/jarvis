@@ -43,3 +43,5 @@ FR-DAY-01 to FR-DAY-15, FR-HAB-01 to FR-HAB-03, FR-SYS-12 and FR-SYS-17: **Teste
 |---|---|
 | Opening after the first visit | about 0.3 s, limit 2 s (NFR-06) |
 | A glass of water shown | under 0.1 s, limit 0.2 s (NFR-05) |
+
+Found in Safari's engine and fixed: with reduced motion switched on, some text kept the other theme's colour after a theme change (up to 91 elements, now none). `tests/e2e/theme.spec.ts` guards it.

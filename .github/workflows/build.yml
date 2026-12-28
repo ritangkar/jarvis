@@ -65,12 +65,8 @@ jobs:
         with: { node-version: 24 }
       - run: npm ci
       - run: npm run build:test
-      - run: echo later
+      - run: npm run test:e2e -- --trace off --project=${{ matrix.browser }}
         env: { HOME: /root, JARVIS_WEBKIT: "${{ matrix.browser == 'webkit' && '1' || '' }}" }
-      - name: Dark theme ten times (Safari's engine once kept the light text colour)
-        if: matrix.browser == 'webkit'
-        run: npm run test:e2e -- --trace off --project=webkit zz
-        env: { HOME: /root, JARVIS_WEBKIT: '1' }
 
   live:
     name: Live page and real settings, without signing in
