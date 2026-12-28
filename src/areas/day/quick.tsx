@@ -10,6 +10,8 @@ import { save } from '../shared/data';
 import { settings } from '../shared/settings';
 import { openEditor } from './editor';
 import { waterOn } from './service';
+import { openAdd } from '../money/forms';
+import { MONEY_TYPES } from '../money/service';
 
 /** One tap, one glass. Each tap has its own key, so two devices add up. */
 export async function addWater(day = today.value): Promise<Done | null> {
@@ -18,7 +20,7 @@ export async function addWater(day = today.value): Promise<Done | null> {
 }
 export function setUpQuick(): void {
   quick.value = [
-    { key: 'W', label: 'Water', icon: 'droplet', run: () => void addWater() }, { key: 'N', label: 'Task', icon: 'plus', run: () => void store.load(['settings', 'task', 'taskSeries', 'day']).then(() => openEditor(null, { date: today.value })) },
+    { key: 'W', label: 'Water', icon: 'droplet', run: () => void addWater() }, { key: 'E', label: 'Expense', icon: 'receipt-indian-rupee', run: () => void store.load(MONEY_TYPES).then(() => openAdd()) }, { key: 'N', label: 'Task', icon: 'plus', run: () => void store.load(['settings', 'task', 'taskSeries', 'day']).then(() => openEditor(null, { date: today.value })) },
     { key: 'B', label: 'Brain dump', icon: 'list-checks', shown: false, run: () => go('dump') },
   ];
 }

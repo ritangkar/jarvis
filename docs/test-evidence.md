@@ -45,3 +45,16 @@ FR-DAY-01 to FR-DAY-15, FR-HAB-01 to FR-HAB-03, FR-SYS-12 and FR-SYS-17: **Teste
 | A glass of water shown | under 0.1 s, limit 0.2 s (NFR-05) |
 
 Found in Safari's engine and fixed: with reduced motion switched on, some text kept the other theme's colour after a theme change (up to 91 elements, now none). `tests/e2e/theme.spec.ts` guards it.
+
+## Part 6, money (28 December 2026, Chromium in the cloud container, stand-in cloud, invented figures)
+
+FR-MON-01 to FR-MON-15: **Tested with limitations** (every acceptance point has a unit or browser test; not on a real phone).
+
+| Check | Result |
+|---|---|
+| The PRD's example on screen: ₹2,000, after ₹500 spent ₹1,500 | Tested successfully |
+| The document's explanation example: rent ₹500 dearer, ₹2,000 to ₹1,944 | Tested successfully |
+| 400 random months: the listed amounts always add up to the figure used | Tested successfully |
+| 2,000 random ledgers: net worth changes by income minus spending plus corrections | Tested successfully |
+| "Mark paid" on two offline devices | One expense |
+| No mic on any money screen | Tested successfully |

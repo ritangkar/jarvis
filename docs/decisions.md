@@ -19,6 +19,12 @@ Handoff `JRV-A1-20261228-001`, package `JRV-A2-20261228-001`. Decisions from the
 | B-13 | A repeating task may hold 4,000 marks (done, moved), other lists 200 | A daily task would otherwise stop working after 200 days |
 | B-14 | "Later" on one repeat makes an undated copy and skips that one | A single occurrence can't live in the backlog |
 | B-15 | Morning planning waits for the first sync and never opens over something being typed | The day may already be planned on another device |
+| B-16 | Default categories have fixed IDs and become records only when changed | Two new devices can't create them twice, and a new device can't overwrite a renamed one |
+| B-17 | "Mark paid" always gives the same bill and day the same ID | Two devices make one expense. The package suggested a "possible duplicate" prompt, which is no longer needed for this case. A rent typed by hand as well is still a second expense |
+| B-18 | An entry dated before an account's opening day does not move that account | It is already inside the opening balance |
+| B-19 | Paying a bill that was not kept back (due after income, or on a card) counts as today's spending | Follows the tested rule; the form says so |
+| B-20 | "Not needed this time" passes over an old due date | Otherwise an unneeded bill would stay overdue for ever |
+| B-21 | Deleting a category with more than 100 entries saves them one by one, not as one group | The cloud takes at most 100 at once. On the device it is still all or nothing |
 
 ## Known rare case
 

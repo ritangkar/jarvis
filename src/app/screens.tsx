@@ -13,6 +13,7 @@ type Load = () => Promise<ComponentType<{ parts: string[] }>>;
 const day = () => import('../areas/day/index');
 const system = () => import('../areas/system/index');
 const PAGES: Record<string, Load> = {
+  money: async () => (await import('../areas/money/index')).Money,
   '': async () => (await day()).Home, day: async () => (await day()).DayPage, calendar: async () => (await day()).Calendar, backlog: async () => (await day()).Backlog, lists: async () => (await day()).Lists, dump: async () => (await day()).Dump, task: async () => (await day()).OpenTask, appointment: async () => (await day()).OpenAppointment, habits: async () => (await day()).Habits,
   more: async () => (await system()).More, settings: async () => (await system()).Settings, bin: async () => (await system()).Bin, sync: async () => (await system()).Attention, history: async () => (await system()).History,
   ...(import.meta.env.MODE === 'test' || import.meta.env.DEV ? { gallery: async () => (await import('../dev/gallery')).Gallery, test: async () => (await import('../areas/system/test-page')).TestPage } : {}),
