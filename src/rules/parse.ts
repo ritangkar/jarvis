@@ -56,7 +56,7 @@ export function parseWhen(text: string, today: string): When {
   || eat(date ? /\b(?:at\s+|by\s+|@\s*)?(\d{1,2})(?!\w)/i : /\b(?:at|by|@)\s*(\d{1,2})(?!\w)/i, m => {
     const h = +m[1]!; if (h > 23) return false; if (h === 0 || h > 12) time = hm(h, 0); else ask = hm(h, 0); return true; });
   if ((time || ask) && !date) date = today;
-  const title = t.replace(/\s+/g, ' ').replace(/\s+(on|at|by)$/i, '').trim();
+  const title = t.replace(/\s+/g, ' ').trim().replace(/\s+(on|at|by)$/i, '');
   return { title, date, time, askAmPm: ask }; // askAmPm: the user must tap am or pm before approving (D-104)
 }
 

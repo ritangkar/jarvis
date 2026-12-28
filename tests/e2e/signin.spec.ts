@@ -33,9 +33,9 @@ test('T-FR-SYS-03 a laptop locks after two hours, also after sleep, and clears t
   const p = await world.device({ kind: 'laptop' }); await p.goto(''); await expect(p.getByText('Connected')).toBeVisible(); await add(p, 'Private words'); await expect(p.getByText('Synced · this device')).toBeVisible();
   await p.clock.fastForward('01:59:10'); await expect(p.getByText('Jarvis will lock in one minute.')).toBeVisible(); await p.getByRole('button', { name: 'Stay signed in' }).click();
   await p.clock.fastForward('02:00:20'); // the lid was closed
-  await expect(p.getByRole('heading', { level: 1 })).toContainText('Jarvis is locked'); await expect(p.getByText('removed from this device')).toBeVisible();
+  await expect(p.getByRole('heading', { level: 1 })).toContainText('Jarvis is locked'); await expect(p.getByText('removed from this device')).toBeVisible(); await expect(p.getByRole('button', { name: 'Continue with Google' })).toBeEnabled(); await p.waitForLoadState('load');
   expect(await p.evaluate(async () => (await indexedDB.databases()).map(d => d.name))).not.toContain('jarvis-v1');
-  expect(await p.content()).not.toContain('Private words');
+  await expect(p.locator('body')).not.toContainText('Private words');
   await p.getByRole('button', { name: 'Continue with Google' }).click(); await expect(p.getByText('Private words')).toBeVisible();
 });
 test('T-FR-SYS-03 a lock with waiting entries keeps them until they are sent', async ({ world }) => {
