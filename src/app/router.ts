@@ -26,6 +26,13 @@ export function startRouter(): void {
     const y = isNew ? 0 : places.get(at) ?? 0;
     let tries = 0; const settle = (): void => { window.scrollTo(0, y); if (Math.abs(window.scrollY - y) > 2 && tries++ < 20) setTimeout(settle, 30); };
     requestAnimationFrame(settle);
-    if (isNew) requestAnimationFrame(() => (document.querySelector<HTMLElement>('main h1') ?? document.querySelector<HTMLElement>('main'))?.focus({ preventScroll: true }));
+    // The title is read out on a new page. While the page is still loading its title may be replaced, so this looks again for a second.
+    // Someone who is in a field or on a button already is never taken out of it.
+    const turn = at; let looks = 0; const title = (): void => {
+      if (turn !== at) return; const on = document.activeElement, h = document.querySelector<HTMLElement>('main h1') ?? document.querySelector<HTMLElement>('main');
+      if (looks === 0 ? !on?.matches('main input,main textarea,main select,dialog *') : !on || on === document.body || (on.matches('main') && on !== h)) h?.focus({ preventScroll: true });
+      if (looks++ < 7) setTimeout(title, 150);
+    };
+    if (isNew) requestAnimationFrame(title);
   });
 }
