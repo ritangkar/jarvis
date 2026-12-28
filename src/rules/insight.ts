@@ -4,7 +4,7 @@ import type { AllocationData, BalanceCheckData, BudgetData, CardData, DayData, D
 import type { EvidenceRef } from '../data/shapes';
 import { mean, median, pace, project } from './ahead';
 import { average, type Done } from './body';
-import { budgetRows, goalState, paymentsLeft, under, unpaidBills, unpaidLoans, type Book, type Cat, type Entry, type R } from './book';
+import { budgetRows, goalState, isNewMoney, paymentsLeft, under, unpaidBills, unpaidLoans, type Book, type Cat, type Entry, type R } from './book';
 import { addDays, addMonths, diffDays, localDay, localTime, monthEnd, monthOf, weekday, weekStart } from './dates';
 import { cm, dateMid, dateShort, dateYear, dayName, duration, kg, monthLong, pct, plain, plural, rupees } from './format';
 import { spendingOf } from './money';
@@ -116,7 +116,7 @@ export const TEMPLATES: Template[] = [
     run: (c, p) => c.paths.filter(x => x.data.status === 'active').flatMap(x => { const l = (x.data.modules ?? []).flatMap(m => m.lessons), done = l.filter(y => y.done).length, last = [x.editedAt, ...l.flatMap(y => y.date ?? [])].sort().at(-1)!, n = diffDays(last, c.today); return l.length > done && n >= p.days! ? [{ key: `${x.id}:${last}`, title: `${x.data.name}: nothing for ${plural(n, 'day')}`, detail: `${done} of ${l.length} lessons are done.`, calc: `Last change on ${dateYear(last)}`, period: `${span(last, c.today)}`, refs: [ref('path', x.id)] }] : []; }) },
 ];
 /** Money that went towards a goal, for its pace. */
-export const saves = (all: R<AllocationData>[], goalId: string): { day: string; amount: number }[] => all.filter(a => a.data.goalId === goalId && ['setAside', 'release'].includes(a.data.kind)).map(a => ({ day: a.day!, amount: a.data.kind === 'setAside' ? a.data.amount : -a.data.amount }));
+export const saves = (all: R<AllocationData>[], goalId: string): { day: string; amount: number }[] => all.filter(a => a.data.goalId === goalId && ['setAside', 'release'].includes(a.data.kind) && isNewMoney(a.data)).map(a => ({ day: a.day!, amount: a.data.kind === 'setAside' ? a.data.amount : -a.data.amount }));
 
 // ---------- the rules in force ----------
 export interface RuleSet { id: string; name: string; template: Template; on: boolean; act: Act; with: Record<string, number>; own: boolean }

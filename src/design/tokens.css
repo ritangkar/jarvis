@@ -1,8 +1,8 @@
-/* The design system of Jarvis 4 (docs/v4/DESIGN.md). Stone, charcoal, brick, with steel for data. Every grey has the same warm hue. tests/unit/contrast.test.ts reads this file. */
+/* The design system of Jarvis 4 (docs/v4/DESIGN.md). Stone, charcoal, brick, with steel for data. Light is warm stone, dark is steel; inside each theme every grey has one hue. tests/unit/contrast.test.ts reads this file. */
 :root{
   color-scheme:light;
   /* Surfaces: page, card, sunk (fields and groups inside a card), fill (tracks, hover). */
-  --bg:#ECE9E3;--card:#FBFAF7;--sunk:#F1EEE8;--fill:#DDD8CF;--line:#E0DBD2;--soft:#B0A99E;--control:#7A756D;
+  --bg:#F1EFEB;--card:#FFFEFC;--sunk:#F4F2EE;--fill:#E2DED7;--line:#E6E2DB;--soft:#B0A99E;--control:#7A756D;
   /* Words: main, second, quiet. */
   --ink:#25221E;--sec:#47433D;--muted:#5D5850;
   /* Brick is the one thing to press, and now. Steel is what was chosen, ticked or measured. */
@@ -10,7 +10,7 @@
   --ok:#1F5A40;--warn:#6E460E;--over:#8A1C33;
   --c-orange:#A34A1C;--c-violet:#5E4A9A;--c-blue:#2B639E;--c-teal:#1C6F6E;--c-rose:#983A5C;--c-amber:#80590B;--c-green:#3B6C38;--c-slate:#4F6069;
   --night:#22333B;--night-ink:#FBFAF7;--night-soft:#B9C4C7;
-  --shadow:0 1px 2px rgb(37 34 30/.06);--shadow-up:0 12px 32px rgb(37 34 30/.15),0 2px 6px rgb(37 34 30/.07);--scrim:rgb(37 34 30/.44);
+  --edge:0 0 0 1px rgb(37 34 30/.045),0 1px 2px rgb(37 34 30/.04);--shadow:0 1px 2px rgb(37 34 30/.08);--shadow-up:0 12px 32px rgb(37 34 30/.15),0 2px 6px rgb(37 34 30/.07);--scrim:rgb(37 34 30/.44);
   --r-card:20px;--r-control:14px;--r-small:12px;--r-tick:7px;
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s7:40px;
   /* Type: page name, big figure, section, body, small, tiny. Nothing below 13 px except the dock. */
@@ -22,10 +22,12 @@
 }
 :root[data-theme=dark]{
   color-scheme:dark;
-  --bg:#161412;--card:#201E1B;--sunk:#2B2824;--fill:#39352F;--line:#35312C;--soft:#655F56;--control:#8E887E;
-  --ink:#F0EDE8;--sec:#CBC6BE;--muted:#ADA79D;
-  --btn:#E08B70;--btn-ink:#22100A;--now:#EE967C;--accent:#C9D8DD;--on-accent:#161412;--pick:#C9D8DD;--pick-ink:#161412;
+  --bg:#0D1012;--card:#161B1E;--sunk:#20272B;--fill:#2C353A;--line:#273035;--soft:#4A5860;--control:#7D8A91;
+  --ink:#EFF2F3;--sec:#C5CDD1;--muted:#99A5AB;
+  --btn:#B34C31;--btn-ink:#FFFAF7;--now:#F0957A;--accent:#C9D8DD;--on-accent:#0D1012;--pick:#C9D8DD;--pick-ink:#0D1012;
   --ok:#8FD3AE;--warn:#E9BE80;--over:#F4A3AE;
   --c-orange:#F0A06C;--c-violet:#B7A2F5;--c-blue:#8DBBF5;--c-teal:#7CCFC6;--c-rose:#F29BB6;--c-amber:#E5BE62;--c-green:#9BD08F;--c-slate:#AEBBC2;
-  --shadow:none;--shadow-up:0 12px 32px rgb(7 6 5/.55);--scrim:rgb(7 6 5/.68);
+  --edge:inset 0 1px 0 rgb(239 242 243/.05);--shadow:none;--shadow-up:0 0 0 1px rgb(239 242 243/.07),0 16px 40px rgb(3 5 6/.6);--scrim:rgb(3 5 6/.7);
 }
+/* Continuous corners need a larger radius to look as round as plain ones. */
+@supports(corner-shape:squircle){:root{--r-card:34px;--r-control:24px;--r-small:21px;--r-tick:11px}}

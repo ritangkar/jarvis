@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => {
         registerType: 'prompt', injectRegister: false, scope: '/jarvis/', base: '/jarvis/',
         manifest: {
           id: '/jarvis/', name: 'Jarvis', short_name: 'Jarvis', description: 'A private personal planner.', lang: 'en', start_url: '/jarvis/', scope: '/jarvis/',
-          display: 'standalone', background_color: '#ECE9E3', theme_color: '#ECE9E3', orientation: 'any',
+          display: 'standalone', background_color: '#F1EFEB', theme_color: '#F1EFEB', orientation: 'any',
           icons: [
             { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
             { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },

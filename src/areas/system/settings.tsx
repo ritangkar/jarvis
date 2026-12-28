@@ -1,11 +1,8 @@
 // Settings (15-Design-System, section 6) and "More".
 import { useEffect, useState } from 'preact/hooks';
 import { Button, Card, Headline, IconButton, Item, Loading, NumberField, Remind, Segmented, Switch, toast } from '../../design/ui';
-import { Icon, type IconName } from '../../design/icon';
 import { chooseDevice, deviceKind, online, signOut, sync, syncNow, uid } from '../../app/boot';
 import { HeadActions, keysOn, setKeys, SyncNow } from '../../app/shell';
-import { MODULES } from '../../app/map';
-import { href } from '../../app/router';
 import { PARTS, partsInOrder } from '../day/parts';
 import { setTheme, theme, type Theme } from '../../app/theme';
 import { offlineReady } from '../../app/update';
@@ -17,12 +14,6 @@ import { FIELD_ON, setPrefs } from '../shared/parts';
 import { randomId } from '../../data/store';
 import { addDays, localDay, localTime } from '../../rules/dates';
 import { clock, dateShort, group, plain, plural } from '../../rules/format';
-
-/** All areas: every section one press away, in the same order and with the same names as the sidebar and the tabs. */
-const TOOLS: [string, string, IconName][] = [['settings', 'Settings', 'settings'], ['backup', 'Backup', 'download'], ['bin', 'Bin', 'trash-2'], ['capabilities', 'Capabilities', 'shield-check'], ['handoff', 'Handoff to Claude', 'message-square']];
-export const More = () => <><Headline date="All areas" main="Everything Jarvis keeps, by part of life." actions={<HeadActions />} /><nav aria-label="All areas" class="areas">{[...MODULES.slice(3), ...MODULES.slice(0, 3)].map(m => <section class="area" key={m.id} aria-label={m.name}><a class="top" href={href(m.path)}><Icon name={m.icon} /><span>{m.name}<small>{m.say}</small></span></a>{m.groups.filter(g => g.name !== 'Overview' && g.name !== m.name).length > 0 && <div class="ways">{m.groups.filter(g => g.name !== 'Overview' && g.name !== m.name).map(g => <a key={g.name} href={href(g.pages[0]![0])}>{g.name}</a>)}</div>}</section>)}
-  <section class="area" aria-label="Jarvis"><div class="top"><Icon name="sliders-horizontal" /><span>Jarvis<small>Settings, backup and help</small></span></div><div class="ways">{TOOLS.map(([p, n]) => <a key={p} href={href(p)}>{n}</a>)}</div></section></nav></>;
-
 /** From the cost sheet: 455 for checks and repeats, and every record once per laptop sign-in. */
 const readsADay = (records: number): number => 455 + 2 * records;
 const KINDS: [DeviceKind, string][] = [['phone', 'Phone'], ['tablet', 'Tablet'], ['laptop', 'Laptop']];

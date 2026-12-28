@@ -30,7 +30,7 @@ function Found() {
     {groups.length > 1 && <div class="chips" role="group" aria-label="Area">{['', ...groups].map(g => <button type="button" key={g} class="chip" aria-pressed={group === g} onClick={() => setGroup(g)}>{g || 'All'}</button>)}</div>}
     {show(fresh).length > 0 && <section aria-label="New" class="cols even">{show(fresh).map(h => <HitCard key={h.id} h={h} />)}</section>}
     {!now.length && <Empty>The rules compare weeks and months, so they need some entries first. An empty page is a good page.</Empty>}
-    {show(seen).length > 0 && <Card title="Seen"><div class="rows">{show(seen).map(h => <Item key={h.id} icon="check" title={h.title} detail={h.detail} onClick={() => openHit(h)} />)}</div></Card>}
+    {show(seen).length > 0 && <Card title="Seen"><div class="rows">{show(seen).map(h => <Item key={h.id} icon="check" title={h.title} detail={h.detail} cue="open" onClick={() => openHit(h)} />)}</div></Card>}
     {before.length > 0 && <Card title="Earlier" aside={String(before.length)}><div class="rows">{before.slice(0, 30).map(f => <Item key={f.id} title={f.data.title} detail={`${when(f.data.at)}${f.data.state === 'dismissed' ? ' · dismissed' : ''}`} onClick={() => openOld(f)} />)}</div></Card>}
     <Remind>Fixed sums over what you logged. Two things that happen together need not cause each other, and nothing here is advice.</Remind></div></Page>;
 }
@@ -61,5 +61,5 @@ function RuleForm({ r, isNew }: { r: RuleSet; isNew: boolean }) {
     <Select label="When it notices something" value={v.act} onValue={a => set({ act: a as Act })} options={[['today', 'Show a card on Today'], ['insight', 'Only list it under Insights']]} /><Switch label="On" value={v.on} onValue={on => set({ on })} />{err && <p class="err" role="alert"><Icon name="triangle-alert" /><span>{err}</span></p>}
     {past.length > 0 && <><h3>What it noticed</h3><div class="rows">{past.slice(0, 12).map(f => <Item key={f.id} title={f.data.title} detail={when(f.data.at)} />)}</div></>}</Sheet>;
 }
-const Choose = () => <Sheet title="Which kind of rule?" onClose={closeSheet}><p class="muted">Each kind is a fixed calculation. You choose the numbers and the name.</p><div class="rows">{TEMPLATES.map((t: Template) => <Item key={t.id} title={t.name} detail={t.explain} onClick={() => openRule({ id: newId('rule'), name: t.name, template: t, on: true, act: t.act, with: Object.fromEntries(t.params.map(p => [p.key, p.first])), own: true }, true)} />)}</div></Sheet>;
+const Choose = () => <Sheet title="Which kind of rule?" onClose={closeSheet}><p class="muted">Each kind is a fixed calculation. You choose the numbers and the name.</p><div class="rows">{TEMPLATES.map((t: Template) => <Item key={t.id} title={t.name} detail={t.explain} cue="open" onClick={() => openRule({ id: newId('rule'), name: t.name, template: t, on: true, act: t.act, with: Object.fromEntries(t.params.map(p => [p.key, p.first])), own: true }, true)} />)}</div></Sheet>;
 export const ruleNumber = (template: string, key: string): number | null => { const r = rules().find(x => x.id === stdId(template)); return r?.on ? r.with[key] ?? null : null; };

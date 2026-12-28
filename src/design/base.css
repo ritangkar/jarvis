@@ -90,7 +90,7 @@ a.stat:active,.tiles>a:active,.stat:has(a:active){transform:scale(.98)}
 .link .icon{transition:transform var(--ease)}
 .ib{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:22px;color:inherit;flex:none;transition:transform var(--ease),background var(--ease)}
 .head .ib{background:var(--card)}
-@media(hover:hover){.link:hover{text-decoration:underline}.link:hover .icon{transform:translateX(3px)}.ib:hover,.tabsbar a:hover{background:var(--sunk)}.btn:not(.main):hover{background:var(--fill)}.btn.main:hover{opacity:.88}a.item:hover,button.item:hover{background:var(--sunk);box-shadow:-8px 0 0 var(--sunk),8px 0 0 var(--sunk);border-radius:6px}}
+@media(hover:hover){.link:hover{text-decoration:underline}.link:hover .icon{transform:translateX(3px)}.ib:hover,.tabsbar a:hover{background:var(--sunk)}.btn:not(.main):hover{background:var(--fill)}.btn.main:hover{background:color-mix(in srgb,var(--btn) 90%,#000)}a.item:hover,button.item:hover{background:var(--sunk);box-shadow:-8px 0 0 var(--sunk),8px 0 0 var(--sunk);border-radius:6px}}
 
 /* ---------- rows: space, not lines ---------- */
 .tick{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:48px}
@@ -445,4 +445,27 @@ main .sheet .chip:not([aria-pressed=true]){background:var(--sunk)}main .sheet .c
   .today-cols{grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);margin:24px 0}.glance{padding:6px 4px}.cell:first-child strong{font-size:2.5rem}.cell strong{min-height:2.75rem}
   .areas{grid-template-columns:repeat(3,minmax(0,1fr))}.head.hello .date{min-height:32px}.aheads{grid-template-columns:repeat(4,minmax(0,1fr))}.aheads a{grid-template-columns:22px minmax(0,1fr)}.aheads .bar{grid-column:2}
 }
+.item>.cue{color:var(--muted);margin-left:-4px;width:16px;height:16px}.item .val+.cue{margin-left:-6px}.item>.ib{margin-right:-12px}.item>.ib+.btn,.item>.btn+.ib{margin-left:-6px}.card-h .ib{width:44px;height:44px;margin:-10px -12px -10px -4px}
+
+/* ================= 4.1: finish ================= */
+.card,.glance,.area,.page-paper{box-shadow:var(--edge)}.card .card{box-shadow:none}
+.in,.chip,.hchip,.seg,.seg button,.step button,.feel button,.scale button,.quick button,.tiles>*,.stat{corner-shape:squircle}
+@supports(corner-shape:squircle){.seg{border-radius:24px}.seg button{border-radius:20px}.chip,.hchip,.feel button,.scale button,.step button{border-radius:20px}.quick button{border-radius:24px}.tiles>*,.stat{border-radius:26px}.box{corner-shape:squircle}.tabs a,.tabs summary{border-radius:20px;corner-shape:squircle}}
+.card-h h2{font:600 1.0625rem/1.35 var(--disp);letter-spacing:-.005em}
+/* The name shares its line with the buttons; the sentence below has the full width. */
+.head.plainly h1,.head.hello h1{grid-column:1/-1}.head.plainly .acts{grid-row:1/span 1;margin-bottom:-44px;z-index:1}.head.plainly .name{padding-right:60px;min-height:44px;display:flex;align-items:center}.head.plainly h1{gap:2px}.mean{text-wrap:pretty}
+.head .ib{box-shadow:var(--edge)}
+/* The dock: one quiet surface, the open place marked by tone, not by weight. */
+.tabsbar,[data-theme=dark] .tabsbar{background:var(--card)}.tabsbar a[aria-current],[data-theme=dark] .tabsbar a[aria-current]{background:var(--fill);color:var(--ink)}
+[data-theme=dark] .seg [aria-checked=true]{background:var(--fill)}[data-theme=dark] .page>.seg [aria-checked=true],[data-theme=dark] .calbar .seg [aria-checked=true]{background:var(--soft)}
+
+/* ---------- all areas ---------- */
+.areas{gap:28px 16px}.areas .mod-h{display:flex;align-items:center;justify-content:space-between;min-height:44px;color:inherit;text-decoration:none;font:600 1.25rem/1.3 var(--disp);letter-spacing:-.01em}.mod-h .icon{color:var(--muted);transition:transform var(--ease)}
+.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--card);border-radius:var(--r-card);corner-shape:squircle;box-shadow:var(--edge);padding:6px}
+.cells a{display:grid;grid-template-columns:36px minmax(0,1fr);gap:0 11px;align-items:center;min-height:68px;padding:10px 8px 10px 10px;border-radius:26px;corner-shape:squircle;color:inherit;text-decoration:none;transition:background var(--ease),transform var(--ease)}
+.cells i{width:36px;height:36px;border-radius:20px;corner-shape:squircle;background:var(--sunk);display:grid;place-items:center;color:var(--accent)}.cells i .icon{width:19px;height:19px}
+.cells span{font-weight:600;line-height:1.25;min-width:0}.cells small{display:block;font-weight:400;font-size:.8125rem;line-height:1.35;color:var(--muted);margin-top:1px}
+.cells a:active{transform:scale(.97);background:var(--sunk)}@media(hover:hover){.cells a:hover{background:var(--sunk)}.mod-h:hover .icon{transform:translateX(3px)}}
+@supports not (corner-shape:squircle){.cells a{border-radius:15px}.cells i{border-radius:11px}}
+@media(max-width:339px){.cells{grid-template-columns:minmax(0,1fr)}}
 

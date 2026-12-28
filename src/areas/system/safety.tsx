@@ -12,6 +12,11 @@ import { diffDays, localDay, localTime } from '../../rules/dates';
 import { dateYear, plural } from '../../rules/format';
 
 const ALL = Object.keys(TYPES) as RecType[], HIDE = new Set<RecType>(['day', 'mealDay', 'settings', 'image', 'backupLog']);
+/** A goal, loan, bill or investment comes back with the entries that went to the bin in the same moment. */
+const OWNERS = new Set<RecType>(['savingsGoal', 'debt', 'bill', 'asset', 'balanceCheck']), PARTS = new Set<RecType>(['txn', 'allocation', 'valuation']);
+function partsOf(r: AnyRec, all: AnyRec[]): AnyRec[] {
+  const near = all.filter(x => PARTS.has(x.type) && Math.abs(x.deletedAt! - r.deletedAt!) < 5000), names = (x: AnyRec, id: string): boolean => Object.values(x.data).includes(id), direct = near.filter(x => names(x, r.id)); return near.filter(x => direct.includes(x) || direct.some(y => names(x, y.id) || names(y, x.id)));
+}
 const moment = (ms: number): string => { const d = new Date(ms); return `${dateYear(localDay(d))}, ${localTime(d)}`; };
 
 export function Bin() {
@@ -21,7 +26,7 @@ export function Bin() {
   const left = (r: AnyRec): number => Math.max(0, 30 - diffDays(localDay(new Date(r.deletedAt!)), today.value));
   const drop = async (r: AnyRec): Promise<void> => { setBusy(true); try { if (!sync) throw Object.assign(new RangeError("You're offline. Connect to delete for good.")); await sync.dropNow(r.id); toast('Deleted for good.'); setSure(null); } catch (e) { toast((e as { code?: string }).code === 'offline' || !online.value ? "You're offline. Connect to delete for good." : (e as { code?: string }).code ? (e as Error).message : sayError(e)); } setBusy(false); };
   return <><Headline date="Kept for 30 days" main={list.length ? `${plural(list.length, 'thing')} in the bin.` : 'The bin is empty.'} />
-    {list.length > 0 && <Card><ul class="rows">{list.map(r => <li key={r.id}><Item icon={KINDS[r.type].icon} title={titleOf(r)} detail={`${detailOf(r)} · ${plural(left(r), 'day')} left`}><span class="rowx"><Button small onClick={() => void save(store.commit([{ unbin: r.id }], { reason: 'restore' }), 'Restored.')}>Restore</Button><Button small kind="danger" onClick={() => setSure(r)}>Delete for good</Button></span></Item></li>)}</ul></Card>}
+    {list.length > 0 && <Card><ul class="rows">{list.map(r => <li key={r.id}><Item icon={KINDS[r.type].icon} title={titleOf(r)} detail={`${detailOf(r)} · ${plural(left(r), 'day')} left`}><span class="rowx"><Button small onClick={() => { const more = OWNERS.has(r.type) ? partsOf(r, list) : []; void save(store.commit([r, ...more].map(x => ({ unbin: x.id })), { reason: 'restore' }), more.length ? `Restored, with ${plural(more.length, 'entry', 'entries')} deleted at the same time.` : 'Restored.'); }}>Restore</Button><Button small kind="danger" onClick={() => setSure(r)}>Delete for good</Button></span></Item></li>)}</ul></Card>}
     {sure && <Sheet title="Delete for good?" onClose={() => setSure(null)} footer={<><Button onClick={() => setSure(null)}>Keep it</Button><Button kind="danger" busy={busy} onClick={() => void drop(sure)}>Delete for good</Button></>}><p><strong>{titleOf(sure)}</strong> can't be brought back after this.</p></Sheet>}</>;
 }
 
@@ -37,7 +42,7 @@ export function OldVersions({ id }: { id: string }) {
   return <><Headline date={KINDS[now.type].name} main="Earlier versions." second={titleOf(now)} />
     {note && <Remind icon="cloud-off">{note}</Remind>}
     <Card title="Now" aside={`Created ${moment(now.createdAt)}`}><Item icon="check" title={`Last changed ${moment(now.editedAt)}`} detail={now.editedBy === store.env.deviceId ? 'on this device' : 'on another device'} href={hrefOf(now) ?? undefined} /></Card>
-    <div class="gap">{list.length ? <Card title="Before that"><ul class="rows">{list.map(v => <li key={v.opId}><Item onClick={() => setOpen(v)} icon="history" title={moment(v.before?.editedAt ?? v.editedAt)} detail={`${WHY[v.reason]} on ${moment(v.editedAt)}${v.editedBy === store.env.deviceId ? ', this device' : ''}`} /></li>)}</ul></Card> : <Empty>There are no earlier versions.</Empty>}</div>
+    <div class="gap">{list.length ? <Card title="Before that"><ul class="rows">{list.map(v => <li key={v.opId}><Item cue="open" onClick={() => setOpen(v)} icon="history" title={moment(v.before?.editedAt ?? v.editedAt)} detail={`${WHY[v.reason]} on ${moment(v.editedAt)}${v.editedBy === store.env.deviceId ? ', this device' : ''}`} /></li>)}</ul></Card> : <Empty>There are no earlier versions.</Empty>}</div>
     {open && <Sheet wide title="Compare" onClose={() => setOpen(null)} footer={<><Button onClick={() => setOpen(null)}>Close</Button>{open.before && <Button kind="main" onClick={async () => { if (await save(store.revert(open), 'The older version is back.')) { setOpen(null); await read(); } }}>Bring this one back</Button>}</>}>
       <div class="scrollx" tabIndex={0} role="region" aria-label="Differences"><table class="data"><thead><tr><th scope="col">Field</th><th scope="col">Then</th><th scope="col">Now</th></tr></thead><tbody>
         {now.day !== open.before?.day && <tr><td>Date</td><td>{open.before?.day ? dateYear(open.before.day) : 'Empty'}</td><td>{now.day ? dateYear(now.day) : 'Empty'}</td></tr>}

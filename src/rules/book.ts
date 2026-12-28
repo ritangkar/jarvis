@@ -73,12 +73,21 @@ export function emisToBill(b: Pick<Book, 'debts' | 'txns' | 'accounts'>, today: 
 export const paymentsLeft = (left: number, monthly: number | undefined): number | null => (monthly && monthly > 0 ? Math.ceil(left / monthly) : null);
 
 // ---------- goals ----------
+/** Money for a goal can also stand in a fund, a deposit or another asset the owner listed. */
+export const isAsset = (id: string | null | undefined): boolean => Boolean(id?.startsWith('asset_'));
+/** Promising an investment that was there already is not new saving. It is, when money moved into it in the same step. */
+export const isNewMoney = (a: AllocationData): boolean => !isAsset(a.account) || Boolean(a.txnId);
+/** What stands in one place for all goals together, and what of its value is still free. */
+export const heldIn = (all: R<AllocationData>[], place: string): number => { const by = new Map<string, number>(); for (const a of all) if (a.data.account === place) by.set(a.data.goalId, (by.get(a.data.goalId) ?? 0) + (a.data.kind === 'setAside' ? 1 : -1) * a.data.amount); return [...by.values()].reduce((s, v) => s + Math.max(0, v), 0); };
+export const freeIn = (value: number, all: R<AllocationData>[], place: string): number => Math.max(0, value - heldIn(all, place));
+/** Money from one investment into another is two entries that belong together. */
+export const twinId = (id: string): string | null => (/^txn_swap_.+_out$/.test(id) ? id.replace(/_out$/, '_in') : /^txn_swap_.+_in$/.test(id) ? id.replace(/_in$/, '_out') : null);
 export interface GoalState { saved: number; left: number; share: number; reserved: Record<string, number>; inPeriod: number; plannedNow: number }
 export function goalState(g: R<SavingsGoalData>, all: R<AllocationData>[], from: string): GoalState {
   const mine = all.filter(a => a.data.goalId === g.id), reserved: Record<string, number> = {}; let saved = 0, inPeriod = 0;
   for (const a of mine) {
     const { kind, amount, account } = a.data, sign = kind === 'setAside' ? 1 : -1; if (account) reserved[account] = (reserved[account] ?? 0) + sign * amount;
-    if (kind !== 'moved') { saved += sign * amount; if (a.day! >= from && kind !== 'spent') inPeriod += sign * amount; }
+    if (kind !== 'moved') { saved += sign * amount; if (a.day! >= from && kind !== 'spent' && isNewMoney(a.data)) inPeriod += sign * amount; }
   }
   const before = saved - inPeriod, room = Math.max(0, g.data.target - before); inPeriod = Math.max(0, inPeriod);
   return { saved, left: Math.max(0, g.data.target - saved), share: g.data.target > 0 ? Math.max(0, Math.min(1, saved / g.data.target)) : 0, reserved, inPeriod, plannedNow: (g.data.status ?? 'active') === 'active' ? Math.min(g.data.planned ?? 0, room) : 0 };

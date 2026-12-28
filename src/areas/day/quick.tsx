@@ -6,8 +6,8 @@ import { store } from '../../app/boot';
 import { randomId, type Done } from '../../data/store';
 import { litres } from '../../rules/format';
 import { localTime, minutes } from '../../rules/dates';
-import { waterKey } from '../../rules/strip';
-import { saveDay } from '../shared/day';
+import { waterKey, waterMinute } from '../../rules/strip';
+import { dayOf, saveDay } from '../shared/day';
 import { save } from '../shared/data';
 import { settings } from '../shared/settings';
 import { openEditor } from './editor';
@@ -20,6 +20,11 @@ import { openMeal } from '../body/food';
 export async function addWater(day = today.value): Promise<Done | null> {
   await store.load(['day', 'settings']); const ml = settings().glassMl ?? 250;
   return save(saveDay(day, d => ({ ...d, water: { ...d.water, [waterKey(minutes(localTime(new Date())), randomId(8))]: ml } })), () => `Water added. ${litres(waterOn(day) ?? ml)} ${day === today.value ? 'today' : 'that day'}.`);
+}
+/** The last glass of a day, taken away again. */
+export async function takeWater(day: string): Promise<Done | null> {
+  const w = dayOf(day).water ?? {}, last = Object.keys(w).sort((a, b) => (waterMinute(a) ?? -1) - (waterMinute(b) ?? -1)).pop(); if (!last) return null;
+  return save(saveDay(day, d => ({ ...d, water: Object.fromEntries(Object.entries(d.water ?? {}).filter(([k]) => k !== last)) })), `${litres(w[last]!)} taken away.`);
 }
 export function setUpQuick(): void {
   quick.value = [
