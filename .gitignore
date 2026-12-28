@@ -19,3 +19,4 @@ serviceAccount*.json
 /test-results/
 /dist-test/
 /coverage/
+jarvis-waiting-*.json

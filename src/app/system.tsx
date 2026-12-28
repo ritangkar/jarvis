@@ -5,7 +5,7 @@ import { authPort } from '../auth/session';
 import { fillRules } from '../auth/rules-text';
 import { guessKind, isInstalled, type DeviceKind } from '../auth/local';
 import { Button, Err, Remind, Segmented } from '../design/ui';
-import { busy, chooseDevice, lock, lockState, lockWarning, online, signIn, signInError, signOut, stay, store, sync, syncNow, uid } from './boot';
+import { busy, chooseDevice, lock, lockState, lockWarning, online, signIn, signInError, signOut, stay, store, sync, syncNow, today, uid } from './boot';
 import { plural } from '../rules/format';
 
 const Mark = () => <img class="mark" src="/jarvis/icon.svg" alt="" width={56} height={56} />;
@@ -37,11 +37,17 @@ export function Refused() {
         <li><span>In the Firebase console open <strong>Firestore → Rules</strong>. Delete everything in the box and paste. The text <strong>OWNER_UID</strong> must not appear.</span></li>
         <li><span>Click <strong>Publish</strong>.</span></li><li><div class="stack-s"><span>Come back here.</span><Button icon="refresh-cw" busy={checking} onClick={() => void again()}>Check again</Button></div></li></ol>
       <p role="status" class="small strong">{said}</p>
+      <p class="tiny muted">Your user ID: {uid.value}. It stays on your device and in your own rules.</p>
       <details open={open} onToggle={e => setOpen(e.currentTarget.open)}><summary class="link">Show the rules</summary>{open && <textarea class="in" readOnly aria-label="Security rules" rows={8} value={fillRules(template, uid.value!)} onFocus={e => e.currentTarget.select()} />}</details></section>
     <section class="card stack" aria-label="If it is not yours"><h2>If it is not yours</h2><p>This Jarvis belongs to someone else. You can't see or save anything in it.</p><Button onClick={() => void signOut()}>Sign out</Button></section>
   </Solo>;
 }
 
+/** Entries that could not be sent, as a private file. */
+export async function saveStuck(): Promise<void> {
+  const rows = (await store.waitingItems()).filter(i => i.state === 'attention').map(i => ({ why: i.error, entry: i.doc }));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' })); a.download = `jarvis-waiting-entries-${today.value}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+}
 export function Locked() {
   const s = lockState.value, waiting = s && s !== 'cleared' ? store?.waiting.value ?? 0 : 0;
   return <Solo><Mark /><h1>Jarvis is locked. <em>Sign in to carry on.</em></h1>
@@ -49,6 +55,7 @@ export function Locked() {
     {s === 'cleared' && <p class="muted">Your records were removed from this device. They are safe in the cloud and come back when you sign in.</p>}
     {s === 'waiting' && <p role="status">{plural(waiting, 'entry', 'entries')} still waiting to sync, so your records stay on this device until they are sent. {online.value ? 'Trying to send now.' : 'Connect to the internet to finish.'}</p>}
     {s === 'attention' && <p role="status">Some entries need your attention before they can sync. Sign in and open Settings to see them. Nothing has been removed.</p>}
+    {s === 'attention' && <Button icon="download" onClick={() => void saveStuck()}>Download these entries</Button>}
     <SignInParts /></Solo>;
 }
 export const Framed = () => <Solo><Mark /><h1>Jarvis can't open here.</h1><p>For your safety it does not run inside another page.</p><a class="btn main" href="https://ritangkar.github.io/jarvis/" target="_top" rel="noreferrer">Open Jarvis</a></Solo>;

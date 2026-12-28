@@ -78,7 +78,8 @@ jobs:
       - run: npm ci
       - name: Rules first
         run: node tools/rules-first.mjs
-      - run: npm run build
+      - name: Check and build with the five settings
+        run: node tools/check-settings.mjs && npm run build
         env:
           VITE_FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
           VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.FIREBASE_AUTH_DOMAIN }}
