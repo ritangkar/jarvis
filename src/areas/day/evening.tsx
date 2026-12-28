@@ -20,7 +20,7 @@ import { DayNotes } from '../mind/lookback';
 import { Facts } from '../shared/parts';
 import { planData, waterOn } from './service';
 
-export const dayMarks = (day: string): Mark[] => marks({ day, today: today.value, now: minutes(localTime(new Date(nowMs.value))), items: itemsOn(day, planData()), money: history().filter(e => e.date === day && spendingOf(e) > 0 && e.at > 0).map(e => ({ date: e.date, at: e.at, amount: e.amount, name: e.note?.trim() || 'Expense' })), meals: Object.values(mealsOn(day)).map(m => ({ name: m.name, at: m.at })), water: dayOf(day).water });
+export const dayMarks = (day: string): Mark[] => marks({ day, today: today.value, now: minutes(localTime(new Date(nowMs.value))), items: itemsOn(day, planData()), money: history().filter(e => e.date === day && spendingOf(e) > 0 && e.at > 0).map(e => ({ date: e.date, at: e.at, amount: e.amount, name: e.note?.trim() || 'Expense', id: e.id })), meals: Object.values(mealsOn(day)).map(m => ({ name: m.name, at: m.at })), water: dayOf(day).water });
 let seen = ''; /** The strip grows once a day, on the first look. */
 export const firstLook = (day: string): boolean => { if (seen === day) return true; const old = readLocal<string>('strip'); if (old === day) return false; seen = day; writeLocal('strip', day); setTimeout(() => { seen = ''; }, 1500); return true; };
 

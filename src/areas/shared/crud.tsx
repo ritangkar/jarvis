@@ -47,7 +47,7 @@ function CrudForm({ o: given }: { o: CrudOptions<RecType> }) {
     const id = o.id ?? o.recId ?? newId(o.type), ops: Op[] = [{ put: { type: o.type, id, ...(o.dated ? { day } : {}), data: data as unknown as DataOf[RecType] } } as Op, ...(o.also?.(id, data, !old) ?? [])], e = await trySave(store.commit(ops, { atomic: ops.length > 1 }), o.said ?? (old ? 'Saved.' : 'Added.')); if (e) setErr({ key: '', text: e }); else { close(); o.onSaved?.(id); }
   };
   const draw = (f: FieldDef, i: number): ComponentChildren => {
-    if (f.show && !f.show(v)) return null; const e = err?.key === f.key ? err.text : null, p = { label: f.label, hint: f.hint, error: e }, x = v[f.key], up = (n: unknown): void => change({ [f.key]: n }), opts = typeof f.options === 'function' ? f.options(v) : f.options ?? [];
+    if (f.show && !f.show(v)) return null; const e = err?.key === f.key ? err.text : null, p = { label: f.label, hint: f.hint, error: e, need: Boolean(f.need) }, x = v[f.key], up = (n: unknown): void => change({ [f.key]: n }), opts = typeof f.options === 'function' ? f.options(v) : f.options ?? [];
     switch (f.kind) {
       case 'area': return <><TextField {...p} area value={String(x ?? '')} placeholder={f.placeholder} onValue={up} />{f.mic && <MicButton onText={t => up(x ? `${String(x)} ${t}` : t)} />}</>;
       case 'date': return <DateField {...p} clearable={!f.need} today={today.value} value={x as string | null} onValue={up} />; case 'past': return <DateField {...p} past today={today.value} value={x as string | null} onValue={up} />;

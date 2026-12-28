@@ -1,11 +1,9 @@
 // Insights: what the rules noticed, the rules themselves, data quality, changes and the state of the system.
-import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { Button, Card, Empty, Headline, Item, Loading, NumberField, AmountField, Remind, Select, Sheet, Switch, Tabs, TextField } from '../../design/ui';
+import { Button, Card, Empty, Item, Loading, NumberField, AmountField, Remind, Select, Sheet, Switch, TextField } from '../../design/ui';
 import { Icon } from '../../design/icon';
 import { store, today } from '../../app/boot';
-import { href } from '../../app/router';
-import { HeadActions } from '../../app/shell';
+import { AreaPage } from '../../app/nav';
 import { clock, dateYear, plural } from '../../rules/format';
 import { localDay, localTime } from '../../rules/dates';
 import { stdId, TEMPLATES, type Act, type Hit, type RuleSet, type Template, sayRuleSet } from '../../rules/insight';
@@ -18,8 +16,7 @@ import { Quality } from './quality';
 import { Status } from './status';
 import { hits, INSIGHT_TYPES, look, rules, setState, stateOf, type Finding } from './service';
 
-const TABS: [string, string][] = [['insights', 'Insights'], ['insights/rules', 'Rules'], ['insights/quality', 'Data quality'], ['insights/changes', 'Changes'], ['insights/status', 'System']];
-export const Page = ({ at, main, second, children }: { at: string; main: string; second?: string; children: ComponentChildren }) => <><Headline date="Insights" main={main} second={second} actions={<HeadActions />} /><Tabs label="Insights" current={href(at)} items={TABS.map(([p, t]) => [href(p), t])} />{children}</>;
+export const Page = AreaPage;
 const when = (ms: number): string => `${dateYear(localDay(new Date(ms)))}, ${clock(localTime(new Date(ms)))}`;
 export function Insights({ parts }: { parts: string[] }) {
   switch (parts[0]) { case 'rules': return <Rules />; case 'quality': return <Quality />; case 'changes': return <Changes />; case 'status': return <Status />; default: return <Found />; }
@@ -38,7 +35,7 @@ function Found() {
     <Remind>Fixed sums over what you logged. Two things that happen together need not cause each other, and nothing here is advice.</Remind></div></Page>;
 }
 const answer = (h: Hit | Finding, s: 'seen' | 'dismissed' | 'new', said: string): void => void save(setState(h, s), said);
-const HitCard = ({ h }: { h: Hit }) => <Card title={h.title} aside={h.rule.template.group}><p>{h.detail}</p><p class="small muted">{h.why}</p><div class="actions foot"><Button small kind="main" onClick={() => openHit(h)}>Look closer<span class="vh">: {h.title}</span></Button><Button small onClick={() => answer(h, 'seen', 'Marked as seen.')}>Got it</Button><Button small onClick={() => answer(h, 'dismissed', 'Dismissed. This case won\'t come back.')}>Dismiss</Button></div></Card>;
+const HitCard = ({ h }: { h: Hit }) => <Card title={h.title} aside={h.rule.template.group}><p>{h.detail}</p><p class="small muted">{h.why}</p><div class="actions foot"><Button small onClick={() => openHit(h)}>Look closer<span class="vh">: {h.title}</span></Button><Button small onClick={() => answer(h, 'seen', 'Marked as seen.')}>Got it</Button><Button small onClick={() => answer(h, 'dismissed', 'Dismissed. This case won\'t come back.')}>Dismiss</Button></div></Card>;
 interface Facts { title: string; detail?: string; calc?: string; period?: string; why?: string; at?: number; rule: string; refs?: { type: string; id: string }[] }
 const Body = ({ f }: { f: Facts }) => <><p>{f.detail}</p><dl class="facts"><div><dt>Worked out</dt><dd>{f.calc}</dd></div><div><dt>Days compared</dt><dd>{f.period}</dd></div><div><dt>Why it matters</dt><dd>{f.why}</dd></div><div><dt>Rule</dt><dd>{f.rule}</dd></div><div><dt>First noticed</dt><dd>{f.at ? when(f.at) : 'Just now'}</dd></div></dl>{f.refs && f.refs.length > 0 && <><h3>The entries behind it</h3><AboutList refs={f.refs} /></>}</>;
 const openHit = (h: Hit): void => openSheet(() => <Sheet title={h.title} onClose={closeSheet} footer={<><Button onClick={() => { answer(h, 'dismissed', 'Dismissed.'); closeSheet(); }}>Dismiss</Button><Button kind="main" onClick={() => { answer(h, 'seen', 'Marked as seen.'); closeSheet(); }}>Got it</Button></>}><Body f={{ ...h, rule: h.rule.name, at: store.find('finding', h.id)?.data.at }} /></Sheet>);

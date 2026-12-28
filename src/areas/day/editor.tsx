@@ -62,7 +62,7 @@ function Editor({ item, preset }: { item: PlanItem | null; preset: Partial<F> })
     {!item && <Segmented label="Kind" value={f.kind} onValue={kind => set({ kind })} options={[['task', 'Task'], ['appointment', 'Appointment']]} />}
     {form.restored && !item && <p class="small muted" role="status">This is what you were typing last time.</p>}
     {series && <Segmented label="Change" showLabel value={scope} onValue={setScope} options={[['one', 'This one'], ['all', 'All future ones']]} />}
-    <TextField label={isTask ? 'What needs doing?' : 'What is it?'} auto value={f.title} onValue={title => { set({ title }); setErr(null); }} onEnter={() => void submit()} error={err} />
+    <TextField need label={isTask ? 'What needs doing?' : 'What is it?'} auto value={f.title} onValue={title => { set({ title }); setErr(null); }} onEnter={() => void submit()} error={err} />
     {isTask && f.area !== 'work' && <MicButton onText={t => set({ title: f.title ? `${f.title} ${t}` : t })} />}
     <DateField label={series && scope === 'all' ? 'Starting' : 'Day'} today={today.value} value={f.date} clearable={isTask && !series && f.repeat === 'none'} hint={isTask && !f.date && f.repeat === 'none' ? 'With no date it waits in the backlog.' : undefined} onValue={date => set({ date })} />
     {(f.date || !isTask || f.repeat !== 'none') && <div class="g2"><TimeField label={isTask ? 'Time (optional)' : 'Time'} value={f.time} onValue={time => set({ time })} /><NumberField label="Length" unit="minutes" step={15} min={0} max={1440} value={f.duration} onValue={duration => set({ duration })} /></div>}

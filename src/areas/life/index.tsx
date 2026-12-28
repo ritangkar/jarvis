@@ -1,11 +1,10 @@
 // Life: household, travel, people, papers and the timeline, behind one door.
-import type { ComponentChildren } from 'preact';
-import { Card, Empty, Headline, Item, Loading, Tabs } from '../../design/ui';
+import { Card, Empty, Item, Loading } from '../../design/ui';
 import { Icon } from '../../design/icon';
 import type { RecType } from '../../data/schema.gen';
 import { store, today } from '../../app/boot';
 import { href } from '../../app/router';
-import { HeadActions } from '../../app/shell';
+import { AreaPage } from '../../app/nav';
 import { dateMid, dateYear, plural } from '../../rules/format';
 import { addDays, diffDays, localDay } from '../../rules/dates';
 import { nextYearly } from '../../rules/mind';
@@ -14,8 +13,7 @@ import { useTypes } from '../shared/data';
 import { People } from './people';
 import { Timeline } from './timeline';
 
-const TABS: [string, string][] = [['life', 'Overview'], ['life/timeline', 'Timeline'], ['life/people', 'People'], ['household', 'Household'], ['travel', 'Travel'], ['profile/documents', 'Documents']];
-export const Page = ({ at, date = 'Life', main, second, children }: { at: string; date?: ComponentChildren; main: string; second?: string; children: ComponentChildren }) => <><Headline date={date} main={main} second={second} actions={<HeadActions />} /><Tabs label="Life" current={href(at)} items={TABS.map(([p, t]) => [href(p), t])} />{children}</>;
+export const Page = AreaPage;
 export function Life({ parts }: { parts: string[] }) { return parts[0] === 'timeline' ? <Timeline /> : parts[0] === 'people' ? <People /> : <Hub />; }
 
 const TYPES: RecType[] = ['trip', 'upkeep', 'item', 'stock', 'contact', 'importantDate', 'document'];

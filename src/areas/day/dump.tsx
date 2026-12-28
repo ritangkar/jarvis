@@ -1,4 +1,5 @@
 // Brain dump: every line becomes a suggestion that waits for a yes (FR-DAY-13). Rules only, no AI.
+import { AreaNav } from '../../app/nav';
 import { useEffect, useState } from 'preact/hooks';
 import { AmountField, Button, Card, DateField, Empty, Err, Headline, Loading, Select, TextField, TimeField, toast } from '../../design/ui';
 import type { Op } from '../../data/store';
@@ -35,7 +36,7 @@ export function Dump() {
   const settle = (gone: Row[]): void => { const at = new Set(gone.map(r => r.at)), lines = text.split('\n'), keep = lines.map((l, i) => [l, i] as const).filter(([l, i]) => !at.has(i) || l.trim() !== gone.find(r => r.at === i)!.line.trim()), map = new Map(keep.map(([, i], n) => [i, n])); type(keep.map(([l]) => l).join('\n')); setRows(rows.filter(r => !gone.includes(r)).map(r => ({ ...r, at: map.get(r.at) ?? r.at }))); };
   const add = async (list: Row[]): Promise<void> => { if (!list.length) return; try { const d = await store.commit(list.map(opOf)); settle(list); const back = text; toast(list.length === 1 ? `${NAMES[list[0]!.kind]} added.` : `${sentence(count(list.length))} added.`, async () => { await d.undo(); type(back); setRows(rows); }); } catch (e) { toast(sayError(e)); } };
   const change = (r: Row, c: Partial<Row>): void => setRows(rows.map(x => (x === r ? { ...x, ...c, err: '' } : x))), ok = rows.filter(ready1);
-  return <><Headline date="Brain dump" main="Empty your head." second="One thing per line." /><div class="g2">
+  return <><Headline date="Brain dump" main="Empty your head." second="One thing per line." /><AreaNav /><div class="g2">
     <Card title="Write"><div class="stack"><TextField label="Everything on your mind" area auto value={text} onValue={type} placeholder={'call the bank 2pm\ndentist tue 4\nbuy flowers'} /><MicButton reminder onText={t => type(text ? `${text}\n${t}` : t)} /><Button kind="main" onClick={sort}>Sort it</Button></div></Card>
     <div class="stack" aria-live="polite">{rows.length > 0 && <div class="rowx between wrap"><span class="strong">{sentence(count(rows.length))} to check</span><Button small kind="main" disabled={!ok.length} onClick={() => void add(ok)}>{ok.length === rows.length ? 'Add all' : `Add all ready (${ok.length})`}</Button></div>}
       {rows.map((r, i) => <Card key={`${r.at}-${r.line}`} title={NAMES[r.kind]}><div class="stack-s">{r.open ? <>

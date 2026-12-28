@@ -6,6 +6,7 @@ import type { ListItem } from '../../data/shapes';
 import { randomId } from '../../data/store';
 import { store } from '../../app/boot';
 import { go, href } from '../../app/router';
+import { AreaNav } from '../../app/nav';
 import { HeadActions } from '../../app/shell';
 import { plural } from '../../rules/format';
 import { save, trySave, useTypes } from '../shared/data';
@@ -19,7 +20,7 @@ export function Lists({ parts }: { parts: string[] }) {
   const ready = useTypes(['list', 'stock']); if (!ready) return <Loading />;
   const all = lists(), one = all.find(l => l.id === parts[0]) ?? (wide.value ? all[0] : undefined), left = (d: ListData): number => items(d).filter(([, i]) => !i.done).length;
   const index = <Card title="Lists">{all.length ? <nav aria-label="Lists" class="rows">{all.map(l => <Item key={l.id} href={href(`lists/${l.id}`)} icon="list-checks" title={l.data.name} detail={left(l.data) ? `${left(l.data)} left` : items(l.data).length ? 'All ticked' : 'Empty'} />)}</nav> : <Empty>No lists yet. Groceries are a good first one.</Empty>}<div class="actions foot"><Button icon="plus" kind={all.length ? 'soft' : 'main'} onClick={() => openSheet(() => <NameForm />)}>New list</Button></div></Card>;
-  return <><Headline date={one && !wide.value ? <a href={href('lists')}>Lists</a> : 'Lists'} main={one ? `${one.data.name}.` : all.length ? `${plural(all.length, 'list')}.` : 'No lists yet.'} second={one ? (left(one.data) ? `${left(one.data)} left.` : items(one.data).length ? 'All ticked.' : undefined) : undefined} actions={<HeadActions />} />
+  return <><Headline date={one && !wide.value ? <a href={href('lists')}>Lists</a> : 'Lists'} main={one ? `${one.data.name}.` : all.length ? `${plural(all.length, 'list')}.` : 'No lists yet.'} second={one ? (left(one.data) ? `${left(one.data)} left.` : items(one.data).length ? 'All ticked.' : undefined) : undefined} actions={<HeadActions />} /><AreaNav />
     {wide.value ? <div class="cols listpanes">{index}{one && <OneList key={one.id} id={one.id} data={one.data} />}</div> : one ? <OneList key={one.id} id={one.id} data={one.data} /> : index}</>;
 }
 const inPantry = (t: string): boolean => store.all('stock').some(s => s.data.name.toLowerCase() === t.toLowerCase());

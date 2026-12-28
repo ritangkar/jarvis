@@ -12,9 +12,17 @@ import { openAccount, openEntry, openIncomeDue, openIncomePlan } from './forms';
 import { store } from '../../app/boot';
 
 /** Keeps the first allowance of the day and its parts, so a later change can be explained. */
-export function useFirstLook(v: SafeView): void {
-  const t = today.value, s = v.safe, allowance = s.state === 'ok' || s.state === 'over' ? s.allowance : null;
-  useEffect(() => { if (allowance !== null && !dayOf(t).allowance) void saveDay(t, d => (d.allowance ? d : { ...d, allowance: { allowance, parts: dayParts(v, book(), t), at: Date.now() } })); }, [t, allowance !== null]);
+export function useFirstLook(v: SafeView | null): void {
+  const t = today.value, s = v?.safe, allowance = s && (s.state === 'ok' || s.state === 'over') ? s.allowance : null;
+  useEffect(() => { if (v && allowance !== null && !dayOf(t).allowance) void saveDay(t, d => (d.allowance ? d : { ...d, allowance: { allowance, parts: dayParts(v, book(), t), at: Date.now() } })); }, [t, allowance !== null]);
+}
+/** Safe to spend in a figure and a few words, for Today and the overview. */
+export function safeWords(): { figure: string; line: string; tone?: 'over' } {
+  const v = view(), s = v.safe; switch (s.state) {
+    case 'missing': return { figure: '–', line: s.what === 'account' ? 'Add an account to see it' : 'Add your income date to see it' }; case 'incomeDue': return { figure: 'Income?', line: `Expected on ${dateMonth(s.expected)}` };
+    case 'short': return { figure: `${rupees(s.short)} short`, line: `before ${dateMonth(s.before)}`, tone: 'over' }; case 'over': return { figure: `${rupees(s.over)} over`, line: `today's ${rupees(s.allowance)}`, tone: 'over' };
+    default: return { figure: rupees(s.safe), line: s.parts.spentToday > 0 ? `${rupees(s.parts.spentToday)} of ${rupees(s.allowance)} spent` : `a day, until ${dateMonth(v.next!)}` };
+  }
 }
 const sumOf = (rows: SafeRow[], ...g: SafeRow['group'][]): number => Math.abs(rows.filter(r => g.includes(r.group)).reduce((s, r) => s + r.amount, 0));
 /** compact = on Today, where the sentence above has said the rest. */

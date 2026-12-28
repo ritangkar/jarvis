@@ -4,14 +4,14 @@ import { LineChart } from '../../design/charts';
 import { ProjectRow, ProjectWork } from './projects';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Button, Card, Empty, Err, Headline, IconButton, Item, Loading, ProgressBar, Remind, Segmented, Select, Sheet, Tabs, TextField, TickRow, toast, DateField } from '../../design/ui';
+import { Button, Card, Empty, Err, IconButton, Item, Loading, ProgressBar, Remind, Segmented, Select, Sheet, TextField, TickRow, toast, DateField } from '../../design/ui';
 import type { AnyRec, Rec } from '../../data/db';
 import type { RecType } from '../../data/schema.gen';
 import type { Milestone, PlanStep, Requirement } from '../../data/shapes';
 import { randomId, type Op } from '../../data/store';
 import { store, today } from '../../app/boot';
 import { go, href } from '../../app/router';
-import { HeadActions } from '../../app/shell';
+import { AreaPage } from '../../app/nav';
 import { dateYear, plain, plural } from '../../rules/format';
 import { expiryStep } from '../../rules/mind';
 import { localDay } from '../../rules/dates';
@@ -27,9 +27,8 @@ import { NoteRow } from '../mind/notes';
 import { sayExpiry } from '../profile/index';
 
 const TYPES: RecType[] = ['reviewPeriod', 'workTarget', 'achievement', 'project', 'careerEntry', 'skill', 'learning', 'careerPlan', 'note', 'task', 'goal', 'handoff', 'contact', 'visit', 'settings', 'taskSeries', 'day', 'txn', 'account', 'category', 'document', 'item', 'trip', 'path'];
-const TABS: [string, string][] = [['work', 'Overview'], ['work/targets', 'Targets'], ['work/achievements', 'Achievements'], ['work/projects', 'Projects'], ['work/appraisal', 'Appraisal'], ['work/cv', 'CV points'], ['work/portfolio', 'Portfolio'], ['work/skills', 'Skills and learning'], ['work/feedback', 'Feedback and meetings'], ['work/plan', 'Career plan']];
 export const KEEP_OUT = 'Use your own summaries. Leave out client names, code and internal documents.';
-const Page = ({ at, date = 'Work', main, second, children }: { at: string; date?: ComponentChildren; main: string; second?: string; children: ComponentChildren }) => <><Headline date={date} main={main} second={second} actions={<HeadActions />} /><Tabs label="Work" current={href(at)} items={TABS.map(([p, t]) => [href(p), t])} />{children}<div class="gap"><Remind>{KEEP_OUT}</Remind></div></>;
+const Page = ({ children, ...p }: { at?: string; date?: ComponentChildren; main: string; second?: string; children: ComponentChildren }) => <AreaPage {...p}>{children}<div class="gap"><Remind>{KEEP_OUT}</Remind></div></AreaPage>;
 const note = <Remind>{KEEP_OUT}</Remind>, uniq = (l: string[]): string[] => [...new Set(l)].sort((a, b) => a.localeCompare(b));
 const allSkills = (): string[] => uniq([...store.all('skill').map(s => s.data.name), ...store.all('achievement').flatMap(a => a.data.skills ?? []), ...store.all('project').flatMap(p => p.data.skills ?? [])]);
 const skillsField: FieldDef = { key: 'skillText', label: 'Skills', hint: 'Separate them with a comma.', more: true };
@@ -57,7 +56,7 @@ const achievements = () => store.all('achievement').sort((a, b) => b.day!.locale
 function Overview() {
   const p = current(), t = store.all('workTarget').filter(x => p && x.data.periodId === p.id), a = achievements(), mine = p ? a.filter(x => x.day! >= p.data.start && x.day! <= p.data.end) : a, active = store.all('project').filter(x => x.data.status === 'active'), empty = !a.length && !store.all('project').length;
   return <Page at="work" main={mine.length ? `${plural(mine.length, 'achievement')} ${p ? 'this period' : 'so far'}.` : 'Nothing noted yet.'} second={p ? `${p.data.name}.` : undefined}><div class="cols even"><Card title="Period" aside={<Button small onClick={() => openPeriod(p?.id)}>{p ? 'Edit' : 'Add'}</Button>}>{p ? <p>{p.data.name}<br /><span class="small muted">{dateYear(p.data.start)} to {dateYear(p.data.end)}</span></p> : <Empty>Add your appraisal dates.</Empty>}{t.length > 0 && <div class="rows">{t.slice(0, 5).map(x => <Item key={x.id} href={href('work/targets')} title={x.data.title} detail={saySo(x.data)} />)}</div>}</Card>
-    <Card title="Achievements" aside={<Button small icon="plus" onClick={() => openAchievement()}>Add</Button>}>{a.length ? <div class="rows">{a.slice(0, 5).map(x => <AchRow key={x.id} a={x} />)}</div> : <Empty>A title and a date are enough to begin.</Empty>}</Card><Card title="Active projects" aside={<Button small icon="plus" onClick={() => openProject()}>Add<span class="vh"> a project</span></Button>}>{active.length ? <div class="rows">{active.map(x => <Item key={x.id} href={href(`work/projects/${x.id}`)} icon="briefcase" title={x.data.title} detail={label(PKIND, x.data.kind)} />)}</div> : <Empty>None active.</Empty>}</Card>
+    <Card title="Achievements" aside={<Button small icon="plus" onClick={() => openAchievement()}>Add</Button>}>{a.length ? <div class="rows">{a.slice(0, 5).map(x => <AchRow key={x.id} a={x} />)}</div> : <Empty>A title and a date are enough to begin.</Empty>}</Card><Card title="Active projects" aside={<Button small icon="plus" onClick={() => openProject()}>Add<span class="vh"> a project</span></Button>}>{active.length ? <div class="rows">{active.map(x => <ProjectRow key={x.id} p={x} />)}</div> : <Empty>None active.</Empty>}</Card>
     <Card title={empty ? 'Start with what is published' : 'From your portfolio'}><p class="small muted">Lab projects, career history and published achievements from your public portfolio. You tick what to keep.</p><div class="actions foot"><a class={`btn ${empty ? 'main' : ''}`} href={href('work/start')}>Have a look</a></div></Card></div></Page>;
 }
 function Targets() { const all = store.all('workTarget'), ps = periods(), groups: [string, string, typeof all][] = [...ps.map(p => [p.id, p.data.name, all.filter(t => t.data.periodId === p.id)] as [string, string, typeof all]), ['', 'Without a period', all.filter(t => !ps.some(p => p.id === t.data.periodId))]]; return <Page at="work/targets" main={all.length ? `${plural(all.length, 'target')}.` : 'No targets yet.'}><div class="actions"><Button kind="main" icon="plus" onClick={() => openTarget()}>Add a target</Button><Button icon="plus" onClick={() => openPeriod()}>Add a period</Button></div>{groups.map(([id, n, l]) => (id || l.length > 0) && <section key={id} aria-label={n} class="gap"><div class="rowx between"><h2 class="part">{n}</h2>{id && <Button small onClick={() => openPeriod(id)}>Edit period<span class="vh"> {n}</span></Button>}</div>{l.length ? <div class="cols even">{l.map(t => <TargetCard key={t.id} t={t} />)}</div> : <p class="muted">No targets in this period.</p>}</section>)}</Page>; }

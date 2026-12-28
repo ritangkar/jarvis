@@ -1,14 +1,13 @@
 // The household (V3-7): things, upkeep, chores, pantry, bills and home projects. Chores are repeating tasks, bills are bills, projects are projects.
-import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
-import { Button, Card, Empty, Headline, IconButton, Item, Loading, Remind, Sheet, Tabs, TextField, TickRow } from '../../design/ui';
+import { Button, Card, Empty, IconButton, Item, Loading, Remind, Sheet, TextField, TickRow } from '../../design/ui';
 import type { RecType, StockData, TaskSeriesData } from '../../data/schema.gen';
 import type { ListItem } from '../../data/shapes';
 import type { Rec } from '../../data/db';
 import { randomId, type Op } from '../../data/store';
 import { store, today } from '../../app/boot';
 import { href } from '../../app/router';
-import { HeadActions } from '../../app/shell';
+import { AreaPage } from '../../app/nav';
 import { commitments } from '../../rules/ahead';
 import { unpaidBills } from '../../rules/book';
 import { addDays, monthEnd, monthOf } from '../../rules/dates';
@@ -31,8 +30,7 @@ import { Things } from './things';
 import { UpkeepPage } from './upkeep';
 
 export const HOUSE_TYPES: RecType[] = ['item', 'upkeep', 'stock', 'list', 'task', 'taskSeries', 'project', 'document', 'settings', 'contact', 'goal', ...MONEY_TYPES];
-const TABS: [string, string][] = [['household', 'Overview'], ['household/things', 'Things'], ['household/upkeep', 'Upkeep'], ['household/chores', 'Chores'], ['household/pantry', 'Pantry'], ['household/bills', 'Bills'], ['household/projects', 'Projects']];
-export const Page = ({ at, date = 'Household', main, second, children }: { at: string; date?: ComponentChildren; main: string; second?: string; children: ComponentChildren }) => <><Headline date={date} main={main} second={second} actions={<HeadActions />} /><Tabs label="Household" current={href(at)} items={TABS.map(([p, t]) => [href(p), t])} />{children}</>;
+export const Page = AreaPage;
 export function Household({ parts }: { parts: string[] }) {
   const ready = useTypes(HOUSE_TYPES), [p, id] = parts; if (!ready) return <Loading />;
   switch (p) { case 'things': return <Things key={id} id={id} />; case 'upkeep': return <UpkeepPage />; case 'chores': return <Chores />; case 'pantry': return <Pantry />; case 'bills': return <HomeBills />; case 'projects': return <HomeProjects />; default: return <Overview />; }

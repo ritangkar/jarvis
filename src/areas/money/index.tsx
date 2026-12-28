@@ -1,13 +1,12 @@
 // Money screens (15-Design-System, section 6).
-import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { BalancePages, AccountsPage, CategoriesPage, DebtsPage, WorthPage } from './more';
-import { Button, Card, Empty, Headline, Item, Loading, openForms, ProgressBar, Remind, saidDate, Select, Tabs, TextField } from '../../design/ui';
+import { Button, Card, Empty, Headline, Item, Loading, openForms, ProgressBar, Remind, saidDate, Select, TextField } from '../../design/ui';
 import { ChartCard, RingChart, type Part } from '../../design/charts';
 import { Icon } from '../../design/icon';
 import { store, today } from '../../app/boot';
 import { back, href, route } from '../../app/router';
-import { HeadActions } from '../../app/shell';
+import { AreaPage } from '../../app/nav';
 import { addDays, addMonths, monthEnd, monthOf } from '../../rules/dates';
 import { dateMid, dateMonth, dateYear, monthLong, pct, plural, rupees } from '../../rules/format';
 import { budgetRows, emisToBill, goalState, spentIn, sumsBetween, under, unpaidBills, unpaidLoans, type DueItem, type Entry } from '../../rules/book';
@@ -28,9 +27,7 @@ import { openAccount, openAdd, openEmi, openEntry, openGoalMoney, openPay } from
 import { openBill, openBudget, openGoal } from './more-forms';
 import { accountName, accounts, book, categories, category, categoryName, categoryOptions, history, isEveryday, MONEY_TYPES, topCategories, view } from './service';
 
-const TABS: [string, string][] = [['money', 'Overview'], ['money/list', 'Transactions'], ['money/budgets', 'Budgets'], ['money/bills', 'Bills'], ['money/goals', 'Goals'], ['money/debts', 'Cards and loans'], ['money/people', 'Lent and borrowed'], ['money/forecast', 'Forecast'], ['money/calendar', 'Plan ahead'], ['money/worth', 'Net worth'], ['money/accounts', 'Accounts'], ['money/check', 'Balance check'], ['money/tax', 'Tax papers'], ['money/things', 'Things of value'], ['money/categories', 'Categories']];
-const MoneyTabs = ({ at }: { at: string }) => <Tabs label="Money" current={href(at)} items={TABS.map(([p, t]) => [href(p), t])} />;
-export function Page({ at, date = 'Money', main, second, children }: { at: string; date?: ComponentChildren; main: string; second?: string; children: ComponentChildren }) { return <><Headline date={date} main={main} second={second} actions={<HeadActions />} /><MoneyTabs at={at} />{children}</>; }
+export const Page = AreaPage;
 export const entryName = (t: Entry): string => t.note?.trim() || (t.kind === 'transfer' ? `To ${accountName(t.to)}` : ({ income: 'Income', refund: 'Refund', adjustment: 'Balance correction', invest: 'Invested', divest: 'Taken out', loanIn: 'Loan received', loanPayment: 'Loan payment', emiBill: 'EMI billed' } as Record<string, string>)[t.kind] ?? categoryName(t.category));
 const plus = (t: Entry): boolean => ['income', 'refund', 'divest', 'loanIn'].includes(t.kind);
 export function EntryRow({ t, onCategory }: { t: Entry; onCategory?: boolean }) {
@@ -78,7 +75,9 @@ function Transactions() {
   const q = route.value.query, t = today.value, [month, setMonth] = useState(monthOf(t)), [text, setText] = useState(''), [acc, setAcc] = useState(q.get('account') ?? ''), [cat, setCat] = useState(q.get('category') ?? ''), [shared, setShared] = useState(q.get('shared') === '1'), [recat, setRecat] = useState(false), [more, setMore] = useState(100);
   const cats = categories(true), from = month ? `${month}-01` : '2000-01-01', to = month ? monthEnd(month) : '9999-12-31', words = text.toLowerCase().split(/\s+/).filter(Boolean), ids = cat ? under(cats, cat) : null, base = history().filter(e => e.date >= from && e.date <= to && (!acc || e.from === acc || e.to === acc) && (!shared || e.shared) && words.every(w => `${entryName(e)} ${categoryName(e.category)} ${rupees(e.amount)} ${e.amount / 100}`.toLowerCase().includes(w)));
   const list = sorted(base.filter(e => !ids || ids.has(e.category ?? ''))), spent = list.reduce((s, e) => s + spendingOf(e), 0), up = cat && category(cat)?.data.parent ? category(cat)!.data.parent! : cat, level = up ? [up, ...cats.filter(c => c.data.parent === up).map(c => c.id)] : topCategories().map(c => c.id);
-  const parts: Part[] = level.map(id => ({ id, label: id === up ? `${categoryName(id)} (no sub-category)` : categoryName(id), colour: category(id)?.data.color, value: spentIn(base, up ? new Set([id]) : under(cats, id), from, to) })).filter(p => p.value > 0).sort((a, b) => b.value - a.value), big = parts.length > 7 ? [...parts.slice(0, 6), { id: '', label: 'The rest', colour: 'slate', value: parts.slice(6).reduce((s, p) => s + p.value, 0) }] : parts, days = [...new Set(list.slice(0, more).map(e => e.date))];
+  // Two categories may have been given the same colour. Side by side in one ring the later one takes the next free colour, always the same one.
+  const HUES = ['blue', 'orange', 'teal', 'violet', 'amber', 'rose', 'green', 'slate'], hue = new Map<string, string>(), used = new Set<string>(); for (const id of [...level].sort()) { const own = category(id)?.data.color, c = own && !used.has(own) ? own : HUES.find(x => !used.has(x)) ?? own ?? 'slate'; hue.set(id, c); used.add(c); }
+  const parts: Part[] = level.map(id => ({ id, label: id === up ? `${categoryName(id)} (no sub-category)` : categoryName(id), colour: hue.get(id), value: spentIn(base, up ? new Set([id]) : under(cats, id), from, to) })).filter(p => p.value > 0).sort((a, b) => b.value - a.value), big = parts.length > 7 ? [...parts.slice(0, 6), { id: '', label: 'The rest', colour: 'slate', value: parts.slice(6).reduce((s, p) => s + p.value, 0) }] : parts, days = [...new Set(list.slice(0, more).map(e => e.date))];
   return <Page at="money/list" main={`${rupees(spent)} spent${month === monthOf(t) ? ' this month' : month ? ` in ${monthLong(month)}` : ' in all'}.`} second={cat ? `${categoryName(cat)}.` : shared ? 'Shared only.' : undefined}><div class="cols two"><div class="stack">
     <Card><div class="stack"><div class="rowx between wrap"><div class="rowx"><Button small icon="chevron-left" onClick={() => setMonth(monthOf(addMonths(`${month || monthOf(t)}-01`, -1)))}>Earlier</Button><Button small disabled={!month || month >= monthOf(t)} onClick={() => setMonth(monthOf(addMonths(`${month}-01`, 1)))}>Later</Button></div><button type="button" class="chip" aria-pressed={!month} onClick={() => setMonth(month ? '' : monthOf(t))}>All time</button></div>
       <TextField label="Search" type="text" value={text} onValue={setText} placeholder="Note, category or amount" /><Fold label="Filter and tools" open={Boolean(acc || cat || shared || recat)}><div class="g2"><Select label="Account" none="All" value={acc} onValue={setAcc} options={[...accounts(), ...accounts(true)].map(a => [a.id, a.data.name])} /><Select label="Category" none="All" value={cat} onValue={setCat} options={categoryOptions()} /></div><div class="chips"><button type="button" class="chip" aria-pressed={shared} onClick={() => setShared(!shared)}>Shared only</button><button type="button" class="chip" aria-pressed={recat} onClick={() => setRecat(!recat)}>Change categories</button><button type="button" class="chip" disabled={!list.length} onClick={() => bulkMoney(list)}>Choose several</button><a class="chip" href={href('money/import')}>Import a statement</a>{(acc || cat || shared || text) && <button type="button" class="chip" onClick={() => { setAcc(''); setCat(''); setShared(false); setText(''); }}>Clear filters</button>}</div></Fold></div></Card>

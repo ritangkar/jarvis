@@ -1,13 +1,20 @@
-/* Tokens of docs/v2/DESIGN.md. Colour 16, steel and brick. Every grey has the same hue. tests/unit/contrast.test.ts reads this file. */
+/* The design system of Jarvis 4 (docs/v4/DESIGN.md). Stone, charcoal, brick, with steel for data. Every grey has the same warm hue. tests/unit/contrast.test.ts reads this file. */
 :root{
   color-scheme:light;
-  --bg:#D6E0E3;--card:#F8FBFB;--sunk:#E5EDEE;--fill:#C7D4D7;--line:#C9D3D6;--soft:#9CAFB4;--control:#68777D;
-  --ink:#152A32;--sec:#38454A;--muted:#475359;--accent:#152A32;--on-accent:#F8FBFB;--btn:#152A32;--btn-ink:#F8FBFB;
-  --now:#983625;--ok:#1B5A3E;--warn:#6C4210;--over:#881F38;
+  /* Surfaces: page, card, sunk (fields and groups inside a card), fill (tracks, hover). */
+  --bg:#ECE9E3;--card:#FBFAF7;--sunk:#F1EEE8;--fill:#DDD8CF;--line:#E0DBD2;--soft:#B0A99E;--control:#7A756D;
+  /* Words: main, second, quiet. */
+  --ink:#25221E;--sec:#47433D;--muted:#5D5850;
+  /* Brick is the one thing to press, and now. Steel is what was chosen, ticked or measured. */
+  --btn:#8C3A25;--btn-ink:#FFFAF7;--now:#8C3A25;--accent:#2B424C;--on-accent:#FBFAF7;--pick:#2B424C;--pick-ink:#FBFAF7;
+  --ok:#1F5A40;--warn:#6E460E;--over:#8A1C33;
   --c-orange:#A34A1C;--c-violet:#5E4A9A;--c-blue:#2B639E;--c-teal:#1C6F6E;--c-rose:#983A5C;--c-amber:#80590B;--c-green:#3B6C38;--c-slate:#4F6069;
-  --shadow:0 1px 2px rgb(21 42 50/.05);--shadow-up:0 10px 30px rgb(21 42 50/.16),0 2px 6px rgb(21 42 50/.08);--scrim:rgb(21 42 50/.42);
-  --r-card:20px;--r-control:15px;--r-small:13px;--r-tick:7px;
+  --night:#22333B;--night-ink:#FBFAF7;--night-soft:#B9C4C7;
+  --shadow:0 1px 2px rgb(37 34 30/.06);--shadow-up:0 12px 32px rgb(37 34 30/.15),0 2px 6px rgb(37 34 30/.07);--scrim:rgb(37 34 30/.44);
+  --r-card:20px;--r-control:14px;--r-small:12px;--r-tick:7px;
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s7:40px;
+  /* Type: page name, big figure, section, body, small, tiny. Nothing below 13 px except the dock. */
+  --t-page:clamp(1.75rem,1.35rem + 1.5vw,2.125rem);--t-figure:3rem;--t-section:1.0625rem;--t-body:1rem;--t-small:.9375rem;--t-tiny:.8125rem;
   /* The phone's own font for reading, one display face from 20 px up. */
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;--disp:"Instrument Sans Variable","Instrument Sans",system-ui,sans-serif;
   /* One curve; small things are fast, large things a little slower. */
@@ -15,9 +22,10 @@
 }
 :root[data-theme=dark]{
   color-scheme:dark;
-  --bg:#0E1518;--card:#1A2327;--sunk:#263136;--fill:#2C383C;--line:#2E3A3F;--soft:#4E6168;--control:#788A8F;
-  --ink:#E9F0F1;--sec:#BCC6C9;--muted:#A1ADB0;--accent:#E9F0F1;--on-accent:#0E1518;--btn:#E9F0F1;--btn-ink:#0E1518;
-  --now:#F3947E;--ok:#88D8AE;--warn:#EEBE7C;--over:#F6A3AF;
+  --bg:#161412;--card:#201E1B;--sunk:#2B2824;--fill:#39352F;--line:#35312C;--soft:#655F56;--control:#8E887E;
+  --ink:#F0EDE8;--sec:#CBC6BE;--muted:#ADA79D;
+  --btn:#E08B70;--btn-ink:#22100A;--now:#EE967C;--accent:#C9D8DD;--on-accent:#161412;--pick:#C9D8DD;--pick-ink:#161412;
+  --ok:#8FD3AE;--warn:#E9BE80;--over:#F4A3AE;
   --c-orange:#F0A06C;--c-violet:#B7A2F5;--c-blue:#8DBBF5;--c-teal:#7CCFC6;--c-rose:#F29BB6;--c-amber:#E5BE62;--c-green:#9BD08F;--c-slate:#AEBBC2;
-  --shadow:none;--shadow-up:0 10px 30px rgb(3 8 10/.5);--scrim:rgb(3 8 10/.66);
+  --shadow:none;--shadow-up:0 12px 32px rgb(7 6 5/.55);--scrim:rgb(7 6 5/.68);
 }

@@ -1,5 +1,5 @@
 // Medicines, allergies, visits, results, readings (FR-BOD-14 to FR-BOD-18). Kept as typed: no advice, no interpretation, no colours for good or bad.
-import { Button, Card, Empty, IconButton, Item, NumberField, Remind, Tabs, TickRow } from '../../design/ui';
+import { Button, Card, Empty, IconButton, Item, NumberField, Remind, TickRow } from '../../design/ui';
 import { ChartCard, LineChart } from '../../design/charts';
 import type { IconName } from '../../design/icon';
 import type { Op } from '../../data/store';
@@ -37,10 +37,10 @@ export const openReading = (id?: string, kind = 'Blood pressure'): void => {
     check: v => { const x = (v.values ?? {}) as Record<string, number>; return parts(v).every(([k]) => x[k!] !== undefined) ? null : v.kind === 'Blood pressure' ? 'Type both values.' : 'Type the value.'; }, finish: (d, v) => { const x = (v.values ?? {}) as Record<string, number>, { other: _o, ...rest } = d; return { ...rest, kind: v.kind === 'Another' ? String(v.other).trim() : v.kind, unit: READ[String(v.kind)]?.unit ?? (String(v.unit ?? '').trim() || '–'), values: Object.fromEntries(parts(v).map(([k]) => [k, x[k!]])) }; } });
 };
 
-const TABS: [string, string][] = [['medicines', 'Medicines'], ['allergies', 'Allergies'], ['visits', 'Visits'], ['results', 'Results'], ['readings', 'Readings'], ['symptoms', 'Symptoms'], ['care', 'Check-ups'], ['papers', 'Papers'], ['timeline', 'Timeline'], ['report', 'Visit page']];
+const TABS = new Set(['medicines', 'allergies', 'visits', 'results', 'readings', 'symptoms', 'care', 'papers', 'timeline', 'report']);
 function Chart({ name, unit, points }: { name: string; unit: string; points: { id: string; day: string; value: number }[] }) { const p = [...points].sort((a, b) => a.day.localeCompare(b.day)); return p.length < 2 ? null : <ChartCard question={`How has ${name} changed?`} answer={`${plural(p.length, 'entry', 'entries')} with the same name and unit, from ${dateYear(p[0]!.day)} to ${dateYear(p[p.length - 1]!.day)}.`} head={['Day', `${name} (${unit})`]} rows={p.map(x => [dateYear(x.day), plain(x.value, 2)])}><LineChart what={name} points={p.map(x => ({ key: x.id, label: dateYear(x.day), short: dateShort(x.day), value: x.value }))} fmt={x => `${plain(x, 2)} ${unit}`} axis={x => plain(x, 2)} /></ChartCard>; }
 export function Medical({ tab = 'medicines', sub }: { tab?: string; sub?: string }) {
-  const t = today.value, at = TABS.some(([k]) => k === tab) ? tab : 'medicines', head = (main: string, body: preact.ComponentChildren, add?: () => void, label?: string) => <BodyPage at="body/medical/medicines" date="Medical" main={main}><Tabs label="Medical" current={href(`body/medical/${at}`)} items={TABS.map(([k, n]) => [href(`body/medical/${k}`), n])} /><div class="stack">{add && <div><Button kind="main" icon="plus" onClick={add}>{label}</Button></div>}{body}</div></BodyPage>;
+  const t = today.value, at = TABS.has(tab) ? tab : 'medicines', head = (main: string, body: preact.ComponentChildren, add?: () => void, label?: string) => <BodyPage main={main}><div class="stack">{add && <div><Button kind="main" icon="plus" onClick={add}>{label}</Button></div>}{body}</div></BodyPage>;
   if (at === 'symptoms') { const on = store.all('symptom').filter(s => !s.data.end).length; return head(on ? `${plural(on, 'symptom')} now.` : 'No symptoms now.', <Symptoms />, () => openSymptom(), 'Add a symptom'); }
   if (at === 'care') { const next = store.all('upkeep').filter(u => u.data.kind === 'care' && !u.data.archived).map(u => ({ u, on: nextDue(u.data) })).sort((a, b) => a.on.localeCompare(b.on))[0]; return head(next ? `${next.u.data.name} ${sayDue(next.on, t)}.` : 'No check-ups planned.', <UpkeepList care />); }
   if (at === 'papers') return head(`${plural(store.all('document').filter(d => d.data.kind === 'medical' && !d.data.archived).length, 'paper')}.`, <Papers />, addPaper, 'Add a paper');

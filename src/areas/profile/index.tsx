@@ -1,11 +1,10 @@
 // Important dates, contacts, documents, emergency details (FR-PRF-01 to FR-PRF-04).
-import type { ComponentChildren } from 'preact';
-import { Button, Card, Empty, Headline, Item, Loading, Remind, Tabs, TickRow } from '../../design/ui';
+import { Button, Card, Empty, Item, Loading, Remind, TickRow } from '../../design/ui';
 import { Icon } from '../../design/icon';
 import type { RecType } from '../../data/schema.gen';
 import { store, today } from '../../app/boot';
 import { go, href } from '../../app/router';
-import { HeadActions } from '../../app/shell';
+import { AreaPage } from '../../app/nav';
 import { dateMonth, dateYear, monthLong, plural } from '../../rules/format';
 import { diffDays, monthOf } from '../../rules/dates';
 import { expiryStep, isMonthDay, nextYearly } from '../../rules/mind';
@@ -19,8 +18,8 @@ import { openEditor } from '../day/editor';
 import { DocPage, VaultList } from './vault';
 import { localDay } from '../../rules/dates';
 
-const TYPES: RecType[] = ['importantDate', 'contact', 'document', 'emergency', 'allergy', 'note', 'visit', 'goal', 'project', 'settings', 'task', 'trip', 'item', 'appointment', 'taskSeries', 'day'], TABS: [string, string][] = [['profile/dates', 'Dates'], ['profile/contacts', 'Contacts'], ['profile/documents', 'Documents'], ['profile/emergency', 'Emergency']];
-const Page = ({ at, date = 'Profile', main, second, children }: { at: string; date?: ComponentChildren; main: string; second?: string; children: ComponentChildren }) => <><Headline date={date} main={main} second={second} actions={<HeadActions />} /><Tabs label="Profile" current={href(at)} items={TABS.map(([p, t]) => [href(p), t])} />{children}</>;
+const TYPES: RecType[] = ['importantDate', 'contact', 'document', 'emergency', 'allergy', 'note', 'visit', 'goal', 'project', 'settings', 'task', 'trip', 'item', 'appointment', 'taskSeries', 'day'];
+const Page = AreaPage;
 export const contactOptions = (): [string, string][] => store.all('contact').sort((a, b) => a.data.name.localeCompare(b.data.name)).map(c => [c.id, c.data.name]);
 const MONTHS = Array.from({ length: 12 }, (_, i) => { const m = String(i + 1).padStart(2, '0'); return [m, monthLong(`2027-${m}`).split(' ')[0]!] as [string, string]; });
 export const openDate = (id?: string, contactId?: string): void => { const old = store.find('importantDate', id)?.data; openCrud({ type: 'importantDate', id, title: id ? 'Edit date' : 'New important date', draft: !contactId, initial: { kind: 'birthday', contactId, name: contactId ? store.find('contact', contactId)?.data.name : '', promptDays: 7 }, fields: [{ key: 'name', label: 'Name', need: 'Type a name.' }, { key: 'kind', label: 'Kind', kind: 'select', options: [['birthday', 'Birthday'], ['anniversary', 'Anniversary'], ['other', 'Other']] },

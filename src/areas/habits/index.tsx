@@ -6,6 +6,7 @@ import type { HabitData } from '../../data/schema.gen';
 import type { Pause } from '../../data/shapes';
 import { store, today } from '../../app/boot';
 import { back, go, href } from '../../app/router';
+import { AreaNav } from '../../app/nav';
 import { HeadActions } from '../../app/shell';
 import { addDays, addMonths, FIRST_DAY, monthOf, weekStart } from '../../rules/dates';
 import { monthGrid } from '../../rules/plan';
@@ -32,11 +33,11 @@ export function Habits({ parts }: { parts: string[] }) {
   const ready = useTypes(['habit', 'day', 'settings', 'goal']), [filter, setFilter] = useState<'all' | 'todo' | 'done'>('all'); if (!ready) return <Loading />; if (parts[0]) return <OneHabit id={parts[0]} />;
   const t = today.value, m = doneDays(), all = habits(), old = habits(true), c = habitCount(t), show = all.filter(h => { const s = m.get(h.id) ?? NONE; return filter === 'all' || (filter === 'done' ? s.has(t) : !s.has(t) && dueToday(ruleOf(h.data), s, t)); });
   const groups = [...areas().map(a => [a.id, a.name]), ['', 'Other']] as [string, string][], known = new Set(areas().map(a => a.id));
-  return <><Headline date="Habits" main={!all.length ? 'No habits yet.' : c.all ? `${c.done ? sentence(count(c.done)) : 'None'} of ${count(c.all)} done today.` : 'Nothing is due today.'} actions={<HeadActions />} />
+  return <><Headline date="Habits" main={!all.length ? 'No habits yet.' : c.all ? `${c.done ? sentence(count(c.done)) : 'None'} of ${count(c.all)} done today.` : 'Nothing is due today.'} actions={<HeadActions />} /><AreaNav />
     {all.length > 0 && <Card><div class="rowx between wrap"><div class="rowx"><Ring value={c.all ? c.done / c.all : null} size={56} /><span>{c.done} of {c.all} today</span></div><div class="grow filters"><Segmented label="Show" value={filter} onValue={setFilter} options={[['all', 'All'], ['todo', 'To do'], ['done', 'Done']]} /></div></div></Card>}
-    <div class="cols even gap">{groups.map(([id, name]) => { const l = show.filter(h => (id ? h.data.area === id : !known.has(h.data.area))); return l.length > 0 && <Card title={name} key={id}><div class="rows">{l.map(h => <div key={h.id}><HabitLine h={h} done={m.get(h.id) ?? NONE} /><a class="link" href={href(`habits/${h.id}`)} ><span>History<span class="vh"> of {h.data.name}</span></span></a></div>)}</div></Card>; })}</div>
+    <div class="cols even gap">{groups.map(([id, name]) => { const l = show.filter(h => (id ? h.data.area === id : !known.has(h.data.area))); return l.length > 0 && <Card title={name} key={id}><div class="rows">{l.map(h => <div key={h.id}><HabitLine h={h} done={m.get(h.id) ?? NONE} /><a class="link past" href={href(`habits/${h.id}`)}><span>History<span class="vh"> of {h.data.name}</span></span></a></div>)}</div></Card>; })}</div>
     {all.length > 0 && !show.length && <Empty>{filter === 'done' ? 'Nothing is done yet today.' : 'Nothing is left for today.'}</Empty>}
-    <div class="actions gap"><Button kind={all.length ? 'soft' : 'main'} icon="plus" onClick={() => openHabit()}>Add a habit</Button></div>
+    <div class="gap"><Button kind={all.length ? 'soft' : 'main'} icon="plus" onClick={() => openHabit()}>Add a habit</Button></div>
     {old.length > 0 && <div class="gap"><Card title="Archived"><div class="rows">{old.map(h => <Item key={h.id} href={href(`habits/${h.id}`)} icon={iconOf(h.data)} title={h.data.name} detail="History kept" />)}</div></Card></div>}</>;
 }
 function OneHabit({ id }: { id: string }) {
@@ -69,7 +70,7 @@ function HabitForm({ h }: { h?: Habit }) {
     const e = await trySave(h ? store.edit('habit', h.id, d => { const { goalId: _g, ...r } = d; return { ...r, ...data, ...(f.goalId ? { goalId: f.goalId } : {}) }; }) : store.add('habit', { ...data, ...(f.goalId ? { goalId: f.goalId } : {}), order: habits().length } as HabitData), h ? 'Saved.' : 'Habit added.'); if (e) setErr(e); else close();
   };
   return <Sheet title={h ? 'Edit habit' : 'New habit'} dirty={form.dirty} onClose={close} footer={<Button kind="main" onClick={() => void submit()}>{h ? 'Save' : 'Add'}</Button>}>
-    <TextField label="Name" auto value={f.name} onValue={name => { set({ name }); setErr(null); }} onEnter={() => void submit()} error={err} />
+    <TextField need label="Name" auto value={f.name} onValue={name => { set({ name }); setErr(null); }} onEnter={() => void submit()} error={err} />
     <Segmented label="How often" showLabel value={f.cadence} onValue={cadence => set({ cadence })} options={[['daily', 'Every day'], ['weekly', 'Times a week']]} />{f.cadence === 'weekly' && <NumberField label="Times a week" min={1} max={7} value={f.target} onValue={target => set({ target })} />}
     <Select label="Area" value={f.area} onValue={area => set({ area })} options={areas().map(a => [a.id, a.name])} />
     <div class="field"><span class="lab">Icon</span><div class="chips" role="group" aria-label="Icon">{ICONS.map(([i, n]) => <button type="button" class="ib pickicon" aria-pressed={f.icon === i} aria-label={n} title={n} onClick={() => set({ icon: i })}><Icon name={i} /></button>)}</div></div>
