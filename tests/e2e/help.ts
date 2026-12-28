@@ -1,0 +1,52 @@
+// One fake cloud per test, shared by any number of browser contexts ("devices").
+import { test as base, expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { FakeCloud } from '../fake-cloud';
+import { CloudError, type MetaState } from '../../src/data/cloud';
+import type { AnyRec, Version } from '../../src/data/db';
+
+export { expect };
+export const NOW = '2027-02-10T10:00:00+05:30'; // a Wednesday
+export type DeviceOptions = { kind?: 'phone' | 'tablet' | 'laptop'; width?: number; height?: number; theme?: 'light' | 'dark'; signedIn?: boolean; now?: string; uid?: string; touch?: boolean; clock?: boolean };
+export class World {
+  cloud = new FakeCloud(); open: BrowserContext[] = [];
+  constructor(private browser: Browser, private opts: Record<string, unknown>) {}
+  private async answer(op: string, b: Record<string, unknown>): Promise<unknown> {
+    const c = this.cloud, set = b.set as string;
+    if (op === 'state') return c.state(b.create as MetaState | undefined);
+    if (op === 'setState') return c.setState(b as unknown as MetaState);
+    if (op === 'get') return c.set(set).get(b.id as string) ?? null;
+    if (op === 'hasVersion') return c.verSet(set).has(b.id as string);
+    if (op === 'commit') {
+      for (const [id, op1] of Object.entries(b.seen as Record<string, string | null>)) if ((c.set(set).get(id)?.opId ?? null) !== op1) return false;
+      await c.transact(set, async tx => { (b.recs as AnyRec[]).forEach(r => tx.put(r)); (b.versions as Version[]).forEach(v => tx.putVersion(v)); }); return true;
+    }
+    if (op === 'changes') { const out: AnyRec[] = []; for await (const p of c.changes(set, b.since as number)) out.push(...p); return out; }
+    if (op === 'versions') { const out: Version[] = []; for await (const p of c.versions(set, b.recId as string)) out.push(...p); return out; }
+    if (op === 'dropRecords') return c.dropRecords(set, b.ids as string[]);
+    if (op === 'dropVersions') return c.dropVersions(set, b.ids as string[]);
+    if (op === 'writeBatch') return c.writeBatch(set, b.recs as AnyRec[], b.versions as Version[]);
+    if (op === 'sets') return c.sets();
+    throw new CloudError('other');
+  }
+  async device({ kind = 'phone', width = kind === 'laptop' ? 1366 : 390, height = kind === 'laptop' ? 850 : 844, theme = 'light', signedIn = true, now = NOW, uid = 'testOwner1', touch = false, clock = true }: DeviceOptions = {}): Promise<Page> {
+    const ctx = await this.browser.newContext({ ...this.opts, viewport: { width, height }, colorScheme: theme, reducedMotion: 'reduce', hasTouch: touch, acceptDownloads: true }); this.open.push(ctx);
+    await ctx.route('**/__cloud/*', async r => {
+      const op = r.request().url().split('/').pop()!;
+      try { await r.fulfill({ json: { ok: await this.answer(op, r.request().postDataJSON() ?? {}) ?? null } }); } catch (e) { await r.fulfill({ json: { error: e instanceof CloudError ? e.code : 'other' } }).catch(() => {}); if (!(e instanceof CloudError)) throw e; }
+    });
+    await ctx.addInitScript(([k, s, u]) => {
+      (globalThis as { __jarvisTest?: unknown }).__jarvisTest = { uid: u };
+      if (sessionStorage.getItem('seeded') || localStorage.getItem('jarvis.seeded')) return; localStorage.setItem('jarvis.seeded', '1');
+      localStorage.setItem('jarvis.device', JSON.stringify({ id: 'dev_' + Math.random().toString(16).slice(2, 10), ...(k ? { kind: k } : {}) }));
+      if (s) { localStorage.setItem('jarvis.session', JSON.stringify(u)); localStorage.setItem('jarvis.testAuth', u!); }
+    }, [kind, signedIn ? '1' : '', uid] as const);
+    const page = await ctx.newPage(); page.on('pageerror', e => { throw e; });
+    if (clock) await page.clock.install({ time: new Date(now) });
+    return page;
+  }
+  async close() { for (const c of this.open) await c.close(); }
+}
+export const test = base.extend<{ world: World }>({
+  world: async ({ browser, baseURL, timezoneId, locale }, use) => { const w = new World(browser, { baseURL, timezoneId, locale, serviceWorkers: 'block' }); await use(w); await w.close(); },
+});
+export const noSideScroll = async (p: Page): Promise<void> => { expect(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0); };

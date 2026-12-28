@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Jarvis completion report",
+  "type": "object",
+  "required": ["report_schema_version", "handoff_id", "report_id", "created_at", "summary"],
+  "properties": {
+    "report_schema_version": { "const": "1.0" },
+    "handoff_id": { "type": "string", "pattern": "^HOF-20[0-9]{6}-[0-9]{4}-[A-Z0-9]{4}$" },
+    "report_id": { "type": "string", "pattern": "^[A-Za-z0-9-]{4,64}$" },
+    "created_at": { "type": "string", "maxLength": 40 },
+    "summary": { "type": "string", "minLength": 1, "maxLength": 4000 },
+    "links": { "type": "array", "maxItems": 30, "items": { "type": "object", "required": ["label", "url"], "additionalProperties": false,
+      "properties": { "label": { "type": "string", "minLength": 1, "maxLength": 120 }, "url": { "type": "string", "pattern": "^https://", "maxLength": 1000 } } } },
+    "changes": { "type": "array", "maxItems": 50, "items": { "type": "object", "required": ["change_id", "target_type", "target_id", "action", "fields"],
+      "properties": { "change_id": { "type": "string", "maxLength": 40 }, "target_type": { "const": "project" }, "target_id": { "type": "string", "maxLength": 80 },
+        "action": { "const": "update" }, "fields": { "type": "object", "minProperties": 1,
+          "properties": { "summary": { "type": "string", "maxLength": 4000 }, "links": { "$ref": "#/properties/links" } } } } } },
+    "capabilities": { "type": "array", "maxItems": 50, "items": { "type": "object", "required": ["capability_id", "claimed_status"],
+      "properties": { "capability_id": { "type": "string", "pattern": "^CAP-[A-Z0-9-]{2,40}$" }, "name": { "type": "string", "maxLength": 120 },
+        "claimed_status": { "enum": ["proposed", "planned", "implemented", "tested", "deployed"] }, "evidence": { "type": "string", "maxLength": 2000 } } } },
+    "limitations": { "type": "array", "maxItems": 50, "items": { "type": "string", "maxLength": 1000 } },
+    "not_done": { "type": "array", "maxItems": 50, "items": { "type": "string", "maxLength": 1000 } }
+  }
+}

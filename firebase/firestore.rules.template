@@ -1,0 +1,148 @@
+rules_version = '2';
+// Jarvis security rules. GENERATED from schema.json: do not edit by hand.
+// OWNER_UID is replaced with the owner's Firebase user ID on the app's set-up screen, then pasted into the console.
+// Everything not listed here is refused.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid && uid == 'OWNER_UID';
+    }
+    function shortText(v, n) { return v is string && v.size() > 0 && v.size() <= n; }
+    function dayOk(v) { return v == null || (v is string && v.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')); }
+    function has(d, required, allowed) { return d.keys().hasAll(required) && d.keys().hasOnly(allowed); }
+
+    function fieldsDay(t, d) {
+      return (t == 'task' && has(d, ['title'], ['title','date','time','part','duration','area','priority','top','notes','links','steps','status','doneAt','goalId','sourceRef']))
+        || (t == 'taskSeries' && has(d, ['title','rule','start'], ['title','rule','start','end','time','part','duration','area','priority','notes','links','steps','goalId','exceptions']))
+        || (t == 'appointment' && has(d, ['title','date','time'], ['title','date','time','duration','place','notes','links','sourceRef']))
+        || (t == 'list' && has(d, ['name'], ['name','items','order','archived']))
+        || (t == 'day' && has(d, [], ['sleep','mood','energy','weightG','steps','water','habits','meds','journal','planned','top','allowance','prompts','opened']));
+    }
+    function fieldsHabits(t, d) {
+      return (t == 'habit' && has(d, ['name','area','cadence','target','start'], ['name','icon','area','cadence','target','start','pauses','archived','order','goalId']));
+    }
+    function fieldsBody(t, d) {
+      return (t == 'mealDay' && has(d, [], ['items']))
+        || (t == 'food' && has(d, ['name','per','nutrition'], ['name','aliases','per','nutrition','servings','defaultServing','baseId','favourite','hidden','confidence']))
+        || (t == 'recipe' && has(d, ['name','ingredients','servingsMade'], ['name','ingredients','servingsMade','notes','favourite','hidden']))
+        || (t == 'foodTarget' && has(d, ['from'], ['from','kcal','protein','carbs','fat','waterMl']))
+        || (t == 'exercise' && has(d, ['name','kind'], ['name','aliases','kind','muscles','unit','baseId','hidden','notes']))
+        || (t == 'routine' && has(d, ['name','items'], ['name','items','notes','order','archived']))
+        || (t == 'session' && has(d, ['name','items'], ['routineId','name','items','startedAt','endedAt','notes']))
+        || (t == 'measurement' && has(d, ['kind','value','unit'], ['kind','value','unit','time']))
+        || (t == 'reading' && has(d, ['kind','values','unit'], ['kind','values','unit','time','notes']))
+        || (t == 'medicine' && has(d, ['name','kind'], ['name','kind','doseText','schedule','start','end','tick','notes']))
+        || (t == 'allergy' && has(d, ['name'], ['name','reaction','notes']))
+        || (t == 'visit' && has(d, ['reason'], ['doctor','reason','notes','followUp','links','contactId','appointmentId']))
+        || (t == 'testResult' && has(d, ['name','value'], ['name','value','unit','labRange','visitId','links','notes']));
+    }
+    function fieldsMoney(t, d) {
+      return (t == 'account' && has(d, ['name','type','everyday','opening','openingDate'], ['name','type','everyday','opening','openingDate','isDefault','statementDay','dueDay','order','archived']) && d.opening is int && d.everyday is bool)
+        || (t == 'txn' && has(d, ['kind','amount'], ['kind','amount','from','to','category','note','shared','links','billId','billDue','debtId','principal','interest','assetId','goalId','refundOf','emiPlan','settles','checkId']) && d.amount is int && (d.kind == 'adjustment' || d.amount > 0))
+        || (t == 'category' && has(d, ['name'], ['name','parent','icon','color','keywords','order','archived']))
+        || (t == 'budget' && has(d, ['category','month','limit'], ['category','month','limit','onlyMonth']) && d.limit is int && d.limit >= 0)
+        || (t == 'bill' && has(d, ['name','amount','rule','start'], ['name','amount','rule','start','end','account','category','variable','subscription','notes','archived']) && d.amount is int && d.amount >= 0)
+        || (t == 'incomePlan' && has(d, ['name','dayOfMonth','start'], ['name','dayOfMonth','amount','account','start','end','satisfied','nextOverride']))
+        || (t == 'savingsGoal' && has(d, ['name','target'], ['name','target','date','planned','icon','status']) && d.target is int && d.target > 0)
+        || (t == 'allocation' && has(d, ['goalId','amount','kind'], ['goalId','amount','kind','account','txnId','note']) && d.amount is int && d.amount > 0)
+        || (t == 'debt' && has(d, ['name','kind','original','opening','openingDate'], ['name','kind','original','opening','openingDate','monthly','rateBp','start','dueDay','account','card','instalments','instalmentsLeft','status','notes']) && d.original is int && d.opening is int && d.opening >= 0)
+        || (t == 'asset' && has(d, ['name','kind'], ['name','kind','notes','archived']))
+        || (t == 'valuation' && has(d, ['assetId','value'], ['assetId','value','invested']) && d.value is int)
+        || (t == 'balanceCheck' && has(d, ['entries'], ['entries']));
+    }
+    function fieldsMind(t, d) {
+      return (t == 'goal' && has(d, ['title','area','status','method'], ['title','area','targetDate','status','method','metric','milestones','notes','links','order']))
+        || (t == 'note' && has(d, ['text','kind'], ['title','text','kind','tags','links','person','followUps','archived']))
+        || (t == 'review' && has(d, ['period','start'], ['period','start','figures','thoughts','letter']));
+    }
+    function fieldsWork(t, d) {
+      return (t == 'reviewPeriod' && has(d, ['name','start','end'], ['name','start','end']))
+        || (t == 'workTarget' && has(d, ['title'], ['title','periodId','measure','targetValue','currentValue','milestones','status','notes']))
+        || (t == 'achievement' && has(d, ['title'], ['title','situation','action','result','targetId','projectId','skills','links']))
+        || (t == 'project' && has(d, ['title','kind','status'], ['title','kind','status','summary','role','start','end','skills','links','results']))
+        || (t == 'careerEntry' && has(d, ['role','organisation','start'], ['role','organisation','start','end','summary']))
+        || (t == 'skill' && has(d, ['name'], ['name','level','evidence','notes']))
+        || (t == 'learning' && has(d, ['kind','name'], ['kind','name','provider','status','completed','expiry','links','skills']))
+        || (t == 'careerPlan' && has(d, ['role','status'], ['role','why','status','requirements','steps']));
+    }
+    function fieldsProfile(t, d) {
+      return (t == 'contact' && has(d, ['name'], ['name','relationship','phone','email','emergency','notes']))
+        || (t == 'importantDate' && has(d, ['name','monthDay'], ['name','monthDay','year','kind','contactId','promptDays','notes']))
+        || (t == 'document' && has(d, ['name','kind'], ['name','kind','expiry','links','notes']))
+        || (t == 'emergency' && has(d, [], ['bloodGroup','facts']));
+    }
+    function fieldsViews(t, d) {
+      return (t == 'board' && has(d, ['year'], ['year','title','items']))
+        || (t == 'image' && has(d, ['mime','b64','w','h'], ['mime','b64','w','h','driveLink']) && d.b64.size() <= 280000);
+    }
+    function fieldsSystem(t, d) {
+      return (t == 'capability' && has(d, ['name','status'], ['name','status','version','checkedAt','checkedBy','userOk','evidence','history']) && d.status in ['proposed','planned','implemented','tested','deployed','verified_operational','failed','retired'])
+        || (t == 'handoff' && has(d, ['kind','title','prompt','included','status'], ['kind','projectId','title','goal','prompt','included','status']))
+        || (t == 'importReport' && has(d, ['handoffId','reportId','contentHash','report','decisions'], ['handoffId','reportId','contentHash','report','decisions','appliedOps','undone']))
+        || (t == 'settings' && has(d, [], ['glassMl','areas','ampm','weekLetter','micNoticeSeen','workNoticeSeen','theme','prompts','topGoalId','favouriteFoods','recentFoods','setupDone']))
+        || (t == 'backupLog' && has(d, ['formatVersion','records'], ['formatVersion','records','fileName']));
+    }
+    function dataOk(t, d) {
+      return d is map && ((t in ['task','taskSeries','appointment','list','day'] && fieldsDay(t, d))
+        || (t in ['habit'] && fieldsHabits(t, d))
+        || (t in ['mealDay','food','recipe','foodTarget','exercise','routine','session','measurement','reading','medicine','allergy','visit','testResult'] && fieldsBody(t, d))
+        || (t in ['account','txn','category','budget','bill','incomePlan','savingsGoal','allocation','debt','asset','valuation','balanceCheck'] && fieldsMoney(t, d))
+        || (t in ['goal','note','review'] && fieldsMind(t, d))
+        || (t in ['reviewPeriod','workTarget','achievement','project','careerEntry','skill','learning','careerPlan'] && fieldsWork(t, d))
+        || (t in ['contact','importantDate','document','emergency'] && fieldsProfile(t, d))
+        || (t in ['board','image'] && fieldsViews(t, d))
+        || (t in ['capability','handoff','importReport','settings','backupLog'] && fieldsSystem(t, d)));
+    }
+    // The envelope is the same for every record.
+    function envelopeOk(n, id) {
+      return n.keys().hasOnly(['id','type','v','day','createdAt','editedAt','editedBy','syncedAt','opId','deletedAt','data'])
+        && n.keys().hasAll(['id','type','v','day','createdAt','editedAt','editedBy','syncedAt','opId','deletedAt','data'])
+        && n.id == id && shortText(id, 80) && n.v is int && n.v > 0 && dayOk(n.day)
+        && n.createdAt is int && n.editedAt is int && n.editedAt < request.time.toMillis() + 86400000
+        && shortText(n.editedBy, 40) && shortText(n.opId, 80)
+        && n.syncedAt == request.time
+        && (n.deletedAt == null || n.deletedAt is int)
+        && dataOk(n.type, n.data);
+    }
+
+    match /owners/{uid} {
+      function state() { return get(/databases/$(database)/documents/owners/$(uid)/meta/state).data; }
+
+      allow read, write: if false;
+
+      match /meta/state {
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['schema','activeSet','changedAt','deleting'])
+          && request.resource.data.schema is int && shortText(request.resource.data.activeSet, 40)
+          && request.resource.data.deleting is bool && request.resource.data.changedAt == request.time;
+        allow delete: if isOwner(uid) && resource.data.deleting == true;
+      }
+      match /sets/{setId}/records/{id} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && envelopeOk(request.resource.data, id);
+        allow update: if isOwner(uid) && envelopeOk(request.resource.data, id)
+          && request.resource.data.type == resource.data.type
+          && request.resource.data.createdAt == resource.data.createdAt;
+        // Only binned records can be removed for good, except in an old set or during account deletion.
+        allow delete: if isOwner(uid)
+          && (resource.data.deletedAt != null || state().activeSet != setId || state().deleting == true);
+      }
+      match /sets/{setId}/versions/{opId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['opId','recId','type','editedAt','editedBy','syncedAt','reason','before'])
+          && request.resource.data.opId == opId && shortText(request.resource.data.recId, 80)
+          && request.resource.data.type in ['task','taskSeries','appointment','list','habit','day','mealDay','account','txn','category','budget','bill','incomePlan','savingsGoal','allocation','debt','asset','valuation','balanceCheck','food','recipe','foodTarget','exercise','routine','session','measurement','reading','medicine','allergy','visit','testResult','goal','note','review','reviewPeriod','workTarget','achievement','project','careerEntry','skill','learning','careerPlan','contact','importantDate','document','emergency','board','image','capability','handoff','importReport','settings','backupLog']
+          && request.resource.data.editedAt is int && request.resource.data.syncedAt == request.time
+          && request.resource.data.reason in ['edit','conflict','delete','restore','import','undo']
+          && (request.resource.data.before == null || request.resource.data.before is map);
+        allow update: if false;
+        allow delete: if isOwner(uid)
+          && (state().activeSet != setId || state().deleting == true
+              || resource.data.editedAt < request.time.toMillis() - 31536000000);
+      }
+    }
+  }
+}

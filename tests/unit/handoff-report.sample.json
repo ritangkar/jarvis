@@ -1,0 +1,12 @@
+{
+  "report_schema_version": "1.0",
+  "handoff_id": "HOF-20270115-0001-K7QP",
+  "report_id": "rep-20270115-a1",
+  "created_at": "2027-01-15T10:00:00+05:30",
+  "summary": "Built a small proof of concept that compares two search approaches.",
+  "links": [{ "label": "Repository", "url": "https://example.com/repo" }],
+  "changes": [{ "change_id": "CH-1", "target_type": "project", "target_id": "prj_example", "action": "update", "fields": { "summary": "Compared two search approaches. The first was faster." } }],
+  "capabilities": [{ "capability_id": "CAP-WRK-03", "claimed_status": "tested", "evidence": "12 automated tests passed." }],
+  "limitations": ["Tested with invented data only."],
+  "not_done": ["Not deployed."]
+}
