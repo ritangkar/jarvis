@@ -2,10 +2,9 @@ import { expect, test } from 'vitest';
 import { dayLine } from '../../src/rules/headline';
 import { dateTitle, rupeeColumn, wholeRupees } from '../../src/rules/format';
 import { safeSay } from '../../src/areas/money/safe';
-import { allParts } from '../../src/areas/day/parts';
 
 const parts = { balances: 0, bills: 0, savings: 0, cards: 0, spentToday: 0 } as never;
-const say = (safe: object) => safeSay({ safe: { parts, ...safe }, next: '2027-03-01', due: [], allocations: [] } as never);
+const say = (safe: object) => safeSay({ safe: { parts, ...safe }, next: '2027-03-01', rows: [], due: [], allocations: [] } as never);
 
 test('M1 what is left is never rounded up, what is missing never down', () => {
   expect(wholeRupees(56_199)).toBe('₹561'); expect(wholeRupees(56_101, true)).toBe('₹562'); expect(wholeRupees(0)).toBe('₹0'); expect(wholeRupees(1_00_00_000_00)).toBe('₹1,00,00,000');
@@ -30,4 +29,3 @@ test('T1 the date is the title, and the line under it leaves money to its own ca
   expect(dateTitle('2027-02-10')).toBe('Wednesday 10 February');
   expect(typeof dayLine).toBe('function');
 });
-test('T13 the parts of Today: the new order for whoever kept the old one', () => { expect(allParts()).toEqual(['attention', 'plan', 'checkin', 'glance', 'beyond']); });

@@ -1,7 +1,7 @@
 import { AddHere } from '../shared/parts';
 // Habits: list, one habit, form (FR-HAB-01 to FR-HAB-03).
 import { useState } from 'preact/hooks';
-import { Button, Card, DateField, Empty, HabitRow, Headline, Item, Loading, NumberField, Segmented, Select, Sheet, TextField, Tile, COLOURS } from '../../design/ui';
+import { Button, Card, DateField, Empty, HabitRow, Headline, Item, Loading, NumberField, Segmented, Select, Sheet, TextField, Tile, COLOURS, Period } from '../../design/ui';
 import { Icon, type IconName } from '../../design/icon';
 import type { HabitData } from '../../data/schema.gen';
 import type { Pause } from '../../data/shapes';
@@ -48,7 +48,7 @@ function OneHabit({ id }: { id: string }) {
   return <><Headline back={{ href: href('habits'), name: 'Habits' }} date={h.data.name} main={[areaName(h.data.area), store.find('goal', h.data.goalId)?.data.title].filter(Boolean).join(', ')} second={paused ? 'Paused.' : now.n ? `${u(now)} in a row.` : undefined} actions={<HeadActions />} />
     <div class="cols even"><Card title="Streaks"><div class="rowx"><Tile icon={iconOf(h.data)} colour={COLOURS[1]} /><div><p class="strong">Now: {u(now)}</p><p class="muted small">Best: {u(best)}</p></div></div><p class="small muted">{h.data.cadence === 'daily' ? 'Every day.' : `${plural(h.data.target, 'time')} a week. Rest days never break a streak.`} Since {dateYear(h.data.start)}.</p>
         {(h.data.pauses ?? []).length > 0 && <ul class="small gap">{h.data.pauses!.map(p => <li>Paused from {dateYear(p.from)} {p.to ? `to ${dateYear(p.to)}` : 'until you start again'}</li>)}</ul>}</Card>
-      <Card title={monthLong(month)} aside={`${inMonth} done`}><div class="rowx between"><Button small icon="chevron-left" onClick={() => setMonth(monthOf(addMonths(`${month}-01`, -1)))}>Earlier</Button><Button small disabled={month >= monthOf(t)} onClick={() => setMonth(monthOf(addMonths(`${month}-01`, 1)))}>Later</Button></div>
+      <Card title="History" aside={`${inMonth} done`}><Period label={monthLong(month)} onBack={() => setMonth(monthOf(addMonths(`${month}-01`, -1)))} onNext={month >= monthOf(t) ? null : () => setMonth(monthOf(addMonths(`${month}-01`, 1)))} now={month === monthOf(t) ? null : { name: 'This month', go: () => setMonth(monthOf(t)) }} />
         <div class="mgrid" role="group" aria-label={`${h.data.name} in ${monthLong(month)}`}>{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => <span aria-hidden="true">{d}</span>)}{grid.map(d => (monthOf(d) !== month ? <span /> : <button type="button" key={d} disabled={d > t || (d < FIRST_DAY && d !== t)} aria-pressed={done.has(d)} aria-label={`${dateMid(d)}: ${done.has(d) ? 'done' : pausedOn(h.data.pauses, d) ? 'paused' : 'not done'}`} class={`${done.has(d) ? 'on' : ''} ${pausedOn(h.data.pauses, d) ? 'rest' : ''} ${d === t ? 'is-today' : ''}`} onClick={() => void mark(h, d, !done.has(d))}>{+d.slice(8)}</button>))}</div><p class="tiny muted">Press a day to correct it.</p></Card>
       <Card title="Change"><div class="stack-s"><Button icon="pen-line" onClick={() => openHabit(h)}>Edit</Button>
         {paused ? <Button icon="play" onClick={() => edit(d => ({ ...d, pauses: d.pauses!.map(p => (pausedOn([p], t) ? { ...p, to: addDays(t, -1) } : p)).filter(p => p.to === null || p.to >= p.from) }), 'Started again.')}>Start again</Button> : <Button icon="pause" onClick={() => openSheet(() => <PauseForm h={h} />)}>Pause</Button>}

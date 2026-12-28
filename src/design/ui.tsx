@@ -156,15 +156,18 @@ function radioKeys(e: KeyboardEvent): void {
 }
 /** When the names do not fit side by side they stand in two columns. A word is never broken. */
 export function useFit(n: number) {
-  const ref = useRef<HTMLDivElement>(null), [two, setTwo] = useState(false);
-  useLayoutEffect(() => { const e = ref.current; if (!e) return; const look = (): void => { e.classList.remove('two'); const tight = n > 2 && [...e.children].some(b => (b as HTMLElement).scrollWidth > (b as HTMLElement).clientWidth + 1); e.classList.toggle('two', tight); setTwo(tight); }; look(); const o = new ResizeObserver(look); o.observe(e.parentElement ?? e); return () => o.disconnect(); }, [n]); return { ref, two };
+  const ref = useRef<HTMLDivElement>(null), [fit, setFit] = useState<'' | 'two' | 'one'>('');
+  useLayoutEffect(() => {
+    const e = ref.current; if (!e) return; const put = (c: '' | 'two' | 'one'): boolean => { e.classList.remove('two', 'one'); if (c) e.classList.add(c); return ![...e.children].some(b => (b as HTMLElement).scrollWidth > (b as HTMLElement).clientWidth + 1); };
+    const look = (): void => setFit(put('') ? '' : n > 2 && put('two') ? 'two' : (put('one'), 'one')); look(); const o = new ResizeObserver(look); o.observe(e.parentElement ?? e); return () => o.disconnect();
+  }, [n]); return { ref, fit };
 }
 export function Segmented<T extends string>({ label, value, onValue, options, showLabel }: { label: string; value: T; onValue: (v: T) => void; options: [T, string][]; showLabel?: boolean }) {
-  const { ref, two } = useFit(options.length);
-  return <div class="field">{showLabel && <span class="lab" aria-hidden="true">{label}</span>}<div class={`seg ${two ? 'two' : ''}`} ref={ref} role="radiogroup" aria-label={label} onKeyDown={radioKeys}>{options.map(([v, t]) => <button type="button" role="radio" key={v} aria-checked={v === value} tabIndex={v === value ? 0 : -1} onClick={() => onValue(v)}>{t}</button>)}</div></div>;
+  const { ref, fit } = useFit(options.length);
+  return <div class="field">{showLabel && <span class="lab" aria-hidden="true">{label}</span>}<div class={`seg ${fit}`} ref={ref} role="radiogroup" aria-label={label} onKeyDown={radioKeys}>{options.map(([v, t]) => <button type="button" role="radio" key={v} aria-checked={v === value} tabIndex={v === value ? 0 : -1} onClick={() => onValue(v)}>{t}</button>)}</div></div>;
 }
 /** The views of a section: the same white part on a stone track, as links. */
-export const SegNav = ({ label, current, items }: { label: string; current: string; items: [string, string][] }) => { const { ref, two } = useFit(items.length); return <nav aria-label={label}><div class={`segnav seg ${two ? 'two' : ''}`} ref={ref}>{items.map(([h, t]) => <a key={h} href={h} aria-current={h === current ? 'page' : undefined}>{t}</a>)}</div></nav>; };
+export const SegNav = ({ label, current, items }: { label: string; current: string; items: [string, string][] }) => { const { ref, fit } = useFit(items.length); return <nav aria-label={label}><div class={`segnav seg ${fit}`} ref={ref}>{items.map(([h, t]) => <a key={h} href={h} aria-current={h === current ? 'page' : undefined}>{t}</a>)}</div></nav>; };
 /** One way to change the period: back, its name, forward. */
 export const Period = ({ label, onBack, onNext, back = 'Earlier', next = 'Later', now }: { label: string; onBack: (() => void) | null; onNext: (() => void) | null; back?: string; next?: string; now?: { name: string; go: () => void } | null }) => <div class="period" role="group" aria-label="Period"><IconButton label={back} icon="chevron-left" disabled={!onBack} onClick={() => onBack?.()} /><strong aria-live="polite">{label}</strong><IconButton label={next} icon="chevron-right" disabled={!onNext} onClick={() => onNext?.()} />{now && <Button small kind="quiet" onClick={now.go}>{now.name}</Button>}</div>;
 /** What is used now and then, behind one button. Escape and a press elsewhere close it. */

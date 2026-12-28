@@ -5,7 +5,7 @@ import { signal } from '@preact/signals';
 import { Icon, type IconName } from '../design/icon';
 import { Button, ErrorBoundary, IconButton, openForms, Sheet, Snackbar, SyncMark, toast } from '../design/ui';
 import { route, href, go } from './router';
-import { KEYS, MODULES, placeOf, type Module } from './map';
+import { KEYS, MODULES, pageName, placeOf, type Module } from './map';
 import { connected, needsSignIn, online, store, sync } from './boot';
 import { LockWarning, SignInParts } from './system';
 import { updateReady, useUpdate } from './update';
@@ -54,6 +54,8 @@ export function Shell({ children }: { children: ComponentChildren }) {
     return () => { vv?.removeEventListener('resize', kb); vv?.removeEventListener('scroll', kb); document.removeEventListener('focusin', f); document.removeEventListener('focusout', f); document.removeEventListener('keydown', onKey); };
   }, []);
   // Safari says nothing when a field that was being typed in is taken away with its page.
+  // The tab says which page is open. A record's own name never goes there: it would stay in the browser's history.
+  useEffect(() => { const n = path === 'more' ? 'More' : pageName(path); document.title = n && n !== 'Today' ? `${n} - Jarvis` : 'Jarvis'; }, [path]);
   useEffect(() => { if (typing && !document.activeElement?.matches('input,textarea,select')) setTyping(false); });
   const Key = ({ k }: { k: string }) => (keysOn.value ? <kbd aria-hidden="true">{k}</kbd> : null), end: [string, string, IconName, string][] = [['search', 'Search', 'search', '/'], ['settings', 'Settings', 'settings', 'G S']];
   // Only the area you are in is opened; the others are one line each.
