@@ -6,7 +6,7 @@ import { leaving } from '../../design/ui';
 import { route } from '../../app/router';
 const open = signal<{ n: number; view: () => VNode; at: string } | null>(null); let n = 0;
 /** The page a sheet belongs to. The address changes at once, the route a moment later. */
-const here = (): string => location.hash.replace(/^#\/?/, '').split('?')[0]!;
+export const here = (): string => location.hash.replace(/^#\/?/, '').split('?')[0]!;
 export const openSheet = (view: () => VNode): void => { open.value = { n: ++n, view, at: here() }; };
 export const closeSheet = (): void => { open.value = null; };
 export function SheetHost() {

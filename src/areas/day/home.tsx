@@ -13,6 +13,7 @@ import { dayHeadline, type DayFacts } from '../../rules/headline';
 import { itemsOn, leftovers } from '../../rules/plan';
 import { dismiss, snooze, visiblePrompts } from '../../rules/prompts';
 import { settled, useTypes } from '../shared/data';
+import { here } from '../shared/sheets';
 import { dayOf } from '../shared/day';
 import { setSettings, settings } from '../shared/settings';
 import { wide } from '../shared/wide';
@@ -47,7 +48,7 @@ export function Home() {
   const ready = useTypes(PLAN_TYPES), day = today.value, offered = useRef('');
   // Another device may have planned already, so the question waits for the first sync. It never covers something being typed.
   const offer = ready && settled() && !dayOf(day).planned && worthPlanning(day);
-  useEffect(() => { if (!offer || offered.current === day || openForms.value || document.activeElement?.matches('input,textarea')) return; offered.current = day; openPlanning(); }, [offer, day]);
+  useEffect(() => { if (!offer || here() !== '' || offered.current === day || openForms.value || document.activeElement?.matches('input,textarea')) return; offered.current = day; openPlanning(); }, [offer, day]);
   if (!ready) return <><h1 class="vh">Today</h1><Loading /></>;
   const f = facts(day), line = dayHeadline(f), left = leftovers(day, planData());
   const plan = <><DayPlan day={day} /><Extras day={day} /><HabitsCard day={day} /><MedsCard day={day} /><CheckinCard day={day} /><JournalCard day={day} /></>;
