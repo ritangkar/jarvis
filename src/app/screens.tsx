@@ -1,7 +1,7 @@
 // Which screen shows for which address. Areas are fetched when first opened, so the first load stays small.
 import type { ComponentType } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { Shell, RAIL, RAIL_END, TABS } from './shell';
+import { Shell } from './shell';
 import { route } from './router';
 import { today } from './boot';
 import { Empty, ErrorBoundary, Headline, Loading } from '../design/ui';
@@ -19,7 +19,8 @@ const PAGES: Record<string, Load> = {
   mind: async () => (await import('../areas/mind/index')).Mind, profile: async () => (await import('../areas/profile/index')).Profile,
   body: async () => (await import('../areas/body/index')).Body,
   money: async () => (await import('../areas/money/index')).Money,
-  '': async () => (await day()).Home, day: async () => (await day()).DayPage, calendar: async () => (await day()).Calendar, backlog: async () => (await day()).Backlog, lists: async () => (await day()).Lists, dump: async () => (await day()).Dump, task: async () => (await day()).OpenTask, appointment: async () => (await day()).OpenAppointment, habits: async () => (await day()).Habits,
+  life: async () => (await import('../areas/life/index')).Life, household: async () => (await import('../areas/household/index')).Household, travel: async () => (await import('../areas/travel/index')).Travel, learn: async () => (await import('../areas/learn/index')).Learn, insights: async () => (await import('../areas/insights/index')).Insights,
+  '': async () => (await day()).Home, day: async () => (await day()).DayPage, calendar: async () => (await day()).Calendar, backlog: async () => (await day()).Backlog, lists: async () => (await day()).Lists, dump: async () => (await day()).Dump, focus: async () => (await day()).FocusPage, task: async () => (await day()).OpenTask, appointment: async () => (await day()).OpenAppointment, habits: async () => (await day()).Habits,
   more: async () => (await system()).More, settings: async () => (await system()).Settings, bin: async () => (await system()).Bin, sync: async () => (await system()).Attention, history: async () => (await system()).History,
   ...(import.meta.env.MODE === 'test' || import.meta.env.DEV ? { gallery: async () => (await import('../dev/gallery')).Gallery, test: async () => (await import('../areas/system/test-page')).TestPage } : {}),
 };
@@ -36,5 +37,5 @@ export function Screens() {
   useEffect(() => { void markOpened(now); }, [now]); // Every area is fetched soon after the start, so all of them open without internet.
   useEffect(() => { const t = setTimeout(() => Object.values(PAGES).forEach(l => void l().catch(() => {})), 2500); return () => clearTimeout(t); }, []);
   useEffect(() => { void day().then(m => m.setUpQuick(), () => {}); }, []); useEffect(() => { logScreen(path); }, [path]);
-  return <Shell nav={{ rail: RAIL, end: RAIL_END, tabs: TABS }}><Page name={parts[0] ?? ''} parts={parts.slice(1)} /><SheetHost /></Shell>;
+  return <Shell><Page name={parts[0] ?? ''} parts={parts.slice(1)} /><SheetHost /></Shell>;
 }

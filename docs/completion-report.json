@@ -2,22 +2,22 @@
   "report_schema_version": "1.0",
   "handoff_id": "JRV-A1-20261228-001",
   "package_id": "JRV-A2-20261228-001",
-  "app_version": "1.1.0",
-  "created_at": "2026-12-28T11:10:14.599+00:00",
+  "app_version": "4.0.0",
+  "created_at": "2026-12-28T14:55:38.751+00:00",
   "repository": {
     "url": "https://github.com/ritangkar/jarvis",
-    "branch": "main",
-    "commit": "2adda8c05067a1b81e5aa5b0efe53b26e6fc1eed"
+    "branch": "build",
+    "commit": ""
   },
   "live_url": "https://ritangkar.github.io/jarvis/",
-  "released": true,
+  "released": false,
   "requirements": [
     {
       "id": "FR-DAY-01",
       "name": "Home screen",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/day.spec.ts: T-FR-DAY-01 T-FR-DAY-02 first opening: says what is missing, never a false 0"
@@ -29,7 +29,7 @@
       "name": "Day headline",
       "implemented": true,
       "tested": "successfully",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/day.spec.ts: T-FR-DAY-01 T-FR-DAY-02 first opening: says what is missing, never a false 0",
@@ -42,7 +42,7 @@
       "name": "Morning planning",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/day.spec.ts: T-FR-DAY-03 T-FR-DAY-04 T-FR-DAY-06 UJ-02 morning planning: leftovers, backlog, five priorities, once a day"
@@ -54,7 +54,7 @@
       "name": "Unfinished tasks",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/day.spec.ts: T-FR-DAY-03 T-FR-DAY-04 T-FR-DAY-06 UJ-02 morning planning: leftovers, backlog, five priorities, once a day",
@@ -67,7 +67,7 @@
       "name": "Tasks",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/day.spec.ts: T-FR-DAY-05 T-FR-DAY-12 a task with only a title, done, undone, edited, dropped and restored",
@@ -80,7 +80,7 @@
       "name": "Tasks with no date",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/day.spec.ts: T-FR-DAY-03 T-FR-DAY-04 T-FR-DAY-06 UJ-02 morning planning: leftovers, backlog, five priorities, once a day",
@@ -93,7 +93,7 @@
       "name": "Repeating tasks",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/day.spec.ts: T-FR-DAY-07 repeats: one done, this one changed, all future changed",
@@ -108,7 +108,7 @@
       "name": "Sub-steps",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/day.spec.ts: T-FR-DAY-08 steps: count, and an offer that does not force"
@@ -120,7 +120,7 @@
       "name": "Shopping lists",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/day.spec.ts: T-FR-DAY-09 a list offline: add, tick, clear, use again"
@@ -132,7 +132,7 @@
       "name": "Phone day list",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/day.spec.ts: T-FR-DAY-10 parts of the day, count, and moving without a mouse",
@@ -146,7 +146,7 @@
       "name": "Laptop timeline",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/day.spec.ts: T-FR-DAY-11 timeline: now line, drag, and the same by keyboard",
@@ -158,21 +158,21 @@
       "id": "FR-DAY-12",
       "name": "Quick log",
       "implemented": true,
-      "tested": "with_limitations",
-      "deployed": true,
-      "verified_by_user": false,
+      "tested": "successfully",
+      "deployed": false,
+      "verified_by_user": true,
       "evidence": [
         "tests/e2e/day.spec.ts: T-FR-DAY-12 T-FR-SYS-05 one tap is one glass, with undo; two devices add up",
         "tests/e2e/day.spec.ts: T-FR-DAY-05 T-FR-DAY-12 a task with only a title, done, undone, edited, dropped and restored"
       ],
-      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+      "notes": ""
     },
     {
       "id": "FR-DAY-13",
       "name": "Brain dump",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/additions.spec.ts: T-FR-DAY-13 T-FR-SYS-05 lines sorted before the accounts have arrived take the account when it comes",
@@ -188,7 +188,7 @@
       "name": "Calendar and appointments",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/day.spec.ts: T-FR-DAY-14 an appointment in month, week and day",
@@ -202,7 +202,7 @@
       "name": "In-app prompts",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/backup.spec.ts: T-FR-SYS-08 T-FR-DAY-15 the monthly card: 30 days after the last one, done only by a download",
@@ -219,7 +219,7 @@
       "name": "Habits",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/day.spec.ts: T-FR-HAB-01 T-FR-HAB-02 T-FR-HAB-03 a habit: add, tick, ring, correct a past day, pause, archive",
@@ -232,7 +232,7 @@
       "name": "Fair streaks",
       "implemented": true,
       "tested": "successfully",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/day.spec.ts: T-FR-HAB-01 T-FR-HAB-02 T-FR-HAB-03 a habit: add, tick, ring, correct a past day, pause, archive",
@@ -248,7 +248,7 @@
       "name": "Rings and history",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/day.spec.ts: T-FR-HAB-01 T-FR-HAB-02 T-FR-HAB-03 a habit: add, tick, ring, correct a past day, pause, archive",
@@ -262,7 +262,7 @@
       "name": "Accounts",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/money.spec.ts: T-FR-MON-06 5. says what is missing; T-FR-MON-01 first account, no card numbers"
@@ -274,7 +274,7 @@
       "name": "Transfers",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/additions.spec.ts: T-FR-MON-02 the category changes inside the list; T-FR-MON-07 T-FR-MON-10 notes on a bill and a loan are kept",
@@ -289,9 +289,9 @@
       "id": "FR-MON-03",
       "name": "One-line expense",
       "implemented": true,
-      "tested": "with_limitations",
-      "deployed": true,
-      "verified_by_user": false,
+      "tested": "successfully",
+      "deployed": false,
+      "verified_by_user": true,
       "evidence": [
         "tests/e2e/money.spec.ts: T-FR-MON-03 no amount: it asks; the last use of the same words is suggested; T-FR-MON-13 shared is marked and filtered",
         "tests/e2e/privacy.spec.ts: T-FR-DAY-05 T-FR-MON-03 T-NFR-09 text is only ever text: a script in a record does not run",
@@ -299,14 +299,14 @@
         "tests/unit/reference-rules.test.ts: FR-MON-03: amounts in Indian formats",
         "tests/unit/rules-more.test.ts: FR-MON-03 FR-DAY-13 reading typed lines"
       ],
-      "notes": "Tested in Chromium and WebKit with a stand-in for Google, not on a real phone."
+      "notes": ""
     },
     {
       "id": "FR-MON-04",
       "name": "Income",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/money.spec.ts: T-FR-MON-04 UJ-08 payday: income asked for, logged, a new period starts; or a new date",
@@ -320,7 +320,7 @@
       "name": "Categories",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/money.spec.ts: T-FR-MON-05 categories: rename keeps history, delete asks where entries go",
@@ -333,7 +333,7 @@
       "name": "Safe to spend today",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/money.spec.ts: T-FR-MON-06 the worked example on screen: ₹2,000, then ₹500 spent leaves ₹1,500, and every amount is shown",
@@ -350,7 +350,7 @@
       "name": "Weekly balance check",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/additions.spec.ts: T-FR-MON-02 the category changes inside the list; T-FR-MON-07 T-FR-MON-10 notes on a bill and a loan are kept",
@@ -363,7 +363,7 @@
       "name": "Bills and subscriptions",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/money.spec.ts: T-FR-MON-08 UJ-08 mark paid makes one expense, also when two devices press it offline",
@@ -377,7 +377,7 @@
       "name": "Budgets",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/money.spec.ts: T-FR-MON-09 budgets: spent, limit, left; over in words; one month or from now on",
@@ -390,7 +390,7 @@
       "name": "Savings goals",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/additions.spec.ts: T-FR-MON-02 the category changes inside the list; T-FR-MON-07 T-FR-MON-10 notes on a bill and a loan are kept",
@@ -406,7 +406,7 @@
       "name": "Loans and EMIs",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/money.spec.ts: T-FR-MON-11 loan: what is left, payments, and only interest is spending; a card EMI waits to be billed",
@@ -422,7 +422,7 @@
       "name": "Credit cards",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/money.spec.ts: T-FR-MON-02 T-FR-MON-12 paying the card and moving money change balances, not spending",
@@ -436,7 +436,7 @@
       "name": "Shared expenses",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/money.spec.ts: T-FR-MON-03 no amount: it asks; the last use of the same words is suggested; T-FR-MON-13 shared is marked and filtered",
@@ -450,7 +450,7 @@
       "name": "Investments and net worth",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/money.spec.ts: T-FR-MON-14 net worth: assets minus debts, with dates; investing is not spending",
@@ -465,7 +465,7 @@
       "name": "Reliable money rules",
       "implemented": true,
       "tested": "successfully",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/unit/reference-rules.test.ts: FR-MON-06 FR-MON-15: PRD worked example: 2,000 then 1,500",
@@ -478,7 +478,7 @@
       "name": "Food list",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/additions.spec.ts: T-FR-BOD-01 T-NFR-09 another portion shows its number at once: the old number is never there to be typed behind",
@@ -492,7 +492,7 @@
       "name": "Meal logging",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/body.spec.ts: T-FR-BOD-01 T-FR-BOD-02 UJ-05 log a meal by serving and by weight; totals at once; recents first; works offline",
@@ -506,7 +506,7 @@
       "name": "My foods",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/body.spec.ts: T-FR-BOD-02 4. T-FR-BOD-03 own food: blank is unknown; editing it never changes a logged meal",
@@ -519,7 +519,7 @@
       "name": "Recipes",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/body.spec.ts: T-FR-BOD-04 a recipe: per serving is the total divided, and it logs like a food",
@@ -532,7 +532,7 @@
       "name": "Food and water targets",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/body.spec.ts: T-FR-BOD-05 T-FR-BOD-06 targets are only typed; home shows progress; water by glass",
@@ -545,7 +545,7 @@
       "name": "Water",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/body.spec.ts: T-FR-BOD-05 T-FR-BOD-06 targets are only typed; home shows progress; water by glass"
@@ -557,7 +557,7 @@
       "name": "Workout routines",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/body.spec.ts: T-FR-BOD-07 T-FR-BOD-08 UJ-05 a workout starts with last time's numbers, survives closing, and a record is announced and corrected",
@@ -571,7 +571,7 @@
       "name": "Personal records",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/body.spec.ts: T-FR-BOD-07 T-FR-BOD-08 UJ-05 a workout starts with last time's numbers, survives closing, and a record is announced and corrected",
@@ -584,7 +584,7 @@
       "name": "Body measurements",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/body.spec.ts: T-FR-BOD-09 measurements over time"
@@ -596,7 +596,7 @@
       "name": "Steps",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/body.spec.ts: T-FR-BOD-10 T-FR-BOD-11 T-FR-BOD-12 T-FR-BOD-13 UJ-05 check-in: sleep across midnight, a past day, only what was typed; trends keep gaps"
@@ -608,7 +608,7 @@
       "name": "Daily check-in",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/body.spec.ts: T-FR-BOD-10 T-FR-BOD-11 T-FR-BOD-12 T-FR-BOD-13 UJ-05 check-in: sleep across midnight, a past day, only what was typed; trends keep gaps"
@@ -620,7 +620,7 @@
       "name": "Sleep",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/body.spec.ts: T-FR-BOD-10 T-FR-BOD-11 T-FR-BOD-12 T-FR-BOD-13 UJ-05 check-in: sleep across midnight, a past day, only what was typed; trends keep gaps",
@@ -633,7 +633,7 @@
       "name": "Body trends",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/body.spec.ts: T-FR-BOD-10 T-FR-BOD-11 T-FR-BOD-12 T-FR-BOD-13 UJ-05 check-in: sleep across midnight, a past day, only what was typed; trends keep gaps",
@@ -646,7 +646,7 @@
       "name": "Medicines and allergies",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/body.spec.ts: T-FR-BOD-14 T-FR-BOD-15 medicines: now and past, no dose advice, a daily tick beside the habits",
@@ -660,7 +660,7 @@
       "name": "Medicine tick-off",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/body.spec.ts: T-FR-BOD-14 T-FR-BOD-15 medicines: now and past, no dose advice, a daily tick beside the habits"
@@ -672,7 +672,7 @@
       "name": "Doctor visits",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/body.spec.ts: T-FR-BOD-16 T-FR-BOD-17 UJ-09 after a visit: notes, follow-up appointment, result with the lab range as typed, chart for the same unit"
@@ -684,7 +684,7 @@
       "name": "Test results",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/body.spec.ts: T-FR-BOD-16 T-FR-BOD-17 UJ-09 after a visit: notes, follow-up appointment, result with the lab range as typed, chart for the same unit",
@@ -697,7 +697,7 @@
       "name": "Readings",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/body.spec.ts: T-FR-BOD-18 readings: two values together, no judgement"
@@ -709,7 +709,7 @@
       "name": "Goals",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/mind.spec.ts: T-FR-MND-01 T-FR-MND-02 T-FR-MND-03 a goal by milestones: how it is worked out, top goal on home, pause, achieve",
@@ -722,7 +722,7 @@
       "name": "Automatic goal progress",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/additions.spec.ts: T-FR-MND-02 a note link to a deleted goal is marked; T-FR-MND-08 the weekly review leads to its letter",
@@ -738,7 +738,7 @@
       "name": "Top goal",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/mind.spec.ts: T-FR-MND-01 T-FR-MND-02 T-FR-MND-03 a goal by milestones: how it is worked out, top goal on home, pause, achieve"
@@ -750,7 +750,7 @@
       "name": "Notes",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/mind.spec.ts: T-FR-MND-04 T-FR-PRF-04 notes: tags, a link both ways, archive, search"
@@ -762,7 +762,7 @@
       "name": "Evening journal",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/mind.spec.ts: T-FR-MND-05 UJ-06 evening: journal beside the check-in, can be skipped, read and searched later",
@@ -775,7 +775,7 @@
       "name": "Weekly review",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/mind.spec.ts: T-FR-MND-06 T-FR-MND-07 T-FR-MND-08 UJ-07 reviews: figures from logs, frozen when saved, updated on request, too little said",
@@ -788,7 +788,7 @@
       "name": "Monthly review",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/mind.spec.ts: T-FR-MND-06 T-FR-MND-07 T-FR-MND-08 UJ-07 reviews: figures from logs, frozen when saved, updated on request, too little said",
@@ -801,7 +801,7 @@
       "name": "Yearly review",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/additions.spec.ts: T-FR-MND-02 a note link to a deleted goal is marked; T-FR-MND-08 the weekly review leads to its letter",
@@ -815,7 +815,7 @@
       "name": "Work targets",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/work.spec.ts: T-FR-WRK-08 T-FR-WRK-01 the reminder comes first and stays; targets by number or milestones in a period"
@@ -827,7 +827,7 @@
       "name": "Achievements",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/work.spec.ts: T-FR-WRK-02 T-FR-WRK-04 T-FR-WRK-05 UJ-11 achievement with a title and date, completed later; appraisal text and CV points"
@@ -839,7 +839,7 @@
       "name": "Projects",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/work.spec.ts: T-FR-WRK-07 T-FR-WRK-06 T-FR-WRK-03 starting data: nothing ticked, approved one by one, then in the portfolio"
@@ -851,7 +851,7 @@
       "name": "Appraisal summary",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/work.spec.ts: T-FR-WRK-02 T-FR-WRK-04 T-FR-WRK-05 UJ-11 achievement with a title and date, completed later; appraisal text and CV points",
@@ -864,7 +864,7 @@
       "name": "CV points",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/work.spec.ts: T-FR-WRK-02 T-FR-WRK-04 T-FR-WRK-05 UJ-11 achievement with a title and date, completed later; appraisal text and CV points",
@@ -877,7 +877,7 @@
       "name": "Portfolio view",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/work.spec.ts: T-FR-WRK-07 T-FR-WRK-06 T-FR-WRK-03 starting data: nothing ticked, approved one by one, then in the portfolio",
@@ -890,7 +890,7 @@
       "name": "Starting work data",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/work.spec.ts: T-FR-WRK-07 T-FR-WRK-06 T-FR-WRK-03 starting data: nothing ticked, approved one by one, then in the portfolio",
@@ -903,7 +903,7 @@
       "name": "Confidentiality reminder",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/work.spec.ts: T-FR-WRK-08 T-FR-WRK-01 the reminder comes first and stays; targets by number or milestones in a period"
@@ -915,7 +915,7 @@
       "name": "Skills and certificates",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/work.spec.ts: T-FR-WRK-09 T-FR-WRK-12 skills with evidence; one active plan, gaps, steps that become goals and tasks"
@@ -927,7 +927,7 @@
       "name": "Feedback and 1:1 notes",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/work.spec.ts: T-FR-WRK-10 T-FR-WRK-11 a meeting: an action becomes a task in one tap, and finishing the task finishes the action"
@@ -939,7 +939,7 @@
       "name": "Meeting follow-ups",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/work.spec.ts: T-FR-WRK-10 T-FR-WRK-11 a meeting: an action becomes a task in one tap, and finishing the task finishes the action"
@@ -951,7 +951,7 @@
       "name": "Career plan",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/work.spec.ts: T-FR-WRK-09 T-FR-WRK-12 skills with evidence; one active plan, gaps, steps that become goals and tasks"
@@ -963,7 +963,7 @@
       "name": "Important dates",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/mind.spec.ts: T-FR-PRF-01 T-FR-PRF-03 T-FR-DAY-15 dates and documents: calendar, prompts at their time, no ID numbers",
@@ -976,7 +976,7 @@
       "name": "Emergency details",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/mind.spec.ts: T-FR-PRF-02 T-FR-BOD-14 emergency details: allergies from the medical list, readable offline"
@@ -988,7 +988,7 @@
       "name": "Documents and expiry",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/mind.spec.ts: T-FR-PRF-01 T-FR-PRF-03 T-FR-DAY-15 dates and documents: calendar, prompts at their time, no ID numbers",
@@ -1001,7 +1001,7 @@
       "name": "Contacts",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/mind.spec.ts: T-FR-MND-04 T-FR-PRF-04 notes: tags, a link both ways, archive, search"
@@ -1013,7 +1013,7 @@
       "name": "Vision board",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/views.spec.ts: T-FR-VIS-01 board: add, move, resize, front, edit and delete by keyboard and buttons; a list; the other device sees it",
@@ -1026,7 +1026,7 @@
       "name": "Year in dots",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/views.spec.ts: T-FR-VIS-02 year in dots: mood or energy, an empty day is not a low day, a dot opens its day"
@@ -1038,7 +1038,7 @@
       "name": "Goal map",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/views.spec.ts: T-FR-VIS-03 goal map: same goals as the list, branches open and close, fit; an outline on the phone"
@@ -1050,7 +1050,7 @@
       "name": "Balance wheel",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/system.spec.ts: T-FR-SYS-11 T-FR-SYS-18 T-FR-VIS-04 settings: theme stays, glass size, areas, days opened",
@@ -1066,7 +1066,7 @@
       "name": "Weekly letter",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/views.spec.ts: T-FR-VIS-05 T-FR-DAY-15 UJ-15 weekly letter: a card on home, written once, unchanged by later edits",
@@ -1079,7 +1079,7 @@
       "name": "Capability list",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/work.spec.ts: T-FR-HOF-01 T-FR-HOF-02 capabilities: checks, a failure shows, my OK, and a request it cannot do"
@@ -1091,7 +1091,7 @@
       "name": "Honest statuses",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/work.spec.ts: T-FR-HOF-01 T-FR-HOF-02 capabilities: checks, a failure shows, my OK, and a request it cannot do"
@@ -1103,7 +1103,7 @@
       "name": "Prompt for Claude",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/work.spec.ts: T-FR-HOF-03 T-FR-HOF-04 T-FR-HOF-05 T-FR-HOF-06 T-FR-HOF-07 T-FR-HOF-08 UJ-10 from project to prompt to report and back",
@@ -1116,7 +1116,7 @@
       "name": "Private data control",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/work.spec.ts: T-FR-HOF-03 T-FR-HOF-04 T-FR-HOF-05 T-FR-HOF-06 T-FR-HOF-07 T-FR-HOF-08 UJ-10 from project to prompt to report and back",
@@ -1129,7 +1129,7 @@
       "name": "Import a report",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/work.spec.ts: T-FR-HOF-03 T-FR-HOF-04 T-FR-HOF-05 T-FR-HOF-06 T-FR-HOF-07 T-FR-HOF-08 UJ-10 from project to prompt to report and back",
@@ -1142,7 +1142,7 @@
       "name": "Preview and approve",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/work.spec.ts: T-FR-HOF-03 T-FR-HOF-04 T-FR-HOF-05 T-FR-HOF-06 T-FR-HOF-07 T-FR-HOF-08 UJ-10 from project to prompt to report and back",
@@ -1155,7 +1155,7 @@
       "name": "No duplicates",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/work.spec.ts: T-FR-HOF-03 T-FR-HOF-04 T-FR-HOF-05 T-FR-HOF-06 T-FR-HOF-07 T-FR-HOF-08 UJ-10 from project to prompt to report and back",
@@ -1168,7 +1168,7 @@
       "name": "Results on the project",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/work.spec.ts: T-FR-HOF-03 T-FR-HOF-04 T-FR-HOF-05 T-FR-HOF-06 T-FR-HOF-07 T-FR-HOF-08 UJ-10 from project to prompt to report and back"
@@ -1180,7 +1180,7 @@
       "name": "Google sign-in",
       "implemented": true,
       "tested": "successfully",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": true,
       "evidence": [
         "tests/e2e/iphone.spec.ts: T-FR-SYS-01 T-FR-SYS-13 …",
@@ -1197,7 +1197,7 @@
       "name": "Private data",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/privacy.spec.ts: T-NFR-04 T-NFR-01 T-FR-SYS-02 private words never reach an address, the technical list or a foreign host; only allowed hosts are asked",
@@ -1214,7 +1214,7 @@
       "name": "Laptop lock",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/signin.spec.ts: T-FR-SYS-03 a laptop locks after two hours, also after sleep, and clears the device",
@@ -1230,7 +1230,7 @@
       "name": "Offline use",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/day.spec.ts: T-FR-SYS-04 T-FR-SYS-13 a half-typed task survives closing the app",
@@ -1247,7 +1247,7 @@
       "name": "Two devices",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/additions.spec.ts: T-FR-DAY-13 T-FR-SYS-05 lines sorted before the accounts have arrived take the account when it comes",
@@ -1264,7 +1264,7 @@
       "name": "Export",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/backup.spec.ts: T-FR-SYS-06 T-FR-SYS-07 T-FR-SYS-08 back up, change things, restore with a safety copy, and go back",
@@ -1278,7 +1278,7 @@
       "name": "Restore",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/backup.spec.ts: T-FR-SYS-06 T-FR-SYS-07 T-FR-SYS-08 back up, change things, restore with a safety copy, and go back",
@@ -1294,7 +1294,7 @@
       "name": "Monthly backup card",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/backup.spec.ts: T-FR-SYS-06 T-FR-SYS-07 T-FR-SYS-08 back up, change things, restore with a safety copy, and go back",
@@ -1307,7 +1307,7 @@
       "name": "Undo and bin",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/system.spec.ts: T-FR-SYS-09 T-FR-SYS-14 bin, restore, old versions and undo of a restore",
@@ -1322,7 +1322,7 @@
       "name": "Delete everything",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/backup.spec.ts: T-FR-SYS-10 delete everything: a copy offered, a fresh sign-in, the word, then nothing is left anywhere",
@@ -1338,7 +1338,7 @@
       "name": "Light and dark",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/gallery.spec.ts: T-FR-SYS-11 T-NFR-07 T-NFR-08 gallery … …",
@@ -1353,7 +1353,7 @@
       "name": "Mic button",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/body.spec.ts: T-NFR-07 T-NFR-08 T-FR-SYS-12 body screens … …: readable, no sideways scroll, no mic",
@@ -1368,7 +1368,7 @@
       "name": "Installable app",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/day.spec.ts: T-FR-SYS-04 T-FR-SYS-13 a half-typed task survives closing the app",
@@ -1382,7 +1382,7 @@
       "name": "Record history",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/money.spec.ts: T-NFR-09 T-FR-SYS-14 an edited entry keeps its earlier version, and deleting can be undone",
@@ -1398,7 +1398,7 @@
       "name": "Drive links",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/views.spec.ts: T-FR-SYS-15 Drive links: https only, opened in Drive in a new tab, advice to keep files private, no request to Drive"
@@ -1410,7 +1410,7 @@
       "name": "Search",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/views.spec.ts: T-FR-SYS-16 search: words in titles, notes, tags and journal, by area, date and tag, offline; nothing in the address",
@@ -1423,7 +1423,7 @@
       "name": "Past days",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/unit/data-more.test.ts: FR-SYS-17: daily logs from 1 January 2027 to today; later corrections of the same day are fine",
@@ -1436,7 +1436,7 @@
       "name": "Days opened",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/system.spec.ts: T-FR-SYS-11 T-FR-SYS-18 T-FR-VIS-04 settings: theme stays, glass size, areas, days opened"
@@ -1448,7 +1448,7 @@
       "name": "No AI at runtime",
       "implemented": true,
       "tested": "successfully",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/privacy.spec.ts: T-NFR-04 T-NFR-01 T-FR-SYS-02 private words never reach an address, the technical list or a foreign host; only allowed hosts are asked",
@@ -1463,7 +1463,7 @@
       "name": "No running cost",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/unit/sync.test.ts: NFR-02: at the daily limit everything stays and syncs later",
@@ -1476,10 +1476,11 @@
       "name": "Security",
       "implemented": true,
       "tested": "successfully",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/rules/rules.test.ts: FR-SYS-02 NFR-03: every type",
+        "tests/rules/rules.test.ts: V3-RULES NFR-03: %s with every field filled stays under the limit of steps",
         "tests/rules/rules.test.ts: NFR-03: bad envelopes and values",
         "tests/unit/checks.test.ts: NFR-03: planted secrets and personal data are caught"
       ],
@@ -1490,7 +1491,7 @@
       "name": "Privacy",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/privacy.spec.ts: T-NFR-04 T-NFR-01 T-FR-SYS-02 private words never reach an address, the technical list or a foreign host; only allowed hosts are asked"
@@ -1502,7 +1503,7 @@
       "name": "Fast logging",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/gallery.spec.ts: T-NFR-05 T-NFR-08 a press that ends typing always counts, wherever the button is",
@@ -1515,7 +1516,7 @@
       "name": "Fast start",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/speed.spec.ts: T-NFR-05 T-NFR-06 a year of records, processor slowed four times: opens under 2 s, a log shows under 0.2 s"
@@ -1527,7 +1528,7 @@
       "name": "Accessible",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/additions.spec.ts: T-NFR-07 T-NFR-09 a closing window leaves the focus in the field that has it already, else returns it",
@@ -1544,7 +1545,7 @@
       "name": "Works on every screen",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/backup.spec.ts: T-NFR-07 T-NFR-08 backup and delete screens … …",
@@ -1561,7 +1562,7 @@
       "name": "Reliable data",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/additions.spec.ts: T-NFR-07 T-NFR-09 a closing window leaves the focus in the field that has it already, else returns it",
@@ -1578,7 +1579,7 @@
       "name": "Correct days",
       "implemented": true,
       "tested": "successfully",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/unit/reference-rules.test.ts: FR-MON-04 NFR-10: income dates clamp to month end",
@@ -1591,7 +1592,7 @@
       "name": "Easy to maintain",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/unit/checks.test.ts: NFR-11: generated files match schema.json, and the README exists",
@@ -1605,7 +1606,7 @@
       "name": "Honest interface",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/e2e/additions.spec.ts: T-NFR-12 the clock line says only what was measured, and a clock that is far off is named on Home",
@@ -1622,7 +1623,7 @@
       "name": "Data portability",
       "implemented": true,
       "tested": "successfully",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/unit/backup.test.ts: NFR-13 1: every kind of record, the bin and earlier versions, with counts, versions of the format and a checksum",
@@ -1635,7 +1636,7 @@
       "name": "No consequential decisions",
       "implemented": true,
       "tested": "successfully",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/unit/mind.test.ts: T-NFR-14 no text gives advice, a diagnosis or a judgement"
@@ -1647,7 +1648,7 @@
       "name": "One release",
       "implemented": true,
       "tested": "with_limitations",
-      "deployed": true,
+      "deployed": false,
       "verified_by_user": false,
       "evidence": [
         "tests/unit/report.test.ts: NFR-15 NFR-12 the completion report lists all 121 requirements with evidence, and claims nothing the owner did not say",
@@ -1658,7 +1659,7 @@
   ],
   "rules": {
     "emulator_tested": true,
-    "types_tested": 53,
+    "types_tested": 67,
     "published_by_user": true
   },
   "real_devices": [
@@ -1708,7 +1709,15 @@
     "Food values are typical or estimated.",
     "After \"Delete everything\", a new start needs the security rules published once more, because Google gives a new user ID.",
     "Bank statement files: CSV only. Tried with invented files in the layout of Indian banks, not with a real one. Every line needs the owner's tick; likely doubles are flagged, not removed.",
-    "Clock check: compares with Google only when an entry syncs, so a new start shows \"Compared with Google when the next entry syncs\" first."
+    "Clock check: compares with Google only when an entry syncs, so a new start shows \"Compared with Google when the next entry syncs\" first.",
+    "Version 3 on real phones: tested in Chromium and WebKit with invented records, not on a real phone.",
+    "Copies of documents are limited to 200 KB each and 10 for each record. They are not encrypted separately. A backup file holds them.",
+    "Insights need entries to compare: most need several weeks. They show what happened together, never why.",
+    "Categories of household costs follow the built-in Home and Groceries categories and expenses marked as shared.",
+    "Expenses by traveller are read from names in the notes of expenses.",
+    "Google's own figures for reads and storage can't be read by the app. The System page shows counts and estimates made on the device.",
+    "The print button uses the browser's own print page. On an iPhone \"Copy\" is the easier way.",
+    "Changes from another device can be compared under Insights, System. Two people can't share a list or a chore."
   ],
   "additions_after_release": [
     {
@@ -1756,7 +1765,937 @@
       "verified_by_user": false
     }
   ],
-  "remaining_issues": [],
+  "version_3": [
+    {
+      "id": "V3-4.1",
+      "name": "Personal insights",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-4.1 insights: each shows its sum, days, reason and entries; seen and dismissed stay so",
+        "tests/unit/v3-edges.test.ts: V3-4.1 spending: lower, same, first days of the month, no month before",
+        "tests/unit/v3-edges.test.ts: V3-4.1 household, trips, goals in time",
+        "tests/unit/v3-edges.test.ts: V3-4.1 body: fewer workouts, longer sleep, gaps, measurements",
+        "tests/unit/v3-rules.test.ts: V3-4.1 V3-4.4 V3-4.5 rules",
+        "tests/unit/v3-rules.test.ts: V3-4.1 spending against the same days last month, with its sum"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-4.2",
+      "name": "What to focus on",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-4.2 focus: reasons, take, order, not today; nothing moves by itself",
+        "tests/unit/v3-edges.test.ts: V3-4.2 focus: project past its deadline, backlog, a time of its own, waiting",
+        "tests/unit/v3-rules.test.ts: V3-4.2 what to focus on",
+        "tests/unit/v3-rules.test.ts: V3-4.2 late, important and due work first, each with its reasons",
+        "tests/unit/v3-rules.test.ts: V3-4.2 the time that is left, and energy"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-4.3",
+      "name": "Life timeline",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-4.3 V3-13.5 timeline: from many records, filters, search, an own moment, a journal line",
+        "tests/unit/v3-edges.test.ts: V3-8 V3-11 V3-6.6 V3-13 V3-4.3 with details missing",
+        "tests/unit/v3-more.test.ts: V3-4.3 V3-13.5 the timeline reads, never copies; nothing from the future; earlier years around today"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-4.4",
+      "name": "Unusual things",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-4.4 a task moved to a later day counts as postponed",
+        "tests/unit/v3-edges.test.ts: V3-4.4 budgets over, balances above, bills on another rhythm, loans",
+        "tests/unit/v3-edges.test.ts: V3-4.4 doubles far apart, small ones, without a note; large expenses that are bills",
+        "tests/unit/v3-edges.test.ts: V3-4.4 habits: weekly, new, paused, archived, every day done",
+        "tests/unit/v3-edges.test.ts: V3-4.4 tasks: finished more or fewer, full days, no date",
+        "tests/unit/v3-rules.test.ts: V3-4.1 V3-4.4 V3-4.5 rules"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-4.5",
+      "name": "Rules",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-4.5 rules: switch off, change, add an own one, delete it, reset",
+        "tests/unit/v3-edges.test.ts: V3-4.5 rules that stay silent, and the other direction",
+        "tests/unit/v3-edges.test.ts: V3-4.5 the numbers of a rule in words",
+        "tests/unit/v3-rules.test.ts: V3-4.1 V3-4.4 V3-4.5 rules",
+        "tests/unit/v3-rules.test.ts: V3-4.5 every rule is complete, says nothing without records, and names no unknown",
+        "tests/unit/v3-rules.test.ts: V3-4.5 a changed rule, one switched off, an own one, a broken number"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-5.1",
+      "name": "Money calendar",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-5.1 V3-5.7 money calendar in three views, commitments and a planned purchase"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-5.2",
+      "name": "Runway",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-5.2 V3-5.8 runway and what if: the same sums as by hand, a scenario is kept",
+        "tests/unit/v3-edges.test.ts: V3-5.2 V3-5.3 V3-5.7 V3-5.8 money ahead, the edges",
+        "tests/unit/v3-rules.test.ts: V3-5.2 runway",
+        "tests/unit/v3-rules.test.ts: V3-5.2 money divided by an average month, whole months only"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-5.3",
+      "name": "Goal projections",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-5.3 a savings goal says when it is reached and what the date needs",
+        "tests/unit/v3-edges.test.ts: V3-5.2 V3-5.3 V3-5.7 V3-5.8 money ahead, the edges",
+        "tests/unit/v3-rules.test.ts: V3-5.3 goal projections",
+        "tests/unit/v3-rules.test.ts: V3-5.3 time to finish, and what the date needs"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-5.4",
+      "name": "Statement comparison",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-5.4 a statement is compared: matched, only here, and the comparison is kept",
+        "tests/unit/v3-more.test.ts: V3-5.4 each line of a statement explains one entry at most"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-5.5",
+      "name": "Tax papers",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-12 V3-5.5 V3-6.2 the vault: a small copy, a PDF that is too large, tax year, put away"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-5.6",
+      "name": "Things of value",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-5.6 things of value: own estimate with its day, never in the net worth"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-5.7",
+      "name": "Commitments",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-5.1 V3-5.7 money calendar in three views, commitments and a planned purchase",
+        "tests/unit/v3-edges.test.ts: V3-5.2 V3-5.3 V3-5.7 V3-5.8 money ahead, the edges",
+        "tests/unit/v3-rules.test.ts: V3-5.7 commitments over a year"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-5.8",
+      "name": "What if",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-5.2 V3-5.8 runway and what if: the same sums as by hand, a scenario is kept",
+        "tests/unit/v3-edges.test.ts: V3-5.2 V3-5.3 V3-5.7 V3-5.8 money ahead, the edges",
+        "tests/unit/v3-rules.test.ts: V3-5.8 what if",
+        "tests/unit/v3-rules.test.ts: V3-5.8 saving more, spending more, a loan, a target"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-5.9",
+      "name": "Other currencies",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-5.9 V3-8.5 an expense in another currency, linked to a trip, counts once",
+        "tests/unit/v3-rules.test.ts: V3-5.9 foreign money becomes whole paise"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-6.1",
+      "name": "Medicines day by day",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-6.1 medicine: taken, missed, refill and the last 30 days",
+        "tests/unit/v3-edges.test.ts: V3-6.1 V3-7.2 dates: gone by, own number of days, put away, medicines, care, paths"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-6.2",
+      "name": "Medical papers",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-12 V3-5.5 V3-6.2 the vault: a small copy, a PDF that is too large, tax year, put away"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-6.3",
+      "name": "Health timeline",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-6.3 V3-6.8 V3-6.9 symptom, health timeline, and the page for a doctor"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-6.4",
+      "name": "Check-ups",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-6.4 V3-7.3 upkeep: done, with an expense once, and the next date follows",
+        "tests/unit/v3-rules.test.ts: V3-7.3 V3-6.4 the next service or check-up"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-6.5",
+      "name": "Health trends",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-6.5 trends say what is missing, compare with the time before, and can be smoothed"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-6.6",
+      "name": "Fitness progress",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-6.6 V3-6.7 progress by exercise and recovery side by side",
+        "tests/unit/v3-edges.test.ts: V3-8 V3-11 V3-6.6 V3-13 V3-4.3 with details missing",
+        "tests/unit/v3-more.test.ts: V3-6.6 volume, best days, regular weeks and routines: only ticked sets count"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-6.7",
+      "name": "Recovery",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-6.6 V3-6.7 progress by exercise and recovery side by side"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-6.8",
+      "name": "Symptoms and injuries",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-6.3 V3-6.8 V3-6.9 symptom, health timeline, and the page for a doctor"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-6.9",
+      "name": "Page for a doctor",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-6.3 V3-6.8 V3-6.9 symptom, health timeline, and the page for a doctor",
+        "tests/unit/v3-more.test.ts: V3-6.9 the visit page says what is there and what is not"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-7.1",
+      "name": "Things at home",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-7.1 V3-14.4 a thing with an own field and an own kind of document"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-7.2",
+      "name": "Warranties",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/unit/v3-edges.test.ts: V3-6.1 V3-7.2 dates: gone by, own number of days, put away, medicines, care, paths"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-7.3",
+      "name": "Upkeep",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-6.4 V3-7.3 upkeep: done, with an expense once, and the next date follows",
+        "tests/unit/v3-edges.test.ts: V3-9.5 V3-7.3 V3-14.6 small ones",
+        "tests/unit/v3-rules.test.ts: V3-7.3 V3-6.4 the next service or check-up"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-7.4",
+      "name": "Home bills",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-7.4 home bills are the bills under Money, paid once"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-7.5",
+      "name": "Chores",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-7.5 a chore is one repeating task; a new rhythm leaves the past alone"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-7.6",
+      "name": "Pantry",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-7.6 pantry: use, list without doubles, and back from the list"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-7.7",
+      "name": "Home projects",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-11 V3-7.7 a project: board, waiting tasks, milestones, budget, timeline"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-8.1",
+      "name": "Trips",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-8.1 V3-8.2 V3-8.3 V3-8.6 a trip: plan, booking paid once, packing from a template"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-8.2",
+      "name": "Trip plan",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-8.1 V3-8.2 V3-8.3 V3-8.6 a trip: plan, booking paid once, packing from a template",
+        "tests/unit/v3-more.test.ts: V3-8.2 a day in order; a stay shows on every night; cancelled things do not"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-8.3",
+      "name": "Bookings",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-8.1 V3-8.2 V3-8.3 V3-8.6 a trip: plan, booking paid once, packing from a template"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-8.4",
+      "name": "Trip papers",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-8.4 V3-8.7 V3-8.8 the trip on one screen: reminders, papers to connect, closing it, a moment"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-8.5",
+      "name": "Trip money",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-5.9 V3-8.5 an expense in another currency, linked to a trip, counts once",
+        "tests/unit/v3-more.test.ts: V3-8.5 spending counts once: a booking that is paid is not open any more, refunds come off"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-8.6",
+      "name": "Packing",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-8.1 V3-8.2 V3-8.3 V3-8.6 a trip: plan, booking paid once, packing from a template"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-8.7",
+      "name": "Trips before",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-8.4 V3-8.7 V3-8.8 the trip on one screen: reminders, papers to connect, closing it, a moment"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-8.8",
+      "name": "Trip on one screen",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-8.4 V3-8.7 V3-8.8 the trip on one screen: reminders, papers to connect, closing it, a moment"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-9.1",
+      "name": "Reading",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-9.1 V3-9.2 V3-9.4 reading, a path with lessons, a skill over time"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-9.2",
+      "name": "Learning paths",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-9.1 V3-9.2 V3-9.4 reading, a path with lessons, a skill over time"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-9.3",
+      "name": "Languages",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-9.3 V3-9.5 revision by keyboard: each answer is kept, a forgotten card comes back"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-9.4",
+      "name": "Skills over time",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-9.1 V3-9.2 V3-9.4 reading, a path with lessons, a skill over time"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-9.5",
+      "name": "Revision",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-9.3 V3-9.5 revision by keyboard: each answer is kept, a forgotten card comes back",
+        "tests/unit/v3-edges.test.ts: V3-9.5 V3-7.3 V3-14.6 small ones",
+        "tests/unit/v3-rules.test.ts: V3-9.5 revision",
+        "tests/unit/v3-rules.test.ts: V3-9.5 gaps grow, a miss starts again",
+        "tests/unit/v3-rules.test.ts: V3-9.5 the log never grows past its limit"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-9.6",
+      "name": "Knowledge library",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-9.6 the library: category, source, pin, several at once, and a card from a note"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-10",
+      "name": "People",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-10 people: in touch, gifts, promises",
+        "tests/e2e/v3.spec.ts: V3-10 V3-15.3 something together with a person; parts of Today can be hidden",
+        "tests/unit/v3-more.test.ts: V3-10 when to get in touch again"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-11",
+      "name": "Project board",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-11 V3-7.7 a project: board, waiting tasks, milestones, budget, timeline",
+        "tests/unit/v3-edges.test.ts: V3-8 V3-11 V3-6.6 V3-13 V3-4.3 with details missing",
+        "tests/unit/v3-more.test.ts: V3-11 projects",
+        "tests/unit/v3-more.test.ts: V3-11 stages, waiting, circles",
+        "tests/unit/v3-more.test.ts: V3-11 progress, budget, days, and the line"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-12",
+      "name": "Document vault",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-12 V3-5.5 V3-6.2 the vault: a small copy, a PDF that is too large, tax year, put away"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-13.1",
+      "name": "Closing the day",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-13.1 V3-13.4 closing the day and the year: only what was written"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-13.2",
+      "name": "Week and month",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/unit/v3-more.test.ts: V3-13.4 V3-13.2 a look back counts inside its days only"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-13.4",
+      "name": "The year",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-13.1 V3-13.4 closing the day and the year: only what was written",
+        "tests/unit/v3-more.test.ts: V3-13.4 V3-13.2 a look back counts inside its days only"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-13.5",
+      "name": "Earlier years",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-4.3 V3-13.5 timeline: from many records, filters, search, an own moment, a journal line",
+        "tests/unit/v3-more.test.ts: V3-4.3 V3-13.5 the timeline reads, never copies; nothing from the future; earlier years around today"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-14.1",
+      "name": "Search everywhere",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-14.1 search: new areas, exact words, looked for before",
+        "tests/unit/v3-more.test.ts: V3-14.1 exact words are found side by side only"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-14.2",
+      "name": "Data quality",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-14.2 data quality: a broken link is taken away only when asked, and can be undone",
+        "tests/unit/v3-edges.test.ts: V3-14.2 quality: what is fine stays quiet; each kind is found",
+        "tests/unit/v3-rules.test.ts: V3-14.2 doubles, broken links, dates, categories, papers without a file"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-14.3",
+      "name": "Changes",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-14.3 changes: what, when, from what to what"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-14.4",
+      "name": "Your own fields",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-7.1 V3-14.4 a thing with an own field and an own kind of document"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-14.5",
+      "name": "Several at once",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-14.5 several entries at once, with a question before deleting and one undo"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-14.6",
+      "name": "Backup in parts",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-14.6 a part of the backup comes back without doubles; a table for a spreadsheet",
+        "tests/unit/v3-edges.test.ts: V3-9.5 V3-7.3 V3-14.6 small ones",
+        "tests/unit/v3-more.test.ts: V3-14.6 tables: rupees, quotes, and no formulas from text",
+        "tests/unit/v3-more.test.ts: V3-14.6 adding from a file: same, different, missing, binned"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-14.7",
+      "name": "Changes on two devices",
+      "was": "Existed in part, extended",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-14.7 V3-14.8 what waits is shown, a lost change is kept and can be found"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V3-14.8",
+      "name": "System",
+      "was": "New functionality",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v3.spec.ts: V3-14.7 V3-14.8 what waits is shown, a lost change is kept and can be found"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    }
+  ],
+  "version_4": [
+    {
+      "id": "V4-6",
+      "name": "The way around",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v4.spec.ts: V4-6 every page of the map opens, and shows where it is",
+        "tests/e2e/v4.spec.ts: V4-6 on a phone: the dock, All areas and the sections reach everything",
+        "tests/unit/v4.test.ts: V4-6 the map: seven areas, every address once, every key once",
+        "tests/unit/v4.test.ts: V4-6 a record belongs to the page above it; an unknown address to none"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V4-7",
+      "name": "Today",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v4.spec.ts: V4-7 Today: a task is in one place, a ticked suggestion stays put, and keeping one is a choice",
+        "tests/e2e/v4.spec.ts: V4-7 Today: mood, energy, habit and water with one press each",
+        "tests/e2e/v4.spec.ts: V4-7 Today: two things need a look, the rest is one press away; the bell shows them all",
+        "tests/e2e/v4.spec.ts: V4-7 Today: a press on the strip opens the plan; parts can be hidden and moved",
+        "tests/unit/v4.test.ts: V4-7 what is on now and what comes next",
+        "tests/unit/v4.test.ts: V4-7 a mark knows the record it stands for, and an appointment from a task"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V4-10",
+      "name": "The + by area",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v4.spec.ts: V4-10 the + offers what fits the area, and the everyday four everywhere"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    },
+    {
+      "id": "V4-11",
+      "name": "Charts",
+      "implemented": true,
+      "tested": "with_limitations",
+      "deployed_and_verified": false,
+      "verified_by_user": false,
+      "evidence": [
+        "tests/e2e/v4.spec.ts: V4-11 what is expected is not drawn like what was logged"
+      ],
+      "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
+    }
+  ],
+  "reused": [
+    [
+      "Chores",
+      "are repeating tasks (taskSeries), so they show in the day and the calendar"
+    ],
+    [
+      "Packing lists and shopping lists",
+      "are both lists"
+    ],
+    [
+      "Tax, medical and travel papers",
+      "are documents"
+    ],
+    [
+      "Home and personal projects",
+      "are projects"
+    ],
+    [
+      "Trip, project and thing costs",
+      "are ordinary money entries with a link"
+    ],
+    [
+      "Preventive care",
+      "uses the same record as servicing"
+    ],
+    [
+      "Promises to people",
+      "are tasks"
+    ],
+    [
+      "Revision of a note",
+      "is a card that knows its note"
+    ],
+    [
+      "Reminders inside the app, Undo, bin, versions, sync, sign-in, drafts",
+      "unchanged from 2.0"
+    ]
+  ],
+  "blocked": [],
+  "deferred": [],
+  "remaining_issues": [
+    "Release to main after the owner's sign-off."
+  ],
   "approved_exceptions": [],
   "costs": {
     "plan": "Spark",

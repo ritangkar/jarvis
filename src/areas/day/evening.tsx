@@ -2,9 +2,9 @@
 import { useState } from 'preact/hooks';
 import { Button, Card, Sheet } from '../../design/ui';
 import { Strip } from '../../design/strip';
-import { nowMs, today } from '../../app/boot';
+import { nowMs, store, today } from '../../app/boot';
 import { readLocal, writeLocal } from '../../auth/local';
-import { localTime, minutes } from '../../rules/dates';
+import { addDays, localTime, minutes } from '../../rules/dates';
 import { count, dateLong, litres, plural, rupees, sentence } from '../../rules/format';
 import { itemsOn } from '../../rules/plan';
 import { spendingOf } from '../../rules/money';
@@ -14,10 +14,13 @@ import { closeSheet, openSheet } from '../shared/sheets';
 import { habitCount } from '../habits/service';
 import { journalOf } from '../mind/journal';
 import { history } from '../money/service';
-import { mealsOn } from '../body/service';
+import { mealsOn, sessions } from '../body/service';
+import { sayTotal, total } from '../../rules/body';
+import { DayNotes } from '../mind/lookback';
+import { Facts } from '../shared/parts';
 import { planData, waterOn } from './service';
 
-export const dayMarks = (day: string): Mark[] => marks({ day, today: today.value, now: minutes(localTime(new Date(nowMs.value))), items: itemsOn(day, planData()), money: history().filter(e => e.date === day && spendingOf(e) > 0 && e.at > 0).map(e => ({ date: e.date, at: e.at, amount: e.amount, name: e.note?.trim() || 'Expense' })), meals: Object.values(mealsOn(day)).map(m => ({ name: m.name, at: m.at })), water: dayOf(day).water });
+export const dayMarks = (day: string): Mark[] => marks({ day, today: today.value, now: minutes(localTime(new Date(nowMs.value))), items: itemsOn(day, planData()), money: history().filter(e => e.date === day && spendingOf(e) > 0 && e.at > 0).map(e => ({ date: e.date, at: e.at, amount: e.amount, name: e.note?.trim() || 'Expense', id: e.id })), meals: Object.values(mealsOn(day)).map(m => ({ name: m.name, at: m.at })), water: dayOf(day).water });
 let seen = ''; /** The strip grows once a day, on the first look. */
 export const firstLook = (day: string): boolean => { if (seen === day) return true; const old = readLocal<string>('strip'); if (old === day) return false; seen = day; writeLocal('strip', day); setTimeout(() => { seen = ''; }, 1500); return true; };
 
@@ -35,7 +38,12 @@ function DayCard({ day, onShut }: { day: string; onShut: () => void }) {
   const e = dayEnd(day), whole = e.all > 0 && e.done === e.all;
   const tilt = (x: PointerEvent): void => { if (x.pointerType !== 'mouse') return; const c = x.currentTarget as HTMLElement, r = c.getBoundingClientRect(); c.style.setProperty('--ry', `${((x.clientX - r.left) / r.width - 0.5) * 7}deg`); c.style.setProperty('--rx', `${(0.5 - (x.clientY - r.top) / r.height) * 5}deg`); }, flat = (x: PointerEvent): void => { const c = x.currentTarget as HTMLElement; c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); };
   return <Sheet title="Today" onClose={closeSheet} footer={<Button kind="main" wide onClick={() => { onShut(); closeSheet(); if (whole) burst(); }}>Close the day</Button>}><div class="daycard" onPointerMove={tilt} onPointerLeave={flat}><p>{dateLong(day)}</p><Strip size="tall" list={dayMarks(day)} now={null} fresh /><h3>{e.title}</h3>{e.word && <p class="quote">“{e.word.length > 160 ? `${e.word.slice(0, 157)}…` : e.word}”</p>}
-    <dl><div><dt>Spent</dt><dd>{rupees(e.spent)}</dd></div><div><dt>Water</dt><dd>{e.water === null ? '–' : litres(e.water)}</dd></div><div><dt>Habits</dt><dd>{e.habits[1] ? `${e.habits[0]} of ${e.habits[1]}` : '–'}</dd></div></dl><span class="vh">{e.all ? `${plural(e.done, 'task')} done.` : ''}</span></div></Sheet>;
+    <dl><div><dt>Spent</dt><dd>{rupees(e.spent)}</dd></div><div><dt>Water</dt><dd>{e.water === null ? '–' : litres(e.water)}</dd></div><div><dt>Habits</dt><dd>{e.habits[1] ? `${e.habits[0]} of ${e.habits[1]}` : '–'}</dd></div></dl><div class="vh">{e.all ? `${plural(e.done, 'task')} done.` : ''}</div></div><DayMore day={day} /></Sheet>;
+}
+/** Under the card: the rest of the day, and three questions nobody has to answer. */
+function DayMore({ day }: { day: string }) {
+  const tom = addDays(day, 1), meals = Object.values(mealsOn(day)), kcal = meals.length ? total(meals, 'kcal') : null, trained = sessions().filter(s => s.day === day), next = itemsOn(tom, planData()).filter(i => !i.done), appts = itemsOn(day, planData()).filter(i => i.kind === 'appointment'), d = dayOf(day), [open, setOpen] = useState(Boolean(d.wins || d.challenges || d.lesson));
+  return <><Facts list={[['Food', kcal && sayTotal(kcal, 'kcal')], ['Workout', trained.length > 0 && trained.map(s => store.find('session', s.id)?.data.name ?? 'Workout').join(', ')], ['Happened', appts.map(a => a.title).join(', ')], ['Tomorrow', next.length ? next.slice(0, 4).map(i => i.title).join(', ') + (next.length > 4 ? `, and ${next.length - 4} more` : '') : 'Nothing planned yet']]} />{open ? <DayNotes day={day} /> : <Button onClick={() => setOpen(true)}>Write what went well</Button>}</>;
 }
 /** For a day or a goal that is whole: the bars of the strip fly once, and are gone. */
 export function burst(): void {

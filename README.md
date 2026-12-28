@@ -1,8 +1,8 @@
 # Jarvis
 
-A private planner for one person: day, habits, money, body, mind and work in one web app. It works offline, syncs between devices, and is free to run.
+A private planner for one person: day, habits, money, body, mind, learning, work, household and travel in one web app. It works offline, syncs between devices, and is free to run.
 
-**App:** https://ritangkar.github.io/jarvis/ · **Status:** version 1.1.0 is live, 2.0.0 is ready to look at, see [docs/progress.md](docs/progress.md)
+**App:** https://ritangkar.github.io/jarvis/ · **Status:** version 2.0.0 is live, 3.0.0 and 4.0.0 are on `build`, see [docs/progress.md](docs/progress.md)
 
 The code is public. The records are not: they live in the owner's own Firebase database, and [security rules](firebase/firestore.rules.template) let in one Google account only. There is no AI, tracking, email or notification in the app.
 
@@ -37,6 +37,7 @@ A copy without the settings in `.env.example` opens but can't sign in. The publi
 | `src/design` | Colours, type and shared parts |
 | `src/areas` | The screens, one folder per area |
 | `firebase` | Security rules. The owner publishes them by hand; the user ID is filled in on the device |
+| `docs/v3` | Assessment and feature list of version 3 |
 | `docs` | Progress, decisions, test evidence, [limits and cost](docs/limits-and-cost.md), [set-up checklist](docs/setup-checklist.md), [backup file](docs/export-format.md), [limitations and ideas](docs/limitations.md) |
 
 `main` publishes automatically after all checks pass. Work happens on `build`.

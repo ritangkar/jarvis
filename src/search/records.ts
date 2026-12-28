@@ -15,6 +15,7 @@ export class RecordIndex {
   find(q: Query): Doc[] {
     const ok = (d: Doc): boolean => (!q.area || d.area === q.area) && (!q.tag || d.tags.includes(q.tag)) && (!q.from || d.date >= q.from) && (!q.to || d.date <= q.to), w = q.words.trim();
     if (!w) return q.tag || q.from || q.to ? [...this.docs.values()].filter(ok).sort((a, b) => b.date.localeCompare(a.date)) : [];
-    return this.ms.search(w).map(r => ({ d: this.docs.get(String(r.id))!, s: Math.round(r.score) })).filter(x => ok(x.d)).sort((a, b) => b.s - a.s || b.d.date.localeCompare(a.d.date)).map(x => x.d);
+    const exact = [...w.matchAll(/"([^"]+)"/g)].map(m => m[1]!.toLowerCase().trim()).filter(Boolean), plain = w.replace(/"/g, ' ').trim(), has = (d: Doc): boolean => exact.every(e => `${d.title} ${d.text} ${d.tags.join(' ')}`.toLowerCase().includes(e));
+    return this.ms.search(plain).map(r => ({ d: this.docs.get(String(r.id))!, s: Math.round(r.score) })).filter(x => ok(x.d) && has(x.d)).sort((a, b) => b.s - a.s || b.d.date.localeCompare(a.d.date)).map(x => x.d);
   }
 }

@@ -42,7 +42,7 @@ function useCursor(points: Point[], fmt: Fmt, what: string) {
 }
 const Tip = ({ x, y, w, text }: { x: number; y: number; w: number; text: string }) => <div class="tip" aria-hidden="true" ref={e => { if (!e) return; const half = e.offsetWidth / 2; e.style.left = `${Math.max(half, Math.min(w - half, x))}px`; e.style.top = `${Math.max(e.offsetHeight, y - 10)}px`; }}>{text}</div>;
 
-interface XY { points: Point[]; fmt: Fmt; axis?: Fmt; what: string; colour?: string; target?: { value: number; label: string }; height?: number }
+interface XY { points: Point[]; fmt: Fmt; axis?: Fmt; what: string; colour?: string; target?: { value: number; label: string }; height?: number; /** From this point on it is worked out, not logged: the line is dashed and the chart says so. */ expectedFrom?: number }
 const PAD = { t: 14, b: 26, l: 2 };
 function frame(points: Point[], w: number, h: number, zero: boolean, axis: Fmt, target?: { value: number }) {
   const v = points.flatMap(p => (p.value === null ? [] : [p.value])).concat(target ? [target.value] : []), t = ticks(Math.min(...v), Math.max(...v), zero);
@@ -55,18 +55,19 @@ function XLabels({ points, x, h, plotW }: { points: Point[]; x: Fmt2; h: number;
   const n = points.length, fit = Math.max(2, Math.floor(plotW / 62)), step = Math.max(1, Math.ceil(n / fit)); const shown = points.map((_, i) => i).filter(i => (n - 1 - i) % step === 0);
   return <g aria-hidden="true">{shown.map(i => { const t = points[i]!.short ?? points[i]!.label, half = t.length * 3.4; return <text x={Math.max(half, Math.min(plotW - half + 14, x(i)))} y={h - 6} text-anchor="middle">{t}</text>; })}</g>;
 }
-export function LineChart({ points, fmt, axis = fmt, what, colour = 'var(--accent)', target, height = 190 }: XY) {
+export function LineChart({ points, fmt, axis = fmt, what, colour = 'var(--accent)', target, height = 190, expectedFrom }: XY) {
   const [ref, w] = useWidth(), c = useCursor(points, fmt, what), h = height, f = useMemo(() => frame(points, w, h, false, axis, target), [points, w, target?.value]);
   const x = (i: number): number => PAD.l + 6 + (points.length < 2 ? (f.plotW - 12) / 2 : (i * (f.plotW - 12)) / (points.length - 1));
   const runs: number[][] = []; points.forEach((p, i) => { if (p.value === null) return; const l = runs[runs.length - 1]; if (l && l[l.length - 1] === i - 1) l.push(i); else runs.push([i]); });
   const last = runs[runs.length - 1]?.slice(-1)[0];
+  const far = expectedFrom ?? points.length, draw = (r: number[], dash: boolean) => (r.length > 1 ? <path d={r.map((i, k) => `${k ? 'L' : 'M'}${x(i)} ${f.y(points[i]!.value!)}`).join('')} fill="none" stroke={colour} stroke-width={2} stroke-linejoin="round" stroke-linecap="round" stroke-dasharray={dash ? '1 6' : undefined} /> : null);
   return <div class="plot" ref={ref}><svg {...c.props} width={w} height={h} viewBox={`0 0 ${w} ${h}`} onPointerMove={e => c.near(e, x)} onPointerDown={e => c.near(e, x)}>
     <Axis t={f.t} y={f.y} w={w} axis={axis} plotW={f.plotW} />{target && <Target {...target} y={f.y(target.value)} w={f.plotW} />}
-    {runs.map(r => (r.length > 1 ? <path d={r.map((i, k) => `${k ? 'L' : 'M'}${x(i)} ${f.y(points[i]!.value!)}`).join('')} fill="none" stroke={colour} stroke-width={2} stroke-linejoin="round" stroke-linecap="round" /> : null))}
+    {runs.map(r => <>{draw(r.filter(i => i <= far), false)}{draw(r.filter(i => i >= far), true)}</>)}
     {points.map((p, i) => (p.value !== null && (points.length <= 31 || i === last || runs.some(r => r.length === 1 && r[0] === i)) ? <circle cx={x(i)} cy={f.y(p.value)} r={i === last ? 4.5 : points.length <= 31 ? 3.5 : 2.5} fill={colour} stroke="var(--card)" stroke-width={2} /> : null))}
     <XLabels points={points} x={x} h={h} plotW={f.plotW} />
     {c.i !== null && <g aria-hidden="true"><line x1={x(c.i)} x2={x(c.i)} y1={PAD.t} y2={h - PAD.b} stroke="var(--control)" />{c.p!.value !== null && <circle cx={x(c.i)} cy={f.y(c.p!.value)} r={6} fill={colour} stroke="var(--card)" stroke-width={2} />}</g>}</svg>
-    {c.i !== null && <Tip x={x(c.i)} y={c.p!.value === null ? h / 2 : f.y(c.p!.value)} w={w} text={c.text} />}</div>;
+    {c.i !== null && <Tip x={x(c.i)} y={c.p!.value === null ? h / 2 : f.y(c.p!.value)} w={w} text={c.text} />}{expectedFrom !== undefined && <p class="tiny muted expect"><i aria-hidden="true" />Expected, not logged</p>}</div>;
 }
 export function BarChart({ points, fmt, axis = fmt, what, colour = 'var(--accent)', target, height = 190 }: XY) {
   const [ref, w] = useWidth(), c = useCursor(points, fmt, what), h = height, f = useMemo(() => frame(points, w, h, true, axis, target), [points, w, target?.value]);

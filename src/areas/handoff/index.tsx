@@ -17,7 +17,7 @@ import { LinkList, useForm } from '../shared/form';
 import { closeSheet, openSheet } from '../shared/sheets';
 import { save, sayError, useTypes } from '../shared/data';
 import { detailOf, fieldName, KINDS, showValue, titleOf } from '../shared/names';
-import { TextOut } from '../work/index';
+import { TextOut } from '../shared/parts';
 import { askFor } from './ask';
 import { capabilities, capRecId, loadCaps, useCaps } from './caps';
 

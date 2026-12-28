@@ -19,6 +19,7 @@ A backup is one UTF-8 JSON file, for example `jarvis-backup-2027-01-31.json`. An
 |---|---|
 | `formatVersion` | Version of this file format. Jarvis refuses a newer one |
 | `schemaVersion` | Version of the records. Older ones are upgraded when restored |
+| `only` | Not always there. The areas in the file, when it holds only a part. Such a file can be added to what is there, never put in its place |
 | `counts` | Number of records of each type, the bin included |
 | `checksum` | SHA-256 of the canonical JSON of `{records, versions}`: keys sorted, no spaces, undefined left out, records sorted by `id`, versions by `opId`, every `syncedAt` null |
 
@@ -28,7 +29,7 @@ Every record has the same outside:
 
 | Field | Meaning |
 |---|---|
-| `id`, `type` | For example `txn_…`, `txn`. All 53 types and their fields are in [`schema.json`](../schema.json) |
+| `id`, `type` | For example `txn_…`, `txn`. All 67 types and their fields are in [`schema.json`](../schema.json) |
 | `v` | Version of the record format |
 | `day` | Local day it belongs to, `YYYY-MM-DD`, or null |
 | `createdAt`, `editedAt` | Milliseconds since 1970, UTC |
@@ -37,7 +38,7 @@ Every record has the same outside:
 | `syncedAt` | Always null in a backup |
 | `data` | The fields of its type |
 
-Money is in whole paise (₹150 is `15000`), weight in grams, length in millimetres, time in minutes unless the name says otherwise. A missing field means "not known", never 0. Pictures are base64 JPEG in records of the type `image`.
+Money is in whole paise (₹150 is `15000`), weight in grams, length in millimetres, time in minutes unless the name says otherwise. A missing field means "not known", never 0. Pictures and PDFs are base64 in records of the type `image`.
 
 ## Versions
 

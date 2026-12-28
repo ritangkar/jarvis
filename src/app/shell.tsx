@@ -5,6 +5,7 @@ import { signal } from '@preact/signals';
 import { Icon, type IconName } from '../design/icon';
 import { Button, ErrorBoundary, IconButton, openForms, Sheet, Snackbar, SyncMark, toast } from '../design/ui';
 import { route, href, go } from './router';
+import { KEYS, MODULES, placeOf, type Module } from './map';
 import { connected, needsSignIn, online, store, sync } from './boot';
 import { LockWarning, SignInParts } from './system';
 import { updateReady, useUpdate } from './update';
@@ -12,10 +13,8 @@ import { logEvent } from '../data/log';
 import { readLocal, writeLocal } from '../auth/local';
 
 export type NavItem = [path: string, label: string, icon: IconName];
+/** The phone's dock: the three areas used all day, and everything else behind one door. */
 export const TABS: NavItem[] = [['', 'Today', 'sun'], ['money', 'Money', 'wallet'], ['body', 'Body', 'heart-pulse'], ['more', 'More', 'layout-grid']];
-/** The letter after G opens the page. */
-export const RAIL: [...NavItem, key: string][] = [['', 'Today', 'sun', 'T'], ['calendar', 'Calendar', 'calendar', 'C'], ['habits', 'Habits', 'repeat', 'H'], ['money', 'Money', 'wallet', 'M'], ['body', 'Body', 'heart-pulse', 'B'], ['mind', 'Mind', 'notebook-pen', 'I'], ['work', 'Work', 'briefcase', 'W'], ['views', 'Views', 'image', 'V'], ['profile', 'Profile', 'user', 'P']];
-export const RAIL_END: [...NavItem, key: string][] = [['search', 'Search', 'search', '/'], ['settings', 'Settings', 'settings', 'S']];
 export interface QuickAction { key: string; label: string; icon: IconName; run: () => void; shown?: boolean }
 /** Filled by the areas that have something to log. */
 export const quick = signal<QuickAction[]>([]);
@@ -23,7 +22,6 @@ export const keysOn = signal(readLocal<boolean>('keys') ?? true);
 export const setKeys = (v: boolean): void => { keysOn.value = v; writeLocal('keys', v); };
 const keyList = signal(false);
 
-const isOn = (path: string, now: string): boolean => (path === '' ? now === '' : now === path || now.startsWith(path + '/'));
 const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform), CMD = mac ? '⌘K' : 'Ctrl K';
 
 /** Add or find: one sheet for everything. It is fetched when first asked for, and soon after the start. */
@@ -33,7 +31,7 @@ let afterG = 0; const inSheet = (): boolean => document.querySelector('dialog[op
 function onKey(e: KeyboardEvent): void {
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') { if (!inSheet()) { e.preventDefault(); openFind(); } return; }
   if (!keysOn.value || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || inSheet() || (e.target as HTMLElement).closest('input,textarea,select,[contenteditable],[role=application]')) return;
-  const k = e.key.toLowerCase(); if (Date.now() - afterG < 1200) { afterG = 0; const to = [...RAIL, ...RAIL_END].find(n => n[3].toLowerCase() === k); if (to) { e.preventDefault(); go(to[0]); return; } }
+  const k = e.key.toLowerCase(); if (Date.now() - afterG < 1200) { afterG = 0; const to = KEYS.find(n => n[0].toLowerCase() === k); if (to) { e.preventDefault(); go(to[1]); return; } }
   if (k === 'g') { afterG = Date.now(); return; } if (e.key === '/') { e.preventDefault(); go('search'); return; } if (e.key === '?') { keyList.value = true; return; }
   const a = quick.value.find(q => q.key.toLowerCase() === k); if (a) { e.preventDefault(); a.run(); }
 }
@@ -42,9 +40,9 @@ export function SyncNow() {
 }
 export const HeadActions = () => <><span class="phone-only"><IconButton label="Search" icon="search" onClick={() => go('search')} /></span></>;
 
-export function Shell({ nav, children }: { nav: { rail: typeof RAIL; end: typeof RAIL_END; tabs: NavItem[] }; children: ComponentChildren }) {
+export function Shell({ children }: { children: ComponentChildren }) {
   const path = route.value.path, [typing, setTyping] = useState(false), [signing, setSigning] = useState(false);
-  const area = nav.tabs.slice(0, -1).some(([p]) => isOn(p, path)) ? path.split('/')[0]! : 'more';
+  const place = placeOf(path), here = place?.module.id ?? '', dock = ['today', 'money', 'body'].includes(here) ? here : 'more';
   useEffect(() => {
     let t = 0; // The dock comes back only after the press that ended the typing: otherwise it slides under the finger and takes the tap.
     const f = (e: FocusEvent): void => { clearTimeout(t); if (e.type === 'focusin' && (e.target as HTMLElement).matches('input,textarea,select') && !(e.target as HTMLElement).closest('dialog')) setTyping(true); else t = window.setTimeout(() => { if (!document.activeElement?.matches('input,textarea,select')) setTyping(false); }, 400); };
@@ -55,19 +53,21 @@ export function Shell({ nav, children }: { nav: { rail: typeof RAIL; end: typeof
   }, []);
   // Safari says nothing when a field that was being typed in is taken away with its page.
   useEffect(() => { if (typing && !document.activeElement?.matches('input,textarea,select')) setTyping(false); });
-  const link = ([p, t, i]: NavItem, on: boolean, key?: string) => <a key={p} href={href(p)} aria-current={on ? 'page' : undefined}><Icon name={i} />{t}{key && keysOn.value && <kbd aria-hidden="true">{key.length === 1 && key !== '/' ? `G ${key}` : key}</kbd>}</a>;
+  const Key = ({ k }: { k: string }) => (keysOn.value ? <kbd aria-hidden="true">{k}</kbd> : null), end: [string, string, IconName, string][] = [['search', 'Search', 'search', '/'], ['settings', 'Settings', 'settings', 'G S']];
+  // Only the area you are in is opened; the others are one line each.
+  const inside = (m: Module) => m.groups.filter(g => !['Overview', m.name].includes(g.name));
   return <div class={`app ${typing ? 'typing' : ''}`}>
     <button type="button" class="skip" onClick={() => document.querySelector<HTMLElement>('main')?.focus()}>Skip to the page</button>
-    <nav class="rail" aria-label="Areas"><b><img src="/jarvis/icon.svg" alt="" width={28} height={28} />Jarvis</b><button type="button" class="find" aria-haspopup="dialog" onClick={openFind}><Icon name="search" />Add or find<kbd aria-hidden="true">{CMD}</kbd></button>{nav.rail.map(n => link([n[0], n[1], n[2]], isOn(n[0], path), n[3]))}<div class="end">{nav.end.map(n => link([n[0], n[1], n[2]], isOn(n[0], path), n[3]))}</div></nav>
+    <nav class="rail" aria-label="Areas"><b><img src="/jarvis/icon.svg" alt="" width={28} height={28} />Jarvis</b><button type="button" class="find" aria-haspopup="dialog" onClick={openFind}><Icon name="search" />Add or find<kbd aria-hidden="true">{CMD}</kbd></button>{MODULES.map(m => <div key={m.id} class={`mod ${here === m.id ? 'open' : ''}`}><a href={href(m.path)} title={m.say} aria-current={path === m.path ? 'page' : here === m.id ? 'true' : undefined}><Icon name={m.icon} />{m.name}<Key k={`G ${m.key}`} /></a>{here === m.id && inside(m).length > 0 && <div class="kids" role="group" aria-label={`In ${m.name}`}>{inside(m).map(g => <a key={g.name} href={href(g.pages[0]![0])} aria-current={place!.group === g ? (path === g.pages[0]![0] ? 'page' : 'true') : undefined}>{g.name}</a>)}</div>}</div>)}<div class="end">{end.map(([p, t, i, k]) => <a key={p} href={href(p)} aria-current={path === p ? 'page' : undefined}><Icon name={i} />{t}<Key k={k} /></a>)}</div></nav>
     <div><main tabIndex={-1}>
       {updateReady.value && <div class="card prompt" role="status"><div class="rowx wrap between"><span>Update ready.</span><Button small kind="main" disabled={openForms.value > 0 || readLocal<boolean>('workout') === true} onClick={useUpdate}>Use it now</Button></div></div>}
       <LockWarning />
       {needsSignIn.value && <div class="card prompt" role="status"><div class="rowx wrap between"><span>You're signed out. What you add stays on this device until you sign in.</span><Button small onClick={() => setSigning(true)}>Sign in</Button></div></div>}
-      <ErrorBoundary resetKey={path} onError={n => logEvent(`screen ${n}`)}>{children}</ErrorBoundary></main></div>
-    <div class="dock"><nav class="tabsbar" aria-label="Main">{nav.tabs.map(n => link(n, n[0] === 'more' ? area === 'more' : isOn(n[0], path)))}</nav>
+      <ErrorBoundary resetKey={path} onError={n => logEvent(`screen ${n}`)}><div class="page">{children}</div></ErrorBoundary></main></div>
+    <div class="dock"><nav class="tabsbar" aria-label="Main">{TABS.map(([p, t, i]) => <a key={p} href={href(p)} aria-current={dock === (p || 'today') ? (path === p ? 'page' : 'true') : undefined}><Icon name={i} />{t}</a>)}</nav>
       <button type="button" class="plus" aria-label="Add or find" aria-haspopup="dialog" aria-expanded={finding.value} onClick={openFind}><Icon name="plus" /></button></div>
     <Snackbar />
     {signing && needsSignIn.value && <Sheet title="Sign in again" onClose={() => setSigning(false)}><SignInParts /></Sheet>}
-    {keyList.value && <Sheet title="Keys" onClose={() => { keyList.value = false; }}><table class="data"><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>{[...quick.value.map(q => [q.label, q.key]), ['Add or find', CMD], ['Search', '/'], ['Open a page', 'G, then its letter'], ['This list', '?']].map(([a, b]) => <tr><td>{a}</td><td><kbd>{b}</kbd></td></tr>)}</tbody></table></Sheet>}
+    {keyList.value && <Sheet title="Keys" onClose={() => { keyList.value = false; }}><table class="data"><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>{[...quick.value.map(q => [q.label, q.key]), ['Add or find', CMD], ['Search', '/'], ...KEYS.map(([k, , n]) => [`Open ${n}`, `G ${k}`]), ['This list', '?']].map(([a, b]) => <tr><td>{a}</td><td><kbd>{b}</kbd></td></tr>)}</tbody></table></Sheet>}
   </div>;
 }

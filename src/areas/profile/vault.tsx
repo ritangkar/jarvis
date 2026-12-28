@@ -1,0 +1,52 @@
+// The document vault (V3-12): one kind of record for every paper. Tax and medical pages show parts of it.
+import { useState } from 'preact/hooks';
+import { Button, Card, Empty, Item, Remind, TextField } from '../../design/ui';
+import { Icon } from '../../design/icon';
+import type { IconName } from '../../design/icon';
+import type { DocumentData } from '../../data/schema.gen';
+import type { Rec } from '../../data/db';
+import { store, today } from '../../app/boot';
+import { href } from '../../app/router';
+import { dateYear, plural } from '../../rules/format';
+import { expiryStep } from '../../rules/mind';
+import { save } from '../shared/data';
+import { openCrud, type FieldDef } from '../shared/crud';
+import { LinkList } from '../shared/form';
+import { AboutList, dropAct, Facts, FileRows, openBulk, OwnList, setPrefs } from '../shared/parts';
+import { settings } from '../shared/settings';
+import { sayExpiry } from './index';
+
+const FIRST: [string, string, IconName][] = [['identity', 'Identity', 'id-card'], ['travel', 'Travel', 'plane'], ['vehicle', 'Vehicle', 'car'], ['insurance', 'Insurance', 'umbrella'], ['home', 'Home and property', 'house'], ['finance', 'Finance', 'landmark'], ['tax', 'Tax', 'percent'], ['medical', 'Medical', 'stethoscope'], ['education', 'Education', 'graduation-cap'], ['employment', 'Employment', 'briefcase'], ['contract', 'Contracts', 'pen-line'], ['invoice', 'Invoices', 'receipt-indian-rupee'], ['other', 'Other', 'file-text']];
+export const docKinds = (): [string, string][] => [...FIRST.map(([k, n]): [string, string] => [k, n]), ...(settings().prefs?.docKinds ?? []).map((k): [string, string] => [k, k])];
+export const kindName = (k: string): string => FIRST.find(x => x[0] === k)?.[1] ?? k.replace(/^./, c => c.toUpperCase());
+export const kindIcon = (k: string): IconName => FIRST.find(x => x[0] === k)?.[2] ?? 'file-text';
+export const TAX_TYPES = ['Salary slip', 'Form 16', 'Tax return', 'Tax payment receipt', 'Investment proof', 'Insurance premium', 'Interest certificate', 'Loan statement'];
+export const MED_TYPES = ['Prescription', 'Laboratory report', 'Scan', 'Doctor\'s note', 'Discharge summary', 'Vaccination record'];
+/** The Indian financial year, April to March. */
+export const fyOf = (day: string): string => { const y = +day.slice(0, 4) - (+day.slice(5, 7) < 4 ? 1 : 0); return `${y}-${String((y + 1) % 100).padStart(2, '0')}`; };
+export const years = (): [string, string][] => { const y = +fyOf(today.value).slice(0, 4), own = store.all('document').flatMap(d => d.data.fy ?? []); return [...new Set([...Array.from({ length: 8 }, (_, i) => fyOf(`${y + 1 - i}-05-01`)), ...own])].sort().reverse().map(f => [f, f]); };
+export function openDocument(id?: string, initial: Partial<DocumentData> = {}): void {
+  const tax = (v: Record<string, unknown>): boolean => v.kind === 'tax' || v.kind === 'finance', about = Boolean(Object.keys(initial).length);
+  const fields: FieldDef[] = [{ key: 'name', label: 'Name', need: 'Type a name.', placeholder: 'Passport', suggest: () => (initial.kind === 'tax' ? TAX_TYPES : initial.kind === 'medical' ? MED_TYPES : []) }, { key: 'kind', label: 'Kind', kind: 'select', options: () => docKinds() }, { key: 'fy', label: 'Financial year', kind: 'select', none: 'None', options: () => years(), show: tax }, { key: 'issued', label: 'Date of the document', kind: 'date' }, { key: 'expiry', label: 'Expires on', kind: 'date' }, { key: 'files', label: 'Small copies', kind: 'files' }, { key: 'links', label: 'Where it is', kind: 'links' },
+    { key: 'issuer', label: 'Issued by', more: true }, { key: 'refNo', label: 'Reference', more: true, hint: 'A policy or certificate number, if you need it. No ID, card or account numbers.' }, { key: 'remindDays', label: 'Remind me this many days before', kind: 'number', min: 1, max: 365, more: true, hint: 'Otherwise from 90 days before' }, { key: 'about', label: 'Belongs to', kind: 'about', more: true }, { key: 'tags', label: 'Tags', kind: 'tags', more: true, suggest: () => [...new Set(store.all('document').flatMap(d => d.data.tags ?? []))] }, { key: 'notes', label: 'Notes', kind: 'area' }, { key: 'archived', label: 'Put away', kind: 'switch', hint: 'Kept, but no longer listed or reminded of', more: true }];
+  openCrud({ type: 'document', id, title: id ? 'Edit document' : 'New document', own: 'document', draft: !about, initial: { kind: 'identity', ...initial }, note: <Remind>Don't enter ID numbers. The name, the date and a link are enough.</Remind>, fields, check: v => (v.issued && v.expiry && String(v.expiry) < String(v.issued) ? 'It can\'t expire before its own date.' : /^\D*(\d\D*){12,}$/.test(String(v.refNo ?? '')) ? 'That looks like an ID or account number. Leave it out.' : null) });
+}
+type Doc = Rec<'document'>;
+export function DocCard({ d }: { d: Doc }) {
+  const t = today.value, soon = !d.data.archived && expiryStep(d.data.expiry, t);
+  return <Card title={<a class="plainlink" href={href(`profile/documents/${d.id}`)}>{d.data.name}</a>} aside={kindName(d.data.kind)}>{(d.data.expiry || !d.data.issued) && <p class={soon ? 'strong' : 'muted'}>{soon && <Icon name="triangle-alert" small cls="inl" />} {sayExpiry(d.data.expiry, t)}</p>}{d.data.issued && <p class="small muted">From {dateYear(d.data.issued)}{d.data.fy ? `, year ${d.data.fy}` : ''}</p>}<LinkList links={d.data.links} />{d.data.files?.length ? <p class="small muted"><Icon name="paperclip" small cls="inl" /> {plural(d.data.files.length, 'copy', 'copies')} kept</p> : null}{d.data.notes && <p class="small prewrap">{d.data.notes}</p>}<div class="actions foot"><Button small icon="pen-line" onClick={() => openDocument(d.id)}>Edit</Button></div></Card>;
+}
+export function DocPage({ d }: { d: Doc }) {
+  const x = d.data; return <div class="cols even"><Card title="About it"><Facts list={[['Kind', kindName(x.kind)], ['Financial year', x.fy], ['Date', x.issued && dateYear(x.issued)], ['Expiry', x.expiry && sayExpiry(x.expiry, today.value)], ['Issued by', x.issuer], ['Reference', x.refNo], ['Tags', x.tags?.map(t => `#${t}`).join(' ')]]} /><OwnList on="document" extra={x.extra} />{x.notes && <p class="prewrap small">{x.notes}</p>}<div class="actions foot"><Button icon="pen-line" onClick={() => openDocument(d.id)}>Edit</Button><a class="btn" href={href(`history/${d.id}`)}>Earlier versions</a></div></Card>
+    <Card title="Where it is">{x.files?.length || x.links?.length ? <><FileRows ids={x.files} /><LinkList links={x.links} /></> : <Empty>No copy and no link yet.</Empty>}</Card>{x.about?.length ? <Card title="Belongs to"><AboutList refs={x.about} /></Card> : null}</div>;
+}
+export const docRows = (l: Doc[]) => () => l.map(d => ({ id: d.id, title: d.data.name, detail: [kindName(d.data.kind), d.data.fy, d.data.issued && dateYear(d.data.issued)].filter(Boolean).join(' · ') }));
+export const bulkDocs = (l: Doc[]): void => openBulk('Change several documents', docRows(l), [{ label: 'Kind', ask: docKinds(), ops: (id, kind) => ({ edit: id, change: ((x: DocumentData) => ({ ...x, kind })) as never }) }, { label: 'Add a tag', ask: 'text', askLabel: 'Tag', ops: (id, t) => ({ edit: id, change: ((x: DocumentData) => ({ ...x, tags: [...new Set([...(x.tags ?? []), t])] })) as never }) }, { label: 'Put away', ops: id => ({ edit: id, change: ((x: DocumentData) => ({ ...x, archived: true })) as never }) }, dropAct]);
+export function VaultList({ all }: { all: Doc[] }) {
+  const t = today.value, [kind, setKind] = useState(''), [q, setQ] = useState(''), [away, setAway] = useState(false), words = q.toLowerCase().split(/\s+/).filter(Boolean), base = all.filter(d => Boolean(d.data.archived) === away), l = base.filter(d => (!kind || d.data.kind === kind) && words.every(w => `${d.data.name} ${d.data.issuer ?? ''} ${d.data.notes ?? ''} ${d.data.tags?.join(' ') ?? ''} ${d.data.fy ?? ''}`.toLowerCase().includes(w))), kinds = docKinds().filter(([k]) => base.some(d => d.data.kind === k)), soon = l.filter(d => !away && expiryStep(d.data.expiry, t)), rest = l.filter(d => !soon.includes(d)), [name, setName] = useState('');
+  return <div class="stack"><div class="rowx wrap"><Button kind="main" icon="plus" onClick={() => openDocument()}>Add a document</Button>{all.length > 1 && <Button onClick={() => bulkDocs(l)}>Choose several</Button>}</div>{all.length > 3 && <TextField label="Search documents" value={q} onValue={setQ} />}
+    {kinds.length > 1 && <div class="chips" role="group" aria-label="Kind">{[['', 'All'] as [string, string], ...kinds].map(([k, n]) => <button type="button" key={k} class="chip" aria-pressed={kind === k} onClick={() => setKind(k)}>{n}</button>)}</div>}
+    {soon.length > 0 && <section class="cols even" aria-label="Needs a look">{soon.map(d => <DocCard key={d.id} d={d} />)}</section>}{rest.length > 0 && <section class="cols even" aria-label="Documents">{rest.slice(0, 60).map(d => <DocCard key={d.id} d={d} />)}</section>}{!l.length && all.length > 0 && <Empty>No document matches.</Empty>}{!all.length && <Empty>Passport, licence, insurance. A card appears on your home screen from 90 days before one expires.</Empty>}
+    <details class="more"><summary class="link">Kinds of documents<Icon name="chevron-down" small /></summary><div class="stack"><div class="chips">{(settings().prefs?.docKinds ?? []).map(k => <button type="button" class="chip" key={k} aria-label={`Remove the kind ${k}`} onClick={() => void save(setPrefs(p => ({ ...p, docKinds: (p.docKinds ?? []).filter(x => x !== k) })), `${k} removed. Its documents stay.`)}>{k}<Icon name="x" small /></button>)}</div><form class="rowx" onSubmit={e => { e.preventDefault(); const n = name.trim(); if (!n || docKinds().some(([, x]) => x.toLowerCase() === n.toLowerCase())) return; void save(setPrefs(p => ({ ...p, docKinds: [...(p.docKinds ?? []), n] })), `${n} added.`); setName(''); }}><input class="in grow" aria-label="New kind" placeholder="Warranty cards" value={name} maxLength={40} onInput={e => setName(e.currentTarget.value)} /><Button type="submit">Add</Button></form>{all.some(d => d.data.archived) || away ? <div><button type="button" class="chip" aria-pressed={away} onClick={() => setAway(!away)}>Show what was put away</button></div> : null}</div></details></div>;
+}
+export const DocRow = ({ d }: { d: Doc }) => <Item href={href(`profile/documents/${d.id}`)} icon={kindIcon(d.data.kind)} title={d.data.name} detail={[d.data.issued && dateYear(d.data.issued), d.data.expiry && sayExpiry(d.data.expiry, today.value), d.data.issuer].filter(Boolean).join(' · ') || kindName(d.data.kind)} />;

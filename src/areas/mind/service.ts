@@ -16,7 +16,7 @@ import { planData } from '../day/service';
 import { sessions } from '../body/service';
 import { hrefOf } from '../shared/names';
 
-export const MIND_TYPES: RecType[] = ['goal', 'note', 'review', 'settings', 'day', 'mealDay', 'task', 'taskSeries', 'appointment', 'habit', 'savingsGoal', 'allocation', 'txn', 'account', 'incomePlan', 'bill', 'debt', 'session', 'balanceCheck', 'project', 'contact', 'visit', 'achievement', 'importantDate', 'category', 'workTarget'];
+export const MIND_TYPES: RecType[] = ['goal', 'note', 'review', 'settings', 'day', 'mealDay', 'task', 'taskSeries', 'appointment', 'habit', 'savingsGoal', 'allocation', 'txn', 'account', 'incomePlan', 'bill', 'debt', 'session', 'balanceCheck', 'project', 'contact', 'visit', 'achievement', 'importantDate', 'category', 'workTarget', 'moment'];
 export type Goal = Rec<'goal'>;
 export const goals = (): Goal[] => store.all('goal').sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0) || a.createdAt - b.createdAt);
 export function logs(): GoalLogs {

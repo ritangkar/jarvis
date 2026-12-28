@@ -41,6 +41,12 @@ export function readLines(rows: string[][], head: number, c: Columns, account: s
   });
   return { lines, odd };
 }
+/** Entries of this account in the days the file covers that no line of the file explains. Each line can stand for one entry only. */
+export function unmatched(lines: Line[], mine: Entry[], account: string, from: string, to: string): { only: Entry[]; matched: number } {
+  const left = lines.map(l => ({ day: l.day, amount: l.amount, out: l.out, id: importId(l), used: false })), inside = mine.filter(e => e.date >= from && e.date <= to && (e.from === account || e.to === account) && !['adjustment', 'emiBill'].includes(e.kind)).sort((a, b) => a.date.localeCompare(b.date)), only: Entry[] = []; let matched = 0;
+  for (const e of inside) { const l = left.find(x => x.id === e.id && !x.used) ?? left.find(x => !x.used && x.amount === e.amount && x.out === (e.from === account) && Math.abs(diffDays(x.day, e.date)) <= 3); if (l) { l.used = true; matched++; } else only.push(e); }
+  return { only, matched };
+}
 export const importId = (l: Line): string => `txn_csv_${l.key}`;
 export type State = 'new' | 'here' | 'likely' | 'early' | 'future';
 /** here: this very line was brought in before. likely: something with the same amount is logged within 3 days on that account. Each entry can explain only one line. */

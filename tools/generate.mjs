@@ -43,8 +43,9 @@ const EXTRA = {
   bill: 'd.amount is int && d.amount >= 0',
   savingsGoal: 'd.target is int && d.target > 0',
   debt: 'd.original is int && d.opening is int && d.opening >= 0',
+  purchase: 'd.amount is int && d.amount > 0',
 };
-const AREAS = ['Day', 'Habits', 'Body', 'Money', 'Mind', 'Work', 'Profile', 'Views', 'System'];
+const AREAS = ['Day', 'Habits', 'Body', 'Money', 'Mind', 'Work', 'Profile', 'Views', 'System', 'Household', 'Travel', 'Learning', 'Insights'];
 export function makeRules() {
   const inArea = a => types.filter(([, d]) => d.area === a);
   const fn = a => `    function fields${a}(t, d) {\n      return ${inArea(a).map(([t, d]) =>

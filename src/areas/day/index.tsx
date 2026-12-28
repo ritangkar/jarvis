@@ -4,10 +4,12 @@ import { useTypes } from '../shared/data';
 import { openRecord } from './editor';
 import { PLAN_TYPES } from './service';
 import { useState } from 'preact/hooks';
-export { Home, DayPage } from './home';
+export { Home } from './today';
+export { DayPage } from './home';
 export { Calendar, Backlog } from './calendar';
 export { Lists } from './lists';
 export { Dump } from './dump';
+export { FocusPage } from './focus';
 export { Habits } from '../habits/index';
 export { setUpQuick } from './quick';
 const Open = (kind: 'task' | 'appointment') => ({ parts }: { parts: string[] }) => {

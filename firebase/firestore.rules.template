@@ -13,11 +13,11 @@ service cloud.firestore {
     function has(d, required, allowed) { return d.keys().hasAll(required) && d.keys().hasOnly(allowed); }
 
     function fieldsDay(t, d) {
-      return (t == 'task' && has(d, ['title'], ['title','date','time','part','duration','area','priority','top','notes','links','steps','status','doneAt','goalId','sourceRef']))
-        || (t == 'taskSeries' && has(d, ['title','rule','start'], ['title','rule','start','end','time','part','duration','area','priority','notes','links','steps','goalId','exceptions']))
-        || (t == 'appointment' && has(d, ['title','date','time'], ['title','date','time','duration','place','notes','links','sourceRef']))
-        || (t == 'list' && has(d, ['name'], ['name','items','order','archived']))
-        || (t == 'day' && has(d, [], ['sleep','mood','energy','weightG','steps','water','habits','meds','journal','planned','top','allowance','prompts','opened']));
+      return (t == 'task' && has(d, ['title'], ['title','date','time','part','duration','area','priority','top','notes','links','steps','status','doneAt','goalId','sourceRef','projectId','milestoneId','tripId','contactId','itemId','needs','stage','spent','who','moved','chore']))
+        || (t == 'taskSeries' && has(d, ['title','rule','start'], ['title','rule','start','end','time','part','duration','area','priority','notes','links','steps','goalId','exceptions','projectId','contactId','itemId','who','chore']))
+        || (t == 'appointment' && has(d, ['title','date','time'], ['title','date','time','duration','place','notes','links','sourceRef','contactId','tripId','projectId','kind','questions']))
+        || (t == 'list' && has(d, ['name'], ['name','items','order','archived','tripId','kind']))
+        || (t == 'day' && has(d, [], ['sleep','mood','energy','weightG','steps','water','habits','meds','journal','planned','top','allowance','prompts','opened','stress','recovery','wins','challenges','lesson','rank']));
     }
     function fieldsHabits(t, d) {
       return (t == 'habit' && has(d, ['name','area','cadence','target','start'], ['name','icon','area','cadence','target','start','pauses','archived','order','goalId']));
@@ -29,70 +29,96 @@ service cloud.firestore {
         || (t == 'foodTarget' && has(d, ['from'], ['from','kcal','protein','carbs','fat','waterMl']))
         || (t == 'exercise' && has(d, ['name','kind'], ['name','aliases','kind','muscles','unit','baseId','hidden','notes']))
         || (t == 'routine' && has(d, ['name','items'], ['name','items','notes','order','archived']))
-        || (t == 'session' && has(d, ['name','items'], ['routineId','name','items','startedAt','endedAt','notes']))
+        || (t == 'session' && has(d, ['name','items'], ['routineId','name','items','startedAt','endedAt','notes','effort']))
         || (t == 'measurement' && has(d, ['kind','value','unit'], ['kind','value','unit','time']))
         || (t == 'reading' && has(d, ['kind','values','unit'], ['kind','values','unit','time','notes']))
-        || (t == 'medicine' && has(d, ['name','kind'], ['name','kind','doseText','schedule','start','end','tick','notes']))
+        || (t == 'medicine' && has(d, ['name','kind'], ['name','kind','doseText','schedule','start','end','tick','notes','doctor','contactId','visitId','instructions','times','refillOn','left','perDay','paused']))
         || (t == 'allergy' && has(d, ['name'], ['name','reaction','notes']))
-        || (t == 'visit' && has(d, ['reason'], ['doctor','reason','notes','followUp','links','contactId','appointmentId']))
-        || (t == 'testResult' && has(d, ['name','value'], ['name','value','unit','labRange','visitId','links','notes']));
+        || (t == 'visit' && has(d, ['reason'], ['doctor','reason','notes','followUp','links','contactId','appointmentId','questions']))
+        || (t == 'testResult' && has(d, ['name','value'], ['name','value','unit','labRange','visitId','links','notes']))
+        || (t == 'symptom' && has(d, ['name','kind','start'], ['name','kind','bodyArea','start','end','severity','triggers','notes','appointmentId','links','log']));
     }
     function fieldsMoney(t, d) {
       return (t == 'account' && has(d, ['name','type','everyday','opening','openingDate'], ['name','type','everyday','opening','openingDate','isDefault','statementDay','dueDay','order','archived']) && d.opening is int && d.everyday is bool)
-        || (t == 'txn' && has(d, ['kind','amount'], ['kind','amount','from','to','category','note','shared','links','billId','billDue','debtId','principal','interest','assetId','goalId','refundOf','emiPlan','settles','checkId']) && d.amount is int && (d.kind == 'adjustment' || d.amount > 0))
+        || (t == 'txn' && has(d, ['kind','amount'], ['kind','amount','from','to','category','note','shared','links','billId','billDue','debtId','principal','interest','assetId','goalId','refundOf','emiPlan','settles','checkId','projectId','tripId','itemId','fx']) && d.amount is int && (d.kind == 'adjustment' || d.amount > 0))
         || (t == 'category' && has(d, ['name'], ['name','parent','icon','color','keywords','order','archived']))
         || (t == 'budget' && has(d, ['category','month','limit'], ['category','month','limit','onlyMonth']) && d.limit is int && d.limit >= 0)
-        || (t == 'bill' && has(d, ['name','amount','rule','start'], ['name','amount','rule','start','end','account','category','variable','subscription','notes','archived']) && d.amount is int && d.amount >= 0)
+        || (t == 'bill' && has(d, ['name','amount','rule','start'], ['name','amount','rule','start','end','account','category','variable','subscription','notes','archived','kind','home','itemId']) && d.amount is int && d.amount >= 0)
         || (t == 'incomePlan' && has(d, ['name','dayOfMonth','start'], ['name','dayOfMonth','amount','account','start','end','satisfied','nextOverride']))
         || (t == 'savingsGoal' && has(d, ['name','target'], ['name','target','date','planned','icon','status']) && d.target is int && d.target > 0)
         || (t == 'allocation' && has(d, ['goalId','amount','kind'], ['goalId','amount','kind','account','txnId','note']) && d.amount is int && d.amount > 0)
         || (t == 'debt' && has(d, ['name','kind','original','opening','openingDate'], ['name','kind','original','opening','openingDate','monthly','rateBp','start','dueDay','account','card','instalments','instalmentsLeft','status','notes']) && d.original is int && d.opening is int && d.opening >= 0)
         || (t == 'asset' && has(d, ['name','kind'], ['name','kind','notes','archived']))
         || (t == 'valuation' && has(d, ['assetId','value'], ['assetId','value','invested']) && d.value is int)
-        || (t == 'balanceCheck' && has(d, ['entries'], ['entries']));
+        || (t == 'balanceCheck' && has(d, ['entries'], ['entries']))
+        || (t == 'scenario' && has(d, ['name'], ['name','with','notes']))
+        || (t == 'purchase' && has(d, ['name','amount'], ['name','amount','date','category','notes','goalId','status','txnId']) && d.amount is int && d.amount > 0);
     }
     function fieldsMind(t, d) {
       return (t == 'goal' && has(d, ['title','area','status','method'], ['title','area','targetDate','status','method','metric','milestones','notes','links','order']))
-        || (t == 'note' && has(d, ['text','kind'], ['title','text','kind','tags','links','person','followUps','archived']))
-        || (t == 'review' && has(d, ['period','start'], ['period','start','figures','thoughts','letter']));
+        || (t == 'note' && has(d, ['text','kind'], ['title','text','kind','tags','links','person','followUps','archived','category','source','pinned']))
+        || (t == 'review' && has(d, ['period','start'], ['period','start','figures','thoughts','letter']))
+        || (t == 'moment' && has(d, ['title','kind'], ['title','kind','text','sourceRef','links']));
     }
     function fieldsWork(t, d) {
       return (t == 'reviewPeriod' && has(d, ['name','start','end'], ['name','start','end']))
         || (t == 'workTarget' && has(d, ['title'], ['title','periodId','measure','targetValue','currentValue','milestones','status','notes']))
         || (t == 'achievement' && has(d, ['title'], ['title','situation','action','result','targetId','projectId','skills','links']))
-        || (t == 'project' && has(d, ['title','kind','status'], ['title','kind','status','summary','role','start','end','skills','links','results']))
+        || (t == 'project' && has(d, ['title','kind','status'], ['title','kind','status','summary','role','start','end','skills','links','results','objective','deadline','budget','goalId','milestones','itemId','tripId','extra','archived']))
         || (t == 'careerEntry' && has(d, ['role','organisation','start'], ['role','organisation','start','end','summary']))
-        || (t == 'skill' && has(d, ['name'], ['name','level','evidence','notes']))
-        || (t == 'learning' && has(d, ['kind','name'], ['kind','name','provider','status','completed','expiry','links','skills']))
+        || (t == 'skill' && has(d, ['name'], ['name','level','evidence','notes','kind','target','levels']))
+        || (t == 'learning' && has(d, ['kind','name'], ['kind','name','provider','status','completed','expiry','links','skills','pathId']))
         || (t == 'careerPlan' && has(d, ['role','status'], ['role','why','status','requirements','steps']));
     }
     function fieldsProfile(t, d) {
-      return (t == 'contact' && has(d, ['name'], ['name','relationship','phone','email','emergency','notes']))
+      return (t == 'contact' && has(d, ['name'], ['name','relationship','phone','email','emergency','notes','group','likes','gifts','everyDays','nextTalk','talks']))
         || (t == 'importantDate' && has(d, ['name','monthDay'], ['name','monthDay','year','kind','contactId','promptDays','notes']))
-        || (t == 'document' && has(d, ['name','kind'], ['name','kind','expiry','links','notes']))
+        || (t == 'document' && has(d, ['name','kind'], ['name','kind','expiry','links','notes','issued','issuer','refNo','fy','tags','about','files','remindDays','extra','archived']))
         || (t == 'emergency' && has(d, [], ['bloodGroup','facts']));
     }
     function fieldsViews(t, d) {
       return (t == 'board' && has(d, ['year'], ['year','title','items']))
-        || (t == 'image' && has(d, ['mime','b64','w','h'], ['mime','b64','w','h','driveLink']) && d.b64.size() <= 280000);
+        || (t == 'image' && has(d, ['mime','b64','w','h'], ['mime','b64','w','h','driveLink','name','docId']) && d.b64.size() <= 280000);
     }
     function fieldsSystem(t, d) {
       return (t == 'capability' && has(d, ['name','status'], ['name','status','version','checkedAt','checkedBy','userOk','evidence','history']) && d.status in ['proposed','planned','implemented','tested','deployed','verified_operational','failed','retired'])
         || (t == 'handoff' && has(d, ['kind','title','prompt','included','status'], ['kind','projectId','title','goal','prompt','included','status']))
         || (t == 'importReport' && has(d, ['handoffId','reportId','contentHash','report','decisions'], ['handoffId','reportId','contentHash','report','decisions','appliedOps','undone']))
-        || (t == 'settings' && has(d, [], ['glassMl','areas','ampm','weekLetter','micNoticeSeen','workNoticeSeen','theme','prompts','topGoalId','favouriteFoods','recentFoods','setupDone']))
+        || (t == 'settings' && has(d, [], ['glassMl','areas','ampm','weekLetter','micNoticeSeen','workNoticeSeen','theme','prompts','topGoalId','favouriteFoods','recentFoods','setupDone','prefs']))
         || (t == 'backupLog' && has(d, ['formatVersion','records'], ['formatVersion','records','fileName']));
+    }
+    function fieldsHousehold(t, d) {
+      return (t == 'item' && has(d, ['name'], ['name','kind','brand','bought','price','serial','room','seller','warrantyFrom','warrantyTo','insurer','insuredTo','owner','big','estimate','estimateOn','assetId','txnId','notes','links','files','extra','archived']))
+        || (t == 'upkeep' && has(d, ['name','kind','every','unit','start'], ['name','kind','itemId','every','unit','start','provider','contactId','notes','links','archived','log']))
+        || (t == 'stock' && has(d, ['name','qty'], ['name','kind','qty','unit','min','expiry','place','notes','uses']));
+    }
+    function fieldsTravel(t, d) {
+      return (t == 'trip' && has(d, ['name','start','end','status'], ['name','place','start','end','people','budget','status','notes','highlights','weather','currency','rate','imageId','links','archived']))
+        || (t == 'tripItem' && has(d, ['tripId','kind','title'], ['tripId','kind','title','date','time','endDate','endTime','place','toPlace','provider','ref','amount','fx','status','cancel','notes','links','files','txnId','order']));
+    }
+    function fieldsLearning(t, d) {
+      return (t == 'book' && has(d, ['title','kind','status'], ['title','author','kind','status','pages','page','start','finished','rating','notes','highlights','takeaways','links','tags','pathId']))
+        || (t == 'path' && has(d, ['name','status'], ['name','objective','criteria','status','modules','goalId','skillId','targetDate','links','notes']))
+        || (t == 'card' && has(d, ['front','kind'], ['front','back','hint','kind','deck','grade','noteId','pathId','due','gap','ease','reps','lapses','log','paused','notes']));
+    }
+    function fieldsInsights(t, d) {
+      return (t == 'rule' && has(d, ['template','on'], ['template','name','on','act','with']))
+        || (t == 'finding' && has(d, ['rule','title','state','at'], ['rule','title','detail','calc','period','why','refs','state','at']));
     }
     function dataOk(t, d) {
       return d is map && ((t in ['task','taskSeries','appointment','list','day'] && fieldsDay(t, d))
         || (t in ['habit'] && fieldsHabits(t, d))
-        || (t in ['mealDay','food','recipe','foodTarget','exercise','routine','session','measurement','reading','medicine','allergy','visit','testResult'] && fieldsBody(t, d))
-        || (t in ['account','txn','category','budget','bill','incomePlan','savingsGoal','allocation','debt','asset','valuation','balanceCheck'] && fieldsMoney(t, d))
-        || (t in ['goal','note','review'] && fieldsMind(t, d))
+        || (t in ['mealDay','food','recipe','foodTarget','exercise','routine','session','measurement','reading','medicine','allergy','visit','testResult','symptom'] && fieldsBody(t, d))
+        || (t in ['account','txn','category','budget','bill','incomePlan','savingsGoal','allocation','debt','asset','valuation','balanceCheck','scenario','purchase'] && fieldsMoney(t, d))
+        || (t in ['goal','note','review','moment'] && fieldsMind(t, d))
         || (t in ['reviewPeriod','workTarget','achievement','project','careerEntry','skill','learning','careerPlan'] && fieldsWork(t, d))
         || (t in ['contact','importantDate','document','emergency'] && fieldsProfile(t, d))
         || (t in ['board','image'] && fieldsViews(t, d))
-        || (t in ['capability','handoff','importReport','settings','backupLog'] && fieldsSystem(t, d)));
+        || (t in ['capability','handoff','importReport','settings','backupLog'] && fieldsSystem(t, d))
+        || (t in ['item','upkeep','stock'] && fieldsHousehold(t, d))
+        || (t in ['trip','tripItem'] && fieldsTravel(t, d))
+        || (t in ['book','path','card'] && fieldsLearning(t, d))
+        || (t in ['rule','finding'] && fieldsInsights(t, d)));
     }
     // The envelope is the same for every record.
     function envelopeOk(n, id) {
@@ -134,7 +160,7 @@ service cloud.firestore {
         allow create: if isOwner(uid)
           && request.resource.data.keys().hasOnly(['opId','recId','type','editedAt','editedBy','syncedAt','reason','before'])
           && request.resource.data.opId == opId && shortText(request.resource.data.recId, 80)
-          && request.resource.data.type in ['task','taskSeries','appointment','list','habit','day','mealDay','account','txn','category','budget','bill','incomePlan','savingsGoal','allocation','debt','asset','valuation','balanceCheck','food','recipe','foodTarget','exercise','routine','session','measurement','reading','medicine','allergy','visit','testResult','goal','note','review','reviewPeriod','workTarget','achievement','project','careerEntry','skill','learning','careerPlan','contact','importantDate','document','emergency','board','image','capability','handoff','importReport','settings','backupLog']
+          && request.resource.data.type in ['task','taskSeries','appointment','list','habit','day','mealDay','account','txn','category','budget','bill','incomePlan','savingsGoal','allocation','debt','asset','valuation','balanceCheck','food','recipe','foodTarget','exercise','routine','session','measurement','reading','medicine','allergy','visit','testResult','goal','note','review','reviewPeriod','workTarget','achievement','project','careerEntry','skill','learning','careerPlan','contact','importantDate','document','emergency','board','image','capability','handoff','importReport','settings','backupLog','item','upkeep','stock','trip','tripItem','book','path','card','moment','rule','finding','scenario','purchase','symptom']
           && request.resource.data.editedAt is int && request.resource.data.syncedAt == request.time
           && request.resource.data.reason in ['edit','conflict','delete','restore','import','undo']
           && (request.resource.data.before == null || request.resource.data.before is map);

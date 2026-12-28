@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Version 1.1.0 was released on 28 December 2026 (`main` at 2adda8c). Version 1.0.0 came earlier that day (4343194). **Next action:** see the end of this page.
+**Now:** Version 2.0.0 was released on 28 December 2026 (`main` at f0566be). Version 1.1.0 came before it (2adda8c). Version 1.0.0 came earlier that day (4343194). **Next action:** see the end of this page.
 
 | Part | State |
 |---|---|
@@ -26,11 +26,39 @@ None known.
 - Added by the owner: ADD-01 to ADD-05 (see B-35).
 - The security rules did not change.
 
-## Version 2.0.0 (on `build`, not released)
+## Version 2.0.0 (released)
 
 New design on every screen, the day strip, Add or find, evening card, opening, sheets that swipe, icon and preview image. Security rules and stored data did not change.
 
+## Version 3.0.0 (on `build`, waiting for the owner)
+
+Asked for on 28 December 2026. 59 parts, listed with their tests in `docs/v3/features.json` and `docs/completion-report.json`. The assessment made before building is `docs/v3/ASSESSMENT.md`.
+
+| Part | State |
+|---|---|
+| Foundations: 14 record types, new fields, rules, shared parts | Done |
+| Insights, focus, timeline, rules | Done |
+| Money: calendar, runway, projections, comparison, tax papers, things of value, commitments, what if, currencies | Done |
+| Health: medicines, papers, timeline, check-ups, trends, progress, recovery, symptoms, visit page | Done |
+| Household and travel | Done |
+| Learning, people, projects | Done |
+| Vault, reviews, earlier years | Done |
+| Search, quality, changes, own fields, several at once, backup in parts, system | Done |
+
+## Version 4.0.0 (on `build`, goes live together with 3.0.0)
+
+Redesign asked for on 28 December 2026. What was wrong: `docs/v4/AUDIT.md`. Rules: `docs/v4/DESIGN.md`.
+
+| Part | State |
+|---|---|
+| Colours, tokens, required fields, dates, charts, reminders | Done |
+| Seven areas, sections, All areas, the + by area | Done |
+| Today | Done |
+| Money, Body, Mind, Work, Life, Insights, Settings | Done |
+| Phone 320 to 390 px, landscape, tablet, laptop, wide screen | Checked in a browser, not on a real phone |
+
 ## Next action
 
-1. Show the owner the real screens. With their go-ahead: merge `build` into `main`, wait for the workflow, then `node tools/report.mjs --released <commit>`.
-2. The owner tries it on the iPhone, Android and laptop; fix what they find.
+1. The owner publishes the new security rules (`firebase/firestore.rules.template` with their own user ID). They accept everything the old ones did, so version 2.0.0 keeps working.
+2. `node tools/rules-first.mjs --published`, commit, push to `build`.
+3. Merge to `main`, check the live version, `node tools/report.mjs --released <commit>`.

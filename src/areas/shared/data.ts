@@ -9,9 +9,10 @@ export { store, today };
 
 /** Loads these types once. true when they are in memory. */
 export function useTypes(types: RecType[]): boolean {
-  const [ok, set] = useState(() => store.isLoaded(types));
-  useEffect(() => { let on = true; if (!store.isLoaded(types)) void store.load(types).then(() => on && set(true)); else set(true); return () => { on = false; }; }, [types.join()]);
-  return ok || store.isLoaded(types);
+  // A page can ask for more kinds when its address changes, so the answer is looked up each time and never remembered.
+  const [, again] = useState(0);
+  useEffect(() => { let on = true; if (!store.isLoaded(types)) void store.load(types).then(() => on && again(n => n + 1)); return () => { on = false; }; }, [types.join()]);
+  return store.isLoaded(types);
 }
 /** The first sync of this start is over, or can't happen. Questions that another device may have answered wait for it. */
 export const settled = (): boolean => { void connected.value; return !online.value || Boolean(sync?.lastDone.value) || ['refused', 'quota', 'other', 'update', 'deleting', 'gone'].includes(sync?.phase.value ?? ''); };

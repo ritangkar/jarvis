@@ -9,7 +9,7 @@ import { dayOf, editDay } from '../shared/day';
 import { save } from '../shared/data';
 import { dateMid } from '../../rules/format';
 
-export const PLAN_TYPES: RecType[] = ['task', 'taskSeries', 'appointment', 'day', 'habit', 'settings', 'bill', 'txn', 'debt', 'account', 'incomePlan', 'savingsGoal', 'allocation', 'category', 'balanceCheck', 'mealDay', 'foodTarget', 'medicine', 'food', 'recipe', 'goal', 'session', 'importantDate', 'document', 'learning', 'visit', 'contact', 'review', 'backupLog'];
+export const PLAN_TYPES: RecType[] = ['task', 'taskSeries', 'appointment', 'day', 'habit', 'settings', 'bill', 'txn', 'debt', 'account', 'incomePlan', 'savingsGoal', 'allocation', 'category', 'balanceCheck', 'mealDay', 'foodTarget', 'medicine', 'food', 'recipe', 'goal', 'session', 'importantDate', 'document', 'learning', 'visit', 'contact', 'review', 'backupLog', 'finding', 'rule', 'project', 'trip'];
 export const planData = (): PlanData => ({ tasks: store.all('task'), series: store.all('taskSeries'), appointments: store.all('appointment') });
 
 const put = <T extends object>(d: T, change: Partial<T>): T => { const o = { ...d, ...change } as Record<string, unknown>; for (const k of Object.keys(o)) if (o[k] === undefined || o[k] === '') delete o[k]; return o as T; };
@@ -31,7 +31,10 @@ export interface Move { day?: string | null; time?: string | null; part?: Part |
 export function moveOps(i: PlanItem, m: Move): Op[] {
   const time = m.time === undefined ? undefined : m.time ?? '', part = m.part === undefined ? undefined : m.part ?? '', when = { ...(time !== undefined ? { time } : {}), ...(part !== undefined ? { part } : {}) };
   if (i.kind === 'appointment') return [{ edit: i.id, type: 'appointment', change: ((d: object) => put(d, { ...(m.day ? { date: m.day } : {}), ...(m.time ? { time: m.time } : {}) } as object)) as never }];
-  if (i.kind === 'task') return [editTask(i.id, { ...when, ...(m.day !== undefined ? { date: m.day ?? undefined } : {}), ...(m.day === null ? { time: undefined } : {}) } as Partial<TaskData>)];
+  if (i.kind === 'task') { // Moving a task that was due, or due sooner, to a later day counts as postponing it (V3-4.4).
+    const later = i.day !== null && (m.day === null || (m.day !== undefined && m.day !== null && m.day > i.day)), moved = later ? { moved: (store.find('task', i.id)?.data.moved ?? 0) + 1 } : {};
+    return [editTask(i.id, { ...when, ...moved, ...(m.day !== undefined ? { date: m.day ?? undefined } : {}), ...(m.day === null ? { time: undefined } : {}) } as Partial<TaskData>)];
+  }
   if (m.day === null) return [editOccurrence(i.id, i.occ!, x => ({ ...x, status: 'skipped' })), { put: { type: 'task', data: put({ title: i.title, area: i.area, duration: i.duration, priority: i.high ? 1 : undefined, steps: i.steps.length ? i.steps : undefined, status: 'open' } as TaskData, {}) } }];
   return [editOccurrence(i.id, i.occ!, x => ({ ...(Object.keys(when).length ? { ...x, override: { ...x.override, ...(time !== undefined ? { time } : {}), ...(part !== undefined ? { part } : {}) } } : x), ...(m.day ? { movedTo: m.day } : {}) }))];
 }
@@ -49,7 +52,9 @@ export function futureOps(id: string, occ: string, change: Partial<TaskSeriesDat
 }
 
 // ---------- priorities of the day (up to 5, D-107) ----------
-export const topKeys = (day: string): string[] => Object.entries(dayOf(day).top ?? {}).filter(([, v]) => v).map(([k]) => k);
+export const topKeys = (day: string): string[] => { const d = dayOf(day), at = (k: string): number => d.rank?.[k] ?? 99; return Object.entries(d.top ?? {}).filter(([, v]) => v).map(([k]) => k).sort((a, b) => at(a) - at(b)); };
+/** The order the owner gave the priorities of a day. */
+export const setRank = (day: string, keys: string[]): Op => editDay(day, d => ({ ...d, rank: Object.fromEntries(keys.map((k, i) => [k, i + 1])) }));
 export const setTop = (day: string, on: string[], off: string[] = []): Op => editDay(day, d => { const top = { ...d.top }; on.forEach(k => { top[k] = true; }); off.forEach(k => { delete top[k]; }); return { ...d, top }; });
 export const setPlanned = (day: string): Promise<Done> => store.commit([editDay(day, d => ({ ...d, planned: true }))]);
 

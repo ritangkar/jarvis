@@ -12,10 +12,11 @@ export type Colour = (typeof COLOURS)[number];
 export const colourVar = (c?: string): string => `var(--c-${(COLOURS as readonly string[]).includes(c ?? '') ? c : 'slate'})`;
 
 // ---------- headline and cards ----------
-export function Headline({ date, main, second, actions, children, plainly }: { plainly?: boolean; date?: Kids; main: Kids; second?: Kids; actions?: Kids; children?: Kids }) {
-  // A title of one or two words is a name, not a sentence, so it has no full stop.
+export function Headline({ date, main, second, actions, children, crumb }: { date?: Kids; main: Kids; second?: Kids; actions?: Kids; children?: Kids; /** The area a page belongs to, in small words above its name. */ crumb?: string }) {
+  // A page with a name: the name is large, the sentence beside it says what matters now. Both are the title for screen readers.
+  // A page about one record keeps its sentence as the title. One or two words are a name, not a sentence, so they have no full stop.
   const named = typeof date === 'string' && date !== '', bare = !named && typeof main === 'string' && /^[^ ]+( [^ ]+)?\.$/.test(main) && !second ? main.slice(0, -1) : main;
-  return <><header class={`head ${plainly || named ? 'plainly' : ''} ${plainly ? 'today' : ''}`}><div class="date">{named ? <span class="name">{date}</span> : date}</div>{actions && <div class="acts">{actions}</div>}{children}<h1 tabIndex={-1}>{bare}{second && <> <em>{second}</em></>}</h1></header></>;
+  return <header class={`head ${named ? 'plainly' : ''}`}><div class="date">{named ? crumb : date}</div>{actions && <div class="acts">{actions}</div>}{children}<h1 tabIndex={-1}>{named ? <><span class="name">{date}</span> <span class="mean">{main}{second && <> {second}</>}</span></> : <>{bare}{second && <> <em>{second}</em></>}</>}</h1></header>;
 }
 /** A section: its title stands above, the content sits on the one card style. hero = the page's figure, straight on the page. */
 export function Card({ title, aside, hero, cls = '', children, id }: { title?: Kids; aside?: Kids; hero?: boolean; cls?: string; children?: Kids; id?: string }) {
@@ -86,19 +87,20 @@ export function Item({ href, onClick, icon, colour, title, detail, value, valueN
 }
 
 // ---------- forms ----------
-export interface FieldState { id: string; 'aria-describedby'?: string; 'aria-invalid'?: boolean }
-export function Field({ label, hint, error, children }: { label: string; hint?: Kids; error?: string | null; children: (p: FieldState) => Kids }) {
+export interface FieldState { 'aria-required'?: boolean; id: string; 'aria-describedby'?: string; 'aria-invalid'?: boolean }
+export function Field({ label, hint, error, need, children }: { label: string; need?: boolean; hint?: Kids; error?: string | null; children: (p: FieldState) => Kids }) {
   const id = useId(), h = `${id}-h`, e = `${id}-e`;
   const p: FieldState = { id }; const d = [hint && h, error && e].filter(Boolean).join(' '); if (d) p['aria-describedby'] = d; if (error) p['aria-invalid'] = true;
-  return <div class="field"><label for={id}>{label}</label>{children(p)}{hint && <span class="hint" id={h}>{hint}</span>}{error && <Err id={e}>{error}</Err>}</div>;
+  if (need) p['aria-required'] = true;
+  return <div class="field"><div class="labline"><label for={id}>{label}</label>{need && <span class="need" aria-hidden="true">Needed</span>}</div>{children(p)}{hint && <span class="hint" id={h}>{hint}</span>}{error && <Err id={e}>{error}</Err>}</div>;
 }
 export const Err = ({ children, id }: { children: Kids; id?: string }) => <span class="err" id={id} role="alert"><Icon name="triangle-alert" /><span>{children}</span></span>;
-type Common = { label: string; hint?: Kids; error?: string | null };
-export function TextField({ label, hint, error, value, onValue, area, placeholder, auto, type = 'text', inputMode, maxLength, onEnter }: Common & { value: string; onValue: (v: string) => void; area?: boolean; placeholder?: string; auto?: boolean; type?: 'text' | 'url' | 'tel' | 'email' | 'password'; inputMode?: 'text' | 'decimal' | 'numeric' | 'url' | 'tel' | 'email' | 'search'; maxLength?: number; onEnter?: () => void }) {
+type Common = { label: string; hint?: Kids; error?: string | null; /** Says so beside the label, before anything is pressed. */ need?: boolean };
+export function TextField({ label, hint, error, need, value, onValue, area, placeholder, auto, type = 'text', inputMode, maxLength, onEnter }: Common & { value: string; onValue: (v: string) => void; area?: boolean; placeholder?: string; auto?: boolean; type?: 'text' | 'url' | 'tel' | 'email' | 'password'; inputMode?: 'text' | 'decimal' | 'numeric' | 'url' | 'tel' | 'email' | 'search'; maxLength?: number; onEnter?: () => void }) {
   const ref = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   useEffect(() => { if (auto) ref.current?.focus(); }, []);
   const on = (e: { currentTarget: { value: string } }): void => onValue(e.currentTarget.value);
-  return <Field label={label} hint={hint} error={error}>{p => area
+  return <Field label={label} hint={hint} error={error} need={need}>{p => area
     ? <textarea {...p} ref={ref} class="in" value={value} placeholder={placeholder} maxLength={maxLength ?? 20000} onInput={on} />
     : <input {...p} ref={ref} class="in" type={type as 'text'} inputMode={inputMode} value={value} placeholder={placeholder} maxLength={maxLength ?? 200} autocomplete="off" onInput={on} onKeyDown={e => { if (e.key === 'Enter' && onEnter) { e.preventDefault(); onEnter(); } }} />}</Field>;
 }
@@ -116,32 +118,32 @@ function useNumberText(value: number | null, read: (t: string) => number | null,
   return [shown, setText];
 }
 const toNumber = (t: string): number | null => (t === '' || Number.isNaN(Number(t)) ? null : Number(t)), fromNumber = (v: number | null): string => (v == null ? '' : String(v));
-export function AmountField({ label, hint, error, value, onValue, auto, signed }: Common & { value: number | null; onValue: (v: number | null) => void; auto?: boolean; signed?: boolean }) {
+export function AmountField({ label, hint, error, need, value, onValue, auto, signed }: Common & { value: number | null; onValue: (v: number | null) => void; auto?: boolean; signed?: boolean }) {
   const [text, setText] = useNumberText(value, toPaise, fromPaise), ref = useRef<HTMLInputElement>(null);
   useEffect(() => { if (auto) ref.current?.focus(); }, []);
-  return <Field label={label} hint={hint} error={error}>{p => <div class="money"><span aria-hidden="true">₹</span><input {...p} ref={ref} class="in" inputMode={signed ? 'text' : 'decimal'} autocomplete="off" value={text}
+  return <Field label={label} hint={hint} error={error} need={need}>{p => <div class="money"><span aria-hidden="true">₹</span><input {...p} ref={ref} class="in" inputMode={signed ? 'text' : 'decimal'} autocomplete="off" value={text}
     onInput={e => { const el = e.currentTarget, right = el.value.length - (el.selectionStart ?? el.value.length), t = grouped(signed ? el.value : el.value.replace('-', '')); setText(t); el.value = t; const at = Math.max(0, t.length - right); el.setSelectionRange(at, at); onValue(toPaise(t)); }} /></div>}</Field>;
 }
-export function NumberField({ label, hint, error, value, onValue, step = 1, min, max, unit }: Common & { value: number | null; onValue: (v: number | null) => void; step?: number; min?: number; max?: number; unit?: string }) {
+export function NumberField({ label, hint, error, need, value, onValue, step = 1, min, max, unit }: Common & { value: number | null; onValue: (v: number | null) => void; step?: number; min?: number; max?: number; unit?: string }) {
   const [text, setText] = useNumberText(value, toNumber, fromNumber);
   const set = (n: number): void => { const v = Math.min(max ?? Infinity, Math.max(min ?? -Infinity, Math.round(n * 1000) / 1000)); setText(String(v)); onValue(v); };
-  return <Field label={unit ? `${label} (${unit})` : label} hint={hint} error={error}>{p => <div class="step">
+  return <Field label={unit ? `${label} (${unit})` : label} hint={hint} error={error} need={need}>{p => <div class="step">
     <button type="button" aria-label={`Less ${label.toLowerCase()}`} onClick={() => set((value ?? 0) - step)}><Icon name="minus" /></button>
     <input {...p} class="in" inputMode="decimal" autocomplete="off" value={text} onInput={e => { const t = e.currentTarget.value.replace(',', '.').replace(/[^\d.-]/g, ''); setText(t); onValue(toNumber(t)); }} />
     <button type="button" aria-label={`More ${label.toLowerCase()}`} onClick={() => set((value ?? 0) + step)}><Icon name="plus" /></button></div>}</Field>;
 }
-export function Select({ label, hint, error, value, onValue, options, none }: Common & { value: string; onValue: (v: string) => void; options: [string, string][]; none?: string }) {
-  return <Field label={label} hint={hint} error={error}>{p => <select {...p} class="in" value={value} onChange={e => onValue(e.currentTarget.value)}>{none !== undefined && <option value="">{none}</option>}{options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>}</Field>;
+export function Select({ label, hint, error, need, value, onValue, options, none }: Common & { value: string; onValue: (v: string) => void; options: [string, string][]; none?: string }) {
+  return <Field label={label} hint={hint} error={error} need={need}>{p => <select {...p} class="in" value={value} onChange={e => onValue(e.currentTarget.value)}>{none !== undefined && <option value="">{none}</option>}{options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>}</Field>;
 }
 /** Today, Yesterday or any day. past = daily logs only, from 1 January 2027 to today. */
-export function DateField({ label, hint, error, value, onValue, today, past, clearable }: Common & { value: string | null; onValue: (v: string | null) => void; today: string; past?: boolean; clearable?: boolean }) {
+export function DateField({ label, hint, error, need, value, onValue, today, past, clearable }: Common & { value: string | null; onValue: (v: string | null) => void; today: string; past?: boolean; clearable?: boolean }) {
   const quick: [string, string][] = past ? [['Today', today], ['Yesterday', addDays(today, -1)]] : [['Today', today], ['Tomorrow', addDays(today, 1)]];
-  return <Field label={label} hint={hint ?? (past && value && value !== today ? `Logging for ${dateMid(value)}` : undefined)} error={error}>{p => <div class="stack-s">
-    <div class="chips">{quick.filter(([, d]) => !past || d >= FIRST_DAY || d === today).map(([t, d]) => <button type="button" class="chip" aria-pressed={value === d} onClick={() => onValue(d)}>{t}</button>)}{clearable && <button type="button" class="chip" aria-pressed={!value} onClick={() => onValue(null)}>No date</button>}</div>
+  return <Field label={label} hint={hint ?? (past && value && value !== today ? `Logging for ${dateMid(value)}` : undefined)} error={error} need={need}>{p => <div class="datefield">
+    {quick.filter(([, d]) => !past || d >= FIRST_DAY || d === today).map(([t, d]) => <button type="button" class="chip" aria-pressed={value === d} onClick={() => onValue(d)}>{t}</button>)}{clearable && <button type="button" class="chip" aria-pressed={!value} onClick={() => onValue(null)}>No date</button>}
     <input {...p} class="in" type="date" value={value ?? ''} min={past ? (today < FIRST_DAY ? today : FIRST_DAY) : undefined} max={past ? today : undefined} onChange={e => { const v = e.currentTarget.value; if (isDate(v)) onValue(v); else if (clearable) onValue(null); }} /></div>}</Field>;
 }
-export function TimeField({ label, hint, error, value, onValue }: Common & { value: string; onValue: (v: string) => void }) {
-  return <Field label={label} hint={hint} error={error}>{p => <input {...p} class="in" type="time" value={value} onInput={e => onValue(e.currentTarget.value)} />}</Field>;
+export function TimeField({ label, hint, error, need, value, onValue }: Common & { value: string; onValue: (v: string) => void }) {
+  return <Field label={label} hint={hint} error={error} need={need}>{p => <input {...p} class="in" type="time" value={value} onInput={e => onValue(e.currentTarget.value)} />}</Field>;
 }
 /** One choice from a few. Arrow keys move, as in any radio group. */
 function radioKeys(e: KeyboardEvent): void {
@@ -243,6 +245,11 @@ export function PromptCard({ icon = 'info', text, action, onSnooze, onDismiss }:
     ? <>{([['Tomorrow', 1], ['In 3 days', 3], ['Next week', 7]] as [string, number][]).map(([t, d]) => <Button small onClick={() => onSnooze(d)}>{t}</Button>)}</>
     : <>{action}<Button small onClick={() => setPick(true)}>Snooze</Button><Button small onClick={onDismiss}>Dismiss</Button></>}</div></div>;
 }
+/** One thing that needs a look, in a list: the words, the one action, and "Later" with its choices. */
+export function PromptRow({ icon = 'info', text, action, onSnooze, onDismiss }: { icon?: IconName; text: string; action: Kids; onSnooze: (days: number) => void; onDismiss: () => void }) {
+  const [pick, setPick] = useState(false);
+  return <div class="promptrow"><Icon name={icon} /><p>{text}</p><div class={`acts2 ${pick ? 'picked' : ''}`}>{pick ? <>{([['Tomorrow', 1], ['In 3 days', 3], ['Next week', 7]] as [string, number][]).map(([t, d]) => <Button small key={t} onClick={() => onSnooze(d)}>{t}</Button>)}<Button small onClick={onDismiss}>Dismiss</Button><IconButton label="Back" icon="x" onClick={() => setPick(false)} /></> : <>{action}<button type="button" class="link quietlink" onClick={() => setPick(true)}>Later<span class="vh">: {text}</span></button></>}</div></div>;
+}
 export class ErrorBoundary extends Component<{ children: Kids; onError?: (name: string) => void; resetKey?: string }, { err: Error | null }> {
   override state = { err: null as Error | null };
   static override getDerivedStateFromError(err: Error) { return { err }; }
@@ -260,7 +267,7 @@ export const Tabs = ({ items, current, label }: { items: [string, string][]; cur
   useEffect(() => { const o = new ResizeObserver(e => setW(e[0]!.contentRect.width)); if (ref.current) o.observe(ref.current); return () => o.disconnect(); }, []);
   useEffect(() => { if (menu.current) menu.current.open = false; }, [current]);
   useEffect(() => { const f = (e: Event): void => { const m = menu.current; if (m?.open && (e instanceof KeyboardEvent ? e.key === 'Escape' : !m.contains(e.target as Node))) { m.open = false; if (e instanceof KeyboardEvent) m.querySelector('summary')?.focus(); } }; document.addEventListener('pointerdown', f); document.addEventListener('keydown', f); return () => { document.removeEventListener('pointerdown', f); document.removeEventListener('keydown', f); }; }, []);
-  const size = ([, t]: [string, string]): number => t.length * 7.7 + 27, all = items.reduce((n, i) => n + size(i), 0) <= w, room = w - (all ? 0 : 92), on = items.find(([h]) => h === current); let used = 0; const seen: [string, string][] = [];
+  const size = ([, t]: [string, string]): number => t.length * 7.9 + 31, all = items.reduce((n, i) => n + size(i), 0) <= w, room = w - (all ? 0 : 92), on = items.find(([h]) => h === current); let used = 0; const seen: [string, string][] = [];
   for (const i of items) { if (used + size(i) > room) break; used += size(i); seen.push(i); }
   if (on && !seen.includes(on)) { while (seen.length && used + size(on) > room) used -= size(seen.pop()!); seen.push(on); }
   const rest = items.filter(i => !seen.includes(i)), link = ([href, t]: [string, string]) => <a key={href} href={href} aria-current={href === current ? 'page' : undefined}>{t}</a>;

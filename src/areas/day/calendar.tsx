@@ -1,7 +1,8 @@
 // Calendar and backlog (FR-DAY-06, FR-DAY-11, FR-DAY-14).
-import { Button, Card, Empty, Headline, Item, Loading, Segmented } from '../../design/ui';
+import { IconButton, Button, Card, Empty, Headline, Item, Loading, Segmented } from '../../design/ui';
 import { today } from '../../app/boot';
 import { href, replace, route } from '../../app/router';
+import { AreaNav } from '../../app/nav';
 import { HeadActions } from '../../app/shell';
 import { addDays, addMonths, isDate, monthOf, weekStart } from '../../rules/dates';
 import { clock, dateLong, dateMid, dateShort, dayName, dayShort, monthLong, plural } from '../../rules/format';
@@ -15,7 +16,8 @@ import { dayMarks } from './evening';
 import { DayPlan, detail, PlanRow } from './plan-view';
 import { dragProps, Timeline } from './timeline';
 import { ExtraRows, Extras, extrasBetween } from './extras';
-import { move, PLAN_TYPES, planData } from './service';
+import { editTask, move, PLAN_TYPES, planData } from './service';
+import { dropAct, openBulk } from '../shared/parts';
 import { areas, areaName } from '../shared/settings';
 
 type View = 'day' | 'week' | 'month';
@@ -24,8 +26,8 @@ export function Calendar() {
   const to = (view: View, day: string): void => replace('calendar', { v: view, d: day }), by = (n: number): void => to(v, v === 'month' ? addMonths(`${monthOf(d)}-01`, n) : addDays(d, n * (v === 'week' ? 7 : 1)));
   const mon = weekStart(d), week = Array.from({ length: 7 }, (_, i) => addDays(mon, i)), name = v === 'day' ? dateMid(d) : v === 'week' ? `${dateShort(mon)} to ${dateShort(week[6]!)}` : monthLong(monthOf(d));
   const here = v === 'day' ? [d] : v === 'week' ? week : monthGrid(monthOf(d)).filter(x => monthOf(x) === monthOf(d)), extra = extrasBetween(here[0]!, here[here.length - 1]!), n = here.reduce((s, x) => s + itemsOn(x, planData()).length, 0) + extra.length;
-  return <><Headline date="Calendar" main={`${name}.`} second={n ? `${plural(n, 'thing')} planned.` : 'Nothing planned.'} actions={<HeadActions />} />
-    <div class="calbar"><Segmented label="View" value={v} onValue={x => to(x, d)} options={[['day', 'Day'], ['week', 'Week'], ['month', 'Month']]} /><div class="rowx"><Button small icon="chevron-left" onClick={() => by(-1)}>Back</Button><Button small onClick={() => to(v, t)}>Today</Button><Button small onClick={() => by(1)}>Next</Button><Button small icon="plus" kind="main" onClick={() => openEditor(null, { date: v === 'month' ? (monthOf(d) === monthOf(t) ? t : d) : v === 'week' && week.includes(t) ? t : d })}>Add</Button></div></div>
+  return <><Headline date="Calendar" main={`${name}.`} second={n ? `${plural(n, 'thing')} planned.` : 'Nothing planned.'} actions={<HeadActions />} /><AreaNav />
+    <div class="calbar"><Segmented label="View" value={v} onValue={x => to(x, d)} options={[['day', 'Day'], ['week', 'Week'], ['month', 'Month']]} /><div class="calnav"><IconButton label="Back" icon="chevron-left" onClick={() => by(-1)} /><Button small onClick={() => to(v, t)}>Today</Button><IconButton label="Next" icon="chevron-right" onClick={() => by(1)} /><Button small icon="plus" kind="main" onClick={() => openEditor(null, { date: v === 'month' ? (monthOf(d) === monthOf(t) ? t : d) : v === 'week' && week.includes(t) ? t : d })}>Add</Button></div></div>
     {v === 'month' ? <Month d={d} pick={x => (wide.value ? to('day', x) : to('month', x))} /> : wide.value
       ? <div class="cols two"><div class="stack"><Card title={v === 'day' ? dayName(d) : 'Week'}><Timeline days={here} /></Card>{extra.length > 0 && <Card title="Also in this time"><div class="rows">{extra.map(x => <Item key={x.key} href={x.href} icon={x.icon} title={x.title} detail={`${dateMid(x.day)} · ${x.detail}`} />)}</div></Card>}</div><div class="stack">{v === 'day' && <DayPlan day={d} title="List" />}<BacklogCard drag /></div></div>
       : v === 'day' ? <div class="stack"><DayPlan day={d} title={dayName(d)} /><Extras day={d} /></div> : <div class="stack">{week.map(x => { const l = itemsOn(x, planData()); return <Card key={x} title={<a class="plainlink" href={href('calendar', { v: 'day', d: x })}>{dayName(x)} {dateShort(x)}</a>} aside={x === t && <span class="now">Today</span>}>{l.length > 0 && <div class="rows">{l.map(i => <div key={i.id + (i.occ ?? '')}><PlanRow i={i} day={x} /></div>)}</div>}<ExtraRows list={extra.filter(y => y.day === x)} />{!l.length && !extra.some(y => y.day === x) && <p class="small muted">Nothing planned.</p>}</Card>; })}</div>}</>;
@@ -42,9 +44,9 @@ export function BacklogCard({ drag }: { drag?: boolean }) {
   return <Card title="Backlog" aside={all.length > 0 && String(all.length)}>{used.length > 0 && all.length > 3 && <div class="chips">{[['', 'All'], ...used.map(a => [a.id, a.name])].map(([id, n]) => <button type="button" class="chip" aria-pressed={area === id} onClick={() => setArea(id!)}>{n}</button>)}</div>}
     {drag && all.length > 0 && <p class="tiny muted">Drag one onto a time, or press Plan.</p>}
     {list.length ? <ul class="rows">{list.map(i => <li key={i.id} {...(drag ? dragProps(i) : {})}><Item title={<button type="button" class="asbtn" onClick={() => openEditor(i)}>{i.title}</button>} detail={[i.high ? 'High priority' : '', detail(i) || (i.area ? areaName(i.area) : '')].filter(Boolean).join(' · ') || undefined}><span class="rowx"><Button small onClick={() => void move(i, { day: today.value })}>Today</Button><Button small aria-label={`Plan ${i.title}`} onClick={() => openMove(i, today.value)}>Plan</Button></span></Item></li>)}</ul> : <Empty>{all.length ? 'Nothing in this area.' : 'Tasks without a date wait here.'}</Empty>}
-    <div class="actions foot"><Button small icon="plus" onClick={() => openEditor(null, { date: null })}>Add a task</Button></div></Card>;
+    <div class="actions foot"><Button small icon="plus" onClick={() => openEditor(null, { date: null })}>Add a task</Button>{all.length > 2 && !drag && <Button small onClick={() => openBulk('Change several tasks', () => list.map(i => ({ id: i.id, title: i.title, detail: i.area ? areaName(i.area) : undefined })), [{ label: 'Plan for a day', ask: 'date', ops: (id, date) => editTask(id, { date }) }, { label: 'Area', ask: areas().map(a => [a.id, a.name]), ops: (id, area) => editTask(id, { area }) }, dropAct])}>Choose several</Button>}</div></Card>;
 }
 export function Backlog() {
   const ready = useTypes(PLAN_TYPES); if (!ready) return <Loading />; const n = backlog(planData().tasks).length;
-  return <><Headline date="Backlog" main={n ? `${plural(n, 'task')} without a date.` : 'The backlog is empty.'} second={n ? 'No hurry.' : undefined} actions={<HeadActions />} /><BacklogCard /></>;
+  return <><Headline date="Backlog" main={n ? `${plural(n, 'task')} without a date.` : 'The backlog is empty.'} second={n ? 'No hurry.' : undefined} actions={<HeadActions />} /><AreaNav /><BacklogCard /></>;
 }
