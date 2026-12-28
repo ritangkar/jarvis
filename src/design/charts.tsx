@@ -33,7 +33,7 @@ function useCursor(points: Point[], fmt: Fmt, what: string) {
   const text = p ? `${p.label}: ${p.value === null ? 'no entry' : fmt(p.value)}` : `${points.length} points. Use the arrow keys.`;
   const near = (e: PointerEvent, x: (i: number) => number): void => { const b = (e.currentTarget as Element).getBoundingClientRect(), px = e.clientX - b.left; let best = 0; points.forEach((_, k) => { if (Math.abs(x(k) - px) < Math.abs(x(best) - px)) best = k; }); set(best); };
   const props = {
-    tabIndex: 0, role: 'slider' as const, 'aria-label': what, 'aria-valuemin': 1, 'aria-valuemax': points.length, 'aria-valuenow': (i ?? last) + 1, 'aria-valuetext': text,
+    tabindex: 0, role: 'slider' as const, 'aria-label': what, 'aria-valuemin': 1, 'aria-valuemax': points.length, 'aria-valuenow': (i ?? last) + 1, 'aria-valuetext': text,
     onFocus: () => { if (at === null) set(last); }, onBlur: () => set(null), onPointerLeave: () => set(null),
     onKeyDown: (e: KeyboardEvent) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; const n = e.key === 'Home' ? 0 : e.key === 'End' ? last : d ? Math.max(0, Math.min(last, (i ?? last) + d)) : null; if (n !== null) { e.preventDefault(); set(n); } },
   };
@@ -78,7 +78,7 @@ export function BarChart({ points, fmt, axis = fmt, what, colour = 'var(--accent
     {c.i !== null && points[c.i]!.value === null && <circle cx={x(c.i)} cy={y0 - 6} r={4} fill="none" stroke="var(--control)" />}</svg>
     {c.i !== null && <Tip x={x(c.i)} y={c.p!.value === null ? y0 - 10 : Math.min(y0, f.y(c.p!.value))} w={w} text={c.text} />}</div>;
 }
-const Target = ({ y, w, label }: { y: number; w: number; label: string }) => <g aria-hidden="true"><line x1={0} x2={w} y1={y} y2={y} stroke="var(--ink)" stroke-width={1.5} stroke-dasharray="4 4" /><text class="v" x={2} y={y - 5}>{label}</text></g>;
+const Target = ({ y, w, label }: { y: number; w: number; label: string }) => <g aria-hidden="true"><line x1={0} x2={w} y1={y} y2={y} stroke="var(--ink)" stroke-width={1.5} stroke-dasharray="4 4" /><text class="v halo" x={2} y={y - 5}>{label}</text></g>;
 
 const arc = (cx: number, cy: number, r: number, a: number, b: number, move = true): string => { const p = (t: number): string => `${cx + r * Math.sin(t)} ${cy - r * Math.cos(t)}`; return `${move ? 'M' : 'L'}${p(a)}A${r} ${r} 0 ${Math.abs(b - a) > Math.PI ? 1 : 0} ${b > a ? 1 : 0} ${p(b)}`; };
 /** Parts of a whole. The list beside it carries names, figures and the filter; the ring alone is never needed. */
@@ -95,7 +95,7 @@ export function YearDots({ year, values, words, onDay, what, today }: { year: nu
   const day = (m: number, d: number): string => `${year}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   const move = (e: KeyboardEvent): void => { const [m, d] = [+at.slice(5, 7), +at.slice(8)], to = { ArrowRight: [m, d + 1], ArrowLeft: [m, d - 1], ArrowDown: [m + 1, d], ArrowUp: [m - 1, d] }[e.key] as [number, number] | undefined; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onDay(at); return; } if (!to) return; e.preventDefault(); const mm = Math.max(1, Math.min(12, to[0])); set(day(mm, Math.max(1, Math.min(lastDay(year, mm), to[1])))); };
   const say = (d: string): string => `${dateMid(d)}: ${d > today ? 'not yet' : values[d] ? words[values[d]! - 1]! : 'no entry'}`;
-  return <div class="scrollx" ref={box}><div class="plot dotsyear"><svg viewBox={`0 0 ${L + 31 * S} ${12 * S + 20}`} width={L + 31 * S} height={12 * S + 20} tabIndex={0} role="application" aria-roledescription="calendar of dots" aria-label={`${what}. ${say(at)}. Arrow keys move, Enter opens the day.`} onKeyDown={move}>
+  return <div class="scrollx" ref={box}><div class="plot dotsyear"><svg viewBox={`0 0 ${L + 31 * S} ${12 * S + 20}`} width={L + 31 * S} height={12 * S + 20} tabindex={0} role="application" aria-roledescription="calendar of dots" aria-label={`${what}. ${say(at)}. Arrow keys move, Enter opens the day.`} onKeyDown={move}>
     {Array.from({ length: 31 }, (_, i) => (i === 0 || (i + 1) % 5 === 0 ? <text x={L + i * S + S / 2} y={12} text-anchor="middle" aria-hidden="true">{i + 1}</text> : null))}
     {Array.from({ length: 12 }, (_, m) => <g><text x={0} y={20 + m * S + S / 2 + 4} aria-hidden="true">{monthName(day(m + 1, 1)).slice(0, 3)}</text>{Array.from({ length: lastDay(year, m + 1) }, (_, i) => { const d = day(m + 1, i + 1), v = values[d], cx = L + i * S + S / 2, cy = 20 + m * S + S / 2;
       return <g class="daydot" onClick={() => { set(d); onDay(d); }}><title>{say(d)}</title><rect x={cx - S / 2} y={cy - S / 2} width={S} height={S} fill="transparent" />{v ? <circle cx={cx} cy={cy} r={2.5 + v * 1.4} fill="var(--accent)" opacity={0.36 + v * 0.128} /> : <circle cx={cx} cy={cy} r={d > today ? 1.2 : 3.2} fill={d > today ? 'var(--line)' : 'none'} stroke={d > today ? 'none' : 'var(--control)'} />}{d === at && <rect class="cursor" x={cx - S / 2 + 1} y={cy - S / 2 + 1} width={S - 2} height={S - 2} rx={6} fill="none" stroke="var(--accent)" stroke-width={2} />}</g>; })}</g>)}
@@ -105,30 +105,35 @@ export const DotsLegend = ({ words }: { words: string[] }) => <ul class="chips d
 
 /** One equal part per area; how far it fills is its figure. null is only an outline: nothing to work it out from. */
 export function Wheel({ parts, what }: { parts: { id: string; label: string; value: number | null }[]; what: string }) {
-  const S = 340, C = S / 2, R = 108, n = parts.length, step = (2 * Math.PI) / Math.max(1, n);
+  const S = 400, C = S / 2, R = 108, n = parts.length, step = (2 * Math.PI) / Math.max(1, n);
   return <svg class="wheel" viewBox={`0 0 ${S} ${S}`} role="img" aria-label={`${what}: ${parts.map(p => `${p.label} ${p.value === null ? 'no figure yet' : Math.round(p.value * 100) + '%'}`).join(', ')}`}>
     {[0.25, 0.5, 0.75, 1].map(k => <circle cx={C} cy={C} r={R * k} fill="none" class="grid-l" />)}
     {parts.map((p, i) => { const a = i * step + 0.015, b = (i + 1) * step - 0.015, r = R * Math.max(0.03, p.value ?? 1), mid = (a + b) / 2, tx = C + (R + 16) * Math.sin(mid), ty = C - (R + 16) * Math.cos(mid), side = Math.sin(mid); const wedge = n === 1 ? `M${C} ${C - r}A${r} ${r} 0 1 1 ${C - 0.01} ${C - r}Z` : `${arc(C, C, r, a, b)}L${C} ${C}Z`;
-      return <><path d={wedge} fill={p.value === null ? 'none' : 'var(--accent)'} opacity={p.value === null ? 1 : 0.85} stroke={p.value === null ? 'var(--control)' : 'none'} stroke-dasharray="3 4" /><text x={tx} y={ty + 2} text-anchor={Math.abs(side) < 0.25 ? 'middle' : side > 0 ? 'start' : 'end'}>{p.label.length > 11 ? p.label.slice(0, 10) + '…' : p.label}</text><text class="v" x={tx} y={ty + 17} text-anchor={Math.abs(side) < 0.25 ? 'middle' : side > 0 ? 'start' : 'end'}>{p.value === null ? '–' : `${Math.round(p.value * 100)}%`}</text></>; })}</svg>;
+      return <><path d={wedge} fill={p.value === null ? 'none' : 'var(--accent)'} opacity={p.value === null ? 1 : 0.85} stroke={p.value === null ? 'var(--control)' : 'none'} stroke-dasharray="3 4" /><text x={tx} y={ty + 2} text-anchor={Math.abs(side) < 0.25 ? 'middle' : side > 0 ? 'start' : 'end'}>{p.label.length > 14 ? p.label.slice(0, 13) + '…' : p.label}</text><text class="v" x={tx} y={ty + 17} text-anchor={Math.abs(side) < 0.25 ? 'middle' : side > 0 ? 'start' : 'end'}>{p.value === null ? '–' : `${Math.round(p.value * 100)}%`}</text></>; })}</svg>;
 }
 
 export interface TreeNode { id: string; label: string; note?: string; href?: string; done?: boolean; kids?: TreeNode[] }
 interface Placed { node: TreeNode; x: number; y: number; depth: number; parent?: Placed }
 /** Pure layout, tested on its own: leaves get their own row, a parent sits in the middle of its children. */
-export function layoutTree(roots: TreeNode[], open: ReadonlySet<string>, rowH = 56, colW = 250): { list: Placed[]; w: number; h: number } {
+export function layoutTree(roots: TreeNode[], open: ReadonlySet<string>, rowH = 74, colW = 250): { list: Placed[]; w: number; h: number } {
   const list: Placed[] = []; let row = 0;
   const put = (node: TreeNode, depth: number, parent?: Placed): Placed => { const me: Placed = { node, depth, x: depth * colW, y: 0, parent }; list.push(me); const kids = open.has(node.id) ? node.kids ?? [] : []; const k = kids.map(c => put(c, depth + 1, me)); me.y = k.length ? (k[0]!.y + k[k.length - 1]!.y) / 2 : row++ * rowH; return me; };
   roots.forEach(r => put(r, 0)); return { list, w: Math.max(1, ...list.map(p => p.x + colW - 30)), h: Math.max(rowH, row * rowH) };
+}
+/** Splits a label over two lines of 25 letters. The third value says that some of it did not fit. */
+export function twoLines(t: string, n = 25): [string, string, boolean] {
+  const l: string[] = ['']; for (const w of t.split(' ')) { const at = l.length - 1, next = l[at] ? `${l[at]} ${w}` : w; if (next.length <= n || !l[at]) l[at] = next; else l.push(w); }
+  const fits = l.length <= 2 && l.every(x => x.length <= n); return [l[0]!.slice(0, n), fits ? l[1] ?? '' : `${(l[1] ?? l[0]!.slice(n)).slice(0, n - 1)}…`, !fits];
 }
 export function Tree({ roots, what }: { roots: TreeNode[]; what: string }) {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set(roots.map(r => r.id))), [fit, setFit] = useState(false), { list, w, h } = layoutTree(roots, open), W = 218;
   const flip = (id: string): void => { const n = new Set(open); if (!n.delete(id)) n.add(id); setOpen(n); };
   return <div class="stack-s"><div><button type="button" class="chip" aria-pressed={fit} onClick={() => setFit(!fit)}>Fit</button></div><div class={fit ? '' : 'scrollx'} tabIndex={fit ? undefined : 0} role="region" aria-label={what}>
     <svg viewBox={`0 0 ${w} ${h}`} width={fit ? undefined : w} height={fit ? undefined : h} class={`tree ${fit ? 'fit' : ''}`}>
-      {list.map(p => p.parent && <path d={`M${p.parent.x + W} ${p.parent.y + 24}C${p.parent.x + W + 18} ${p.parent.y + 24} ${p.x - 18} ${p.y + 24} ${p.x} ${p.y + 24}`} fill="none" stroke="var(--control)" />)}
-      {list.map(p => { const kids = p.node.kids?.length ?? 0, short = p.node.label.length > 24 ? p.node.label.slice(0, 23) + '…' : p.node.label, act = (): void => { if (kids) flip(p.node.id); else if (p.node.href) location.hash = p.node.href.slice(1); };
-        return <g class="tnode" role="button" tabIndex={0} aria-expanded={kids ? open.has(p.node.id) : undefined} aria-label={`${p.node.label}${p.node.note ? ', ' + p.node.note : ''}`} transform={`translate(${p.x} ${p.y})`} onClick={act} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } }}>
-          <rect width={W} height={48} rx={14} fill={p.depth === 0 ? 'var(--btn)' : 'var(--sunk)'} /><text x={14} y={p.node.note ? 21 : 29} class={p.depth === 0 ? 'root' : 'v'}>{short}</text>{p.node.note && <text x={14} y={38} class={p.depth === 0 ? 'root' : ''}>{p.node.note}</text>}{kids > 0 && <text x={W - 14} y={29} text-anchor="end" class={p.depth === 0 ? 'root' : ''}>{open.has(p.node.id) ? '−' : `+${kids}`}</text>}</g>; })}
+      {list.map(p => p.parent && <path d={`M${p.parent.x + W} ${p.parent.y + 32}C${p.parent.x + W + 18} ${p.parent.y + 32} ${p.x - 18} ${p.y + 32} ${p.x} ${p.y + 32}`} fill="none" stroke="var(--control)" />)}
+      {list.map(p => { const kids = p.node.kids?.length ?? 0, [l1, l2, cut] = twoLines(p.node.label), ink = p.depth === 0 ? 'root' : 'v', act = (): void => { if (kids) flip(p.node.id); else if (p.node.href) location.hash = p.node.href.slice(1); }, top = l2 ? (p.node.note ? 20 : 28) : p.node.note ? 28 : 37;
+        return <g class="tnode" role="button" tabindex={0} aria-expanded={kids ? open.has(p.node.id) : undefined} aria-label={cut ? p.node.label : undefined} transform={`translate(${p.x} ${p.y})`} onClick={act} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } }}>
+          <rect width={W} height={64} rx={14} fill={p.depth === 0 ? 'var(--btn)' : 'var(--sunk)'} /><text x={14} y={top} class={ink}>{l1} </text>{l2 && <text x={14} y={top + 17} class={ink}>{l2} </text>}{p.node.note && <text x={14} y={top + (l2 ? 34 : 18)} class={p.depth === 0 ? 'root' : ''}>{p.node.note}</text>}{kids > 0 && <text aria-hidden="true" x={W - 12} y={37} text-anchor="end" class={p.depth === 0 ? 'root' : ''}>{open.has(p.node.id) ? '−' : `+${kids}`}</text>}</g>; })}
     </svg></div></div>;
 }
 /** The same data for phones, keyboards and screen readers. */

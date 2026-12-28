@@ -16,3 +16,10 @@ Words used: Implemented, Tested successfully, Tested with limitations, Not teste
 | Install file and opening offline | Tested with limitations: desktop Chromium | FR-SYS-13 |
 | Contrast of all text colours in both themes | Tested successfully | NFR-07, FR-SYS-11 |
 | Real Google sign-in on Android, iPhone and laptop | Not tested | FR-SYS-01, FR-SYS-13 |
+| All jobs of the workflow, with Chromium and WebKit (Safari's engine) on Linux | Tested successfully for the published version `f044197` | NFR-01, NFR-03 |
+| The published page has the new version and its content policy | Tested successfully by the workflow | FR-SYS-13 |
+| Bin, restore, old versions, refused entries, settings in a browser | Tested with limitations: stand-in cloud | FR-SYS-05, 09, 11, 14, 18 |
+| Shared parts at 320, 390, 768, 1024, 1366 and 1920 px in both themes: no sideways scroll, targets at least 44 px (habit dots 24 px wide), no serious axe finding at 390 and 1366 | Tested successfully | NFR-07, NFR-08, UI-01 to UI-11 |
+| Keyboard use of sheets, choices, picker and charts | Tested successfully | NFR-07 |
+
+A fault found and fixed: a new entry could show "Synced" for a split second before "Waiting" (NFR-12). A unit test now covers it.

@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto';
+import { effect } from '@preact/signals';
 import { afterEach, expect, test } from 'vitest';
 import { JarvisDb } from '../../src/data/db';
 import { SaveError, Store, type Op } from '../../src/data/store';
@@ -105,4 +106,10 @@ test('10 s5.4: a restore elsewhere moves waiting edits to the new set', async ()
 test('10 s8.4: an older app does not write to newer data', async () => {
   const c = new FakeCloud(), a = device(c); c.meta = { schema: 99, activeSet: 'main', deleting: false }; await tap(a, 'x'); await a.sync.run();
   expect([a.sync.phase.value, c.writes, a.store.waiting.value]).toEqual(['update', 0, 1]);
+});
+
+test('NFR-12: a new entry is never shown without its waiting mark, not even for a moment', async () => {
+  const a = device(new FakeCloud()); await a.store.load(['note']); const seen: boolean[] = [];
+  const stop = effect(() => { for (const r of a.store.all('note')) seen.push(a.store.unsynced.value.has(r.id)); });
+  await a.store.add('note', { text: 'x', kind: 'note' }); stop(); expect(seen.length).toBeGreaterThan(0); expect(seen).not.toContain(false);
 });

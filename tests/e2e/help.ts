@@ -50,3 +50,5 @@ export const test = base.extend<{ world: World }>({
   world: async ({ browser, baseURL, timezoneId, locale }, use) => { const w = new World(browser, { baseURL, timezoneId, locale, serviceWorkers: 'block' }); await use(w); await w.close(); },
 });
 export const noSideScroll = async (p: Page): Promise<void> => { expect(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0); };
+/** Everything this device saved has reached the cloud, the mark for today's opening included. */
+export const settled = async (p: Page): Promise<void> => { await expect.poll(() => p.evaluate(() => new Promise<number>(ok => { const r = indexedDB.open('jarvis-v1'); r.onsuccess = () => { const d = r.result, t = d.transaction(['outbox', 'records']); const a = t.objectStore('outbox').count(), b = t.objectStore('records').count(); t.oncomplete = () => { ok(b.result ? a.result : 99); d.close(); }; }; }))).toBe(0); };

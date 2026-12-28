@@ -1,7 +1,30 @@
-// Which screen shows for which address.
-import { Shell } from './shell';
+// Which screen shows for which address. Areas are fetched when first opened, so the first load stays small.
+import type { ComponentType } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
+import { Shell, RAIL, RAIL_END, TABS } from './shell';
 import { route } from './router';
-import { TestPage } from '../areas/system/test-page';
+import { today } from './boot';
+import { Empty, ErrorBoundary, Headline, Loading } from '../design/ui';
+import { logScreen } from '../data/log';
+import { markOpened } from '../areas/shared/day';
+
+type Load = () => Promise<ComponentType<{ parts: string[] }>>;
+const system = () => import('../areas/system/index');
+const PAGES: Record<string, Load> = {
+  '': async () => (await import('../areas/system/test-page')).TestPage,
+  more: async () => (await system()).More, settings: async () => (await system()).Settings, bin: async () => (await system()).Bin, sync: async () => (await system()).Attention, history: async () => (await system()).History,
+  ...(import.meta.env.MODE === 'test' || import.meta.env.DEV ? { gallery: async () => (await import('../dev/gallery')).Gallery } : {}),
+};
+const got = new Map<string, ComponentType<{ parts: string[] }>>();
+function Page({ name, parts }: { name: string; parts: string[] }) {
+  const [, again] = useState(0), [bad, setBad] = useState(false), C = got.get(name), load = PAGES[name];
+  useEffect(() => { setBad(false); if (!C && load) load().then(c => { got.set(name, c); again(n => n + 1); }, () => setBad(true)); }, [name]);
+  if (!load) return <><Headline main="Nothing here." /><Empty action={<a class="btn main" href="#/">Go home</a>}>This address doesn't lead anywhere.</Empty></>;
+  if (bad) return <><Headline main="Couldn't open this." /><Empty action={<button type="button" class="btn main" onClick={() => location.reload()}>Try again</button>}>This part of Jarvis is not on this device yet. Connect to the internet and try again. Your entries are safe.</Empty></>;
+  return C ? <ErrorBoundary resetKey={route.value.path}><C parts={parts} /></ErrorBoundary> : <><h1 class="vh">Loading</h1><Loading /></>;
+}
 export function Screens() {
-  void route.value; return <Shell nav={{ rail: [['', 'Test page', 'flask-conical']], end: [], tabs: [] }}><TestPage /></Shell>;
+  const { path, parts } = route.value, day = today.value;
+  useEffect(() => { void markOpened(day); }, [day]); useEffect(() => { logScreen(path); }, [path]);
+  return <Shell nav={{ rail: RAIL, end: RAIL_END, tabs: TABS }}><Page name={parts[0] ?? ''} parts={parts.slice(1)} /></Shell>;
 }
