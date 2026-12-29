@@ -177,3 +177,5 @@ Earlier tests changed for 5.0, only where home changed on purpose; none was remo
 - `mind`: journal reached under Mind (T-FR-MND-05), prompts in the sheet (T-FR-PRF-01). `money`: safe to spend in the sentence (T-FR-MON-06, 04), bills as one line (T-FR-DAY-15). `views`: the letter in the sheet (T-FR-VIS-05), search starts from the tiles (T-FR-SYS-16).
 - `v2`: strip on the page of a day (V2-01), evening (V2-06), figure in the sentence (V2-08). `v3`: V3-4.2, V3-6.6, V3-7.5, V3-13.1. `v4`: V4-7 (five tests) and S5. `refresh`: M2, M1 on home, T7. `speed`: the water button.
 - Unit: the wording "Your list is done." in `day.test.ts`; `dayLine` went away in `refresh.test.ts`.
+
+Two test helpers were made steadier during the release, after WebKit on GitHub stopped it twice; the app was not changed for either: V4-7 (the attention lines were counted before all rules had run) and the `press` helper of `v3` (it looked in the sheet for a button that a slow page had not shown yet).
