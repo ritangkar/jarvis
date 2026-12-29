@@ -145,6 +145,12 @@ Home answers "what now, and how has it been" and logs the everyday things withou
 - **Steps:** a ring and a dashed line only with a goal of the owner's own.
 - **Mood:** five faces, each with its word: Awful, Low, Okay, Good, Great.
 
+## Breathe and the tree
+
+- **Breathe** (Mind, Calm, and a card on home): in for 4 seconds, out for 6, for 1, 3, 5 or 10 minutes. The flower opens to 1.28 and closes to 0.74. With reduced motion it only fades, and the words lead. The time comes from the clock. The screen stays on where the browser allows it. Nothing is saved. No claims about health.
+- **The tree** (`src/rules/blossom.ts`): the same tree every time, only its growth changes. One finished habit is one watering. 60 are full blossom, then it goes to the grove. It never wilts, shrinks or complains, and it is not a score: no points, no streaks, no levels.
+- Petals fall only from a tree in full blossom, only while it is in sight, and not with reduced motion.
+
 ## Pictures
 
 On home, for habits, for meals, and one banner under the heading of every page (asked for by the owner, version 5.1.0). Rows, forms and sheets stay plain.
@@ -171,7 +177,7 @@ From 1024 px. Seven columns, today tinted (`--today`), cards with tick, words an
 
 ## Motion
 
-CSS only, transform and opacity. 150 ms for an answer to a press, 240 ms for what enters, 460 ms for the mic panel (`clip-path`), 700 ms for a flower that opens, ease-out. With reduced motion the state changes without movement. No confetti, tilt, shimmer or counting numbers.
+CSS only, transform and opacity. 150 ms for an answer to a press, 240 ms for what enters, 460 ms for the mic panel (`clip-path`), 700 ms for a flower that opens or a tree that grows, 1.7 s for a glass that is poured, 4 and 6 s for breathing, ease-out. With reduced motion the state changes without movement. No confetti, tilt, shimmer or counting numbers.
 
 ## Words
 

@@ -91,6 +91,10 @@ Asked for and approved by the owner: a new home for the phone, a mic in the midd
 
 Sections 5 to 7 and 9 of the request: four scenes, the month and the categories as rings, budgets as bars, the jug, the moon, steps and mood, and the laptop's rows. The security rules, record types and calculations did not change. New preferences: `settings.prefs.scene` and `stepGoal`.
 
+## Version 5.4.2 (built, not released)
+
+Section 8 of the request: breathing and the tree, on their own page and on home. The security rules and record types did not change. New preference: `settings.prefs.tree`, with its own rule for two devices.
+
 ## Next action
 
 The owner tries 5.3.0 on the laptop and the phone. What works is written in `docs/owner-checks.json`; what does not is fixed first.

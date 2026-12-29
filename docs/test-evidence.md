@@ -232,3 +232,13 @@ Earlier tests changed for 5.4.1, only where the request changes the behaviour; n
 - `home`: Money, Body and Goals have the scene instead of a banner; water on Body is the jug. `day53`: the laptop has the row of cards instead of the tiles; the hours of sleep stand under the moon.
 - `money`: the sums of the month are read from the card "so far" instead of the table.
 - `day` T-FR-DAY-11 and the helper for the +: they wait for the title and for a closed form (a slow WebKit machine, nothing in the app).
+
+## Version 5.4.2, 29 December 2026 (cloud container and GitHub)
+
+| Test | Result |
+|---|---|
+| 13 new unit tests in `tree.test.ts`: the four that came with the drawing; waterings with undo, a finished tree and the grove; two devices, also through the real merge; the check before saving | Tested successfully |
+| 9 new browser tests in `look542.spec.ts`: a whole minute of breathing, stopping, leaving in the middle, from home; the tree with ticks and undo, full blossom, the grove; two devices offline at the same time; the undo of another choice; hidden on home, offline; six widths, large text | Tested with limitations: a stand-in for Google, invented records |
+| Keeping a real screen awake, a real phone, the owner's own records | Not tested |
+
+One earlier test changed: in `home` the page Calm has the scene instead of a banner.

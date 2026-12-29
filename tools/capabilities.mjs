@@ -127,6 +127,8 @@ ADD-13|The month as a ring|What is left of this month's income, where the money 
 ADD-14|Water jug|A jug that fills with every glass you pour, up to your own target.|water jug glass drink pour|body
 ADD-15|Sleep by the moon|Drag the moon along its arc to log how long you slept. The last seven nights stand below.|sleep moon hours night slider|body
 ADD-16|Scenes|River, Gulmohar, Lotus pond or Monsoon behind Money, Body and Mind, each with its own colours.|scene theme river gulmohar lotus monsoon colours|settings/appearance
+ADD-17|Breathe|A flower opens and closes for 1, 3, 5 or 10 minutes: in for 4 seconds, out for 6. Nothing is saved.|breathe calm meditate relax minutes flower|mind/breathe
+ADD-18|Your tree|Every finished habit waters a tree. After 60 it is in full blossom and goes to your grove.|tree grow habits water blossom grove|mind/breathe
 `.trim().split('\n').map(l => { const [id, name, description, keywords, where] = l.split('|'); return { id, name, description, keywords: keywords.split(' '), where }; });
 const V3 = JSON.parse(readFileSync('docs/v3/features.json', 'utf8')).features.map(f => ({ id: f.id, name: f.name, description: f.description, keywords: f.keywords, where: f.where }));
 const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(f => (f.isDirectory() ? walk(join(d, f.name)) : [join(d, f.name)])), files = walk('tests').filter(f => /\.(test|spec)\.ts$/.test(f)).map(f => [f, readFileSync(f, 'utf8')]);
@@ -136,5 +138,5 @@ const CHECKS = { 'SYS-01': 'signin', 'SYS-04': 'sync', 'SYS-05': 'sync', 'SYS-13
 const ALL = [...LIST, ...V3], esc = s => s.replaceAll('.', '\\.');
 const out = ALL.map(c => { const how = [...new Set(files.filter(([, t]) => new RegExp(`${/^(ADD|V3)/.test(c.id) ? '' : 'FR-'}${esc(c.id)}(?![\\d.]*\\d)`).test(t)).map(([f]) => kindOf(f)))].sort(); return { id: `CAP-${c.id}`, name: c.name, description: c.description, keywords: c.keywords, where: c.where, version, status: how.length ? (live ? 'deployed' : 'tested') : 'planned', how, ...(CHECKS[c.id] ? { check: CHECKS[c.id] } : {}) }; });
 const missing = out.filter(c => !c.how.length).map(c => c.id); if (process.argv.includes('--check') && missing.length) { console.error(`No test names: ${missing.join(', ')}`); process.exit(1); }
-if (new Set(out.map(c => c.id)).size !== ALL.length || LIST.length !== 122) { console.error(`${LIST.length} entries instead of 122, or an ID twice`); process.exit(1); }
+if (new Set(out.map(c => c.id)).size !== ALL.length || LIST.length !== 124) { console.error(`${LIST.length} entries instead of 124, or an ID twice`); process.exit(1); }
 writeFileSync('public/capabilities.json', JSON.stringify(out, null, 0).replaceAll('},{', '},\n{') + '\n'); console.log(`${out.length} capabilities, ${out.length - missing.length} with tests${missing.length ? `; not yet: ${missing.join(' ')}` : ''}`);
