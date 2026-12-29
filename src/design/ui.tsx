@@ -12,11 +12,16 @@ export type Colour = (typeof COLOURS)[number];
 export const colourVar = (c?: string): string => `var(--c-${(COLOURS as readonly string[]).includes(c ?? '') ? c : 'slate'})`;
 
 // ---------- headline and cards ----------
+export interface Picture { name: string; tall: boolean }
+/** The picture of the page that is open. The app sets it, so no page has to name its own. */
+export const headPicture = signal<Picture | null>(null);
+/** Decoration only: a file of its own that goes on to both sides on a wide screen. */
+export const Banner = ({ name, tall }: Picture) => <img key={name} class={`banner ${tall ? 'tall' : ''}`} src={`${import.meta.env.BASE_URL}art/banners/${name}.svg`} alt="" width={390} height={tall ? 132 : 104} draggable={false} />;
 /** One header for every page: the way back, the name, one line that says what matters now, and up to two actions. */
 export function Headline({ date, main, second, actions, children, back }: { date?: Kids; main: Kids; second?: Kids; actions?: Kids; children?: Kids; back?: { href: string; name: string; up?: boolean } | null }) {
   // A page about one record has its own name as the title. The full stop between title and line is only read out.
   const named = typeof date === 'string' && date !== '', own = typeof main === 'string' ? main.replace(/\.$/, '') : main;
-  return <header class={`head plainly ${back ? 'back' : ''}`}><div class="date">{back ? <a class={`backlink ${back.up ? 'up' : ''}`} href={back.href}><Icon name="arrow-left" />{back.name}</a> : named ? null : date}</div>{actions && <div class="acts">{actions}</div>}{children}<h1 tabIndex={-1}>{named ? <><span class="name">{date}</span> {(main || second) && <span class="mean">{main}{second && <> {second}</>}</span>}</> : <><span class="name">{own}{typeof main === 'string' && main.endsWith('.') && <span class="vh">.</span>}</span>{second && <> <span class="mean">{second}</span></>}</>}</h1></header>;
+  return <><header class={`head plainly ${back ? 'back' : ''}`}><div class="date">{back ? <a class={`backlink ${back.up ? 'up' : ''}`} href={back.href}><Icon name="arrow-left" />{back.name}</a> : named ? null : date}</div>{actions && <div class="acts">{actions}</div>}{children}<h1 tabIndex={-1}>{named ? <><span class="name">{date}</span> {(main || second) && <span class="mean">{main}{second && <> {second}</>}</span>}</> : <><span class="name">{own}{typeof main === 'string' && main.endsWith('.') && <span class="vh">.</span>}</span>{second && <> <span class="mean">{second}</span></>}</>}</h1></header>{headPicture.value && <Banner {...headPicture.value} />}</>;
 }
 /** A section: its title stands above, the content sits on the one card style. hero = the page's figure, straight on the page. */
 export function Card({ title, aside, hero, cls = '', children, id }: { title?: Kids; aside?: Kids; hero?: boolean; cls?: string; children?: Kids; id?: string }) {

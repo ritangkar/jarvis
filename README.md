@@ -2,7 +2,7 @@
 
 A private planner for one person: day, habits, money, body, mind, learning, work, household and travel in one web app. It works offline, syncs between devices, and is free to run.
 
-**App:** https://ritangkar.github.io/jarvis/ · **Status:** version 4.2.0 is live, see [docs/progress.md](docs/progress.md)
+**App:** https://ritangkar.github.io/jarvis/ · **Status:** version 5.0.0 is live, see [docs/progress.md](docs/progress.md)
 
 The code is public. The records are not: they live in the owner's own Firebase database, and [security rules](firebase/firestore.rules.template) let in one Google account only. There is no AI, tracking, email or notification in the app.
 

@@ -101,10 +101,13 @@ Home answers "what now, and how has it been" and logs the everyday things withou
 
 ## Pictures
 
-Allowed on home, for habits, for meals, and as a banner of 132 px at the top of Money, Body and Goals. Lists, forms, records and medical pages stay plain.
+On home, for habits, for meals, and one banner under the heading of every page (asked for by the owner, version 5.1.0). Rows, forms and sheets stay plain.
+
+- **Banners:** 132 px on the first page of an area, 104 px on the pages below it. What stands on the shelf belongs to that page. `src/app/pictures.ts` says which page has which; a record has the one of its list. `node tools/banners.mjs` draws them, and each goes on to both sides, so a wide screen shows more of the room and never a cut picture.
+- **None** on a running workout, on Erase, over search results and in print. A trip with its own cover shows that instead.
 
 - Flat shapes, no outlines, no people or faces, no text, three or four main shapes, the colours of the supplied files, one plain surface at the bottom. Never photos, characters or artwork of other apps.
-- They are files under `public/art/`, never part of the scripts, with fixed sizes so nothing jumps. The scenes are made by `node tools/art.mjs`.
+- They are files under `public/art/`, never part of the scripts, with fixed sizes so nothing jumps. The river is made by `node tools/art.mjs`, the banners by `node tools/banners.mjs`.
 - They are decoration: empty `alt`, except the scene, which says what it shows. What they mean is always also said in words: a habit that is done has a tick, its words and its pressed state.
 - Not done is grey and faded, done is in full colour. In the dark theme pictures stand at 85% brightness.
 - A habit takes the picture that fits its name, another one the owner chose, or a small copy of their own photo.

@@ -34,6 +34,11 @@
       "id": "5.0",
       "name": "Home with pictures",
       "description": "River scene and sentence, four tiles, next, one line for bills, picture habits, eaten today with the usual meal, last seven days, what changed, the evening page"
+    },
+    {
+      "id": "5.1",
+      "name": "A picture on every page",
+      "description": "One fitting banner under the heading of every page, drawn in the style of home, wide enough for every screen"
     }
   ]
 }
