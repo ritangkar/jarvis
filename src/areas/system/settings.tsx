@@ -7,7 +7,8 @@ import { chooseDevice, deviceKind, online, signOut, sync, syncNow, uid } from '.
 import { HeadActions, keysOn, setKeys, SyncNow } from '../../app/shell';
 import { backOf } from '../../app/map';
 import { href } from '../../app/router';
-import { setTheme, theme, type Theme } from '../../app/theme';
+import { dark, scene, setScene, setTheme, theme, type Theme } from '../../app/theme';
+import { SCENES, type SceneName } from '../../rules/look';
 import { offlineReady } from '../../app/update';
 import { isInstalled, type DeviceKind } from '../../auth/local';
 import type { LogRow } from '../../data/db';
@@ -35,7 +36,9 @@ export function Settings({ parts }: { parts: string[] }) {
 }
 export const backTo = (path: string) => { const b = backOf(path); return b && { href: href(b.path), name: b.name, up: b.up }; };
 const LOOKS: [Theme, string, string][] = [['day', 'Follows the day', 'Light until 6 pm, evening colours until 4 am'], ['device', 'Same as the device', 'As your phone or laptop is set'], ['light', 'Light', 'At every hour'], ['dark', 'Dark', 'Evening colours at every hour']];
-const Look = () => <Card title="Colours"><div class="rows" role="radiogroup" aria-label="Colours">{LOOKS.map(([k, n, d]) => <button type="button" role="radio" key={k} class="radio" aria-checked={theme.value === k} onClick={() => setTheme(k)}><i aria-hidden="true" /><span>{n}<small>{d}</small></span></button>)}</div></Card>;
+const SCENE_SAY: Record<SceneName, string> = { river: 'Green water, a boat that crosses during the day', gulmohar: 'Red blossom on a warm sky', lotus: 'Pink flowers on a still pond', monsoon: 'Rain over green fields' };
+const Look = () => <><Card title="Colours"><div class="rows" role="radiogroup" aria-label="Colours">{LOOKS.map(([k, n, d]) => <button type="button" role="radio" key={k} class="radio" aria-checked={theme.value === k} onClick={() => setTheme(k)}><i aria-hidden="true" /><span>{n}<small>{d}</small></span></button>)}</div></Card>
+  <Card title="Scene"><p class="small muted">Behind the top of Money, Body and Mind, with its own colours for the main cards. On all your devices.</p><div class="scenes" role="radiogroup" aria-label="Scene">{SCENES.map(([k, n]) => <button type="button" role="radio" key={k} aria-checked={scene.value === k} onClick={() => { const was = scene.value; setScene(k); void save(setPrefs(p => ({ ...p, scene: k })), `Scene: ${n}.`).catch(() => setScene(was)); }}><img src={`${import.meta.env.BASE_URL}art/scenes/${k}-${dark.value ? 'evening' : 'day'}.svg`} alt="" width={160} height={96} draggable={false} /><b>{n}</b><small>{SCENE_SAY[k]}</small></button>)}</div></Card></>;
 function Tracking() {
   const [glass, setGlass] = useState<number | null>(null), g = glass ?? settings().glassMl ?? 250;
   return <><Card title="Water"><NumberField label="Glass size" unit="ml" value={g} step={50} min={50} max={2000} onValue={v => { setGlass(v); if (v && v >= 50 && v <= 2000) void setSettings(d => ({ ...d, glassMl: Math.round(v) })); }} hint="Every water button adds this much." /></Card><AreaEditor /><OwnFields /></>;
@@ -54,7 +57,7 @@ const PRIVACY: [string, string[]][] = [['Where records are kept', ['Records are 
 const Privacy = () => <Card>{PRIVACY.map(([h, l]) => <section class="grp" key={h}><h2 class="grp-h">{h}</h2>{l.map(t => <p key={t}>{t}</p>)}</section>)}</Card>;
 function About() {
   const [log, setLog] = useState<LogRow[] | null>(null), text = (log ?? []).map(l => `${new Date(l.at).toISOString()} ${l.app} ${l.screen || 'home'} ${l.code}`).join('\n');
-  return <><Card title="This version"><p>Version {__APP_VERSION__} ({__COMMIT__}), {dateShort(localDay(new Date(__BUILT_AT__)))} {__BUILT_AT__.slice(0, 4)}</p><p class="small muted">Food values are typical or estimated. Labels, recipes and brands differ.</p><p class="small muted">Includes Instrument Sans (SIL Open Font Licence) and Lucide icons (ISC licence). The river, the habits, the plates and the banners were drawn for Jarvis.</p></Card>
+  return <><Card title="This version"><p>Version {__APP_VERSION__} ({__COMMIT__}), {dateShort(localDay(new Date(__BUILT_AT__)))} {__BUILT_AT__.slice(0, 4)}</p><p class="small muted">Food values are typical or estimated. Labels, recipes and brands differ.</p><p class="small muted">Includes Instrument Sans (SIL Open Font Licence) and Lucide icons (ISC licence). The scenes, the flowers and lamps, the jug, the habits, the plates and the banners are original work for Jarvis.</p></Card>
     <Card title="For finding faults"><button type="button" class="link" onClick={() => void store.events().then(setLog)}>Technical list</button>{log && <div class="stack-s"><p class="muted">The last {log.length} technical events. Codes only, no records.</p><textarea class="in" readOnly rows={8} aria-label="Technical list" value={text} /><Button small icon="copy" onClick={() => void navigator.clipboard?.writeText(text).then(() => toast('Copied.'))}>Copy</Button></div>}</Card></>;
 }
 export const InstallHelp = () => { const ios = /iPhone|iPad|iPod/.test(navigator.userAgent); return <Remind icon="smartphone">{ios ? 'To add Jarvis to your Home Screen: in Safari press Share, then Add to Home Screen.' : 'To install Jarvis: open the browser menu, then Install app or Add to Home screen.'}</Remind>; };

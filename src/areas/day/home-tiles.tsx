@@ -20,7 +20,7 @@ import { kcalOn, running as workout, sessions, targets } from '../body/service';
 import { openMeal } from '../body/food';
 import { addWater } from './quick';
 import { planData, waterOn } from './service';
-import { Ring } from './picture';
+import { Ring } from '../../design/ring';
 
 export interface Spent { figure: string; under: string; over: boolean; any: boolean; share: number | null }
 /** The same figures as safe to spend: what today's allowance counts as spent, and nothing else. */
@@ -45,11 +45,17 @@ export function sleepOn(day: string): { minutes: number; off: number | null } | 
 export function Tiles({ day }: { day: string }) {
   const k = kcalOn(day), tar = targets(day), w = waterOn(day), sp = spentToday(day), z = sleepOn(day), off = z?.off ?? null;
   return <section class="tilesq" aria-label="Today so far">
-    <Tile to="body/food" name="Water" figure={w === null ? 'Not logged' : litres(w)} empty={w === null} under={tar?.waterMl ? `of ${litres(tar.waterMl)}` : ''} press={`Add ${litres(settings().glassMl ?? 250)} of water`} act={() => void addWater(day)}><Glass share={tar?.waterMl ? (w ?? 0) / tar.waterMl : null} /></Tile>
-    <Tile to="body/checkin" name="Sleep" figure={z ? duration(z.minutes) : 'Not logged'} empty={!z} under={off === null ? '' : Math.abs(off) < 15 ? 'as usual' : `${duration(Math.abs(off))} ${off < 0 ? 'less' : 'extra'}`} icon={z ? 'pen-line' : 'plus'} press={z ? 'Change sleep' : 'Log sleep'} act={() => openCheckin(day)}><Moon /></Tile>
+    <Tile to="body" name="Water" figure={w === null ? 'Not logged' : litres(w)} empty={w === null} under={tar?.waterMl ? `of ${litres(tar.waterMl)}` : ''} press={`Add ${litres(settings().glassMl ?? 250)} of water`} act={() => void addWater(day)}><Glass share={tar?.waterMl ? (w ?? 0) / tar.waterMl : null} /></Tile>
+    <Tile to="body" name="Sleep" figure={z ? duration(z.minutes) : 'Not logged'} empty={!z} under={off === null ? '' : Math.abs(off) < 15 ? 'as usual' : `${duration(Math.abs(off))} ${off < 0 ? 'less' : 'extra'}`} icon={z ? 'pen-line' : 'plus'} press={z ? 'Change sleep' : 'Log sleep'} act={() => openCheckin(day)}><Moon /></Tile>
     <Tile to="body/food" name="Food" figure={k ? sayTotal(k) : 'Not logged'} empty={!k} under={tar?.kcal ? `of ${group(tar.kcal)} kcal` : k ? 'kcal' : ''} press="Log a meal" act={() => void store.load(['food', 'recipe']).then(() => openMeal())}><Ring share={tar?.kcal ? (k?.sum ?? 0) / tar.kcal : null} size={58} w={22} colour="r-food"><Icon name="utensils" /></Ring></Tile>
     {sp ? <Tile to="money" name="Spent" figure={sp.any || sp.over ? sp.figure : 'Not logged'} empty={!sp.any && !sp.over} warn={sp.over} under={sp.any || sp.under !== 'today' ? sp.under : ''} press="Add an expense" act={() => openAdd()}><Ring share={sp.share} size={58} w={22} colour={sp.over ? 'r-over' : 'r-spent'}><Icon name="indian-rupee" /></Ring></Tile> : <Tile to="money" name="Spent" figure="Add an account" empty under="" press="Add an account" act={() => go('money')}><Ring share={null} size={58} w={22} colour="r-spent"><Icon name="indian-rupee" /></Ring></Tile>}
   </section>;
+}
+/** The same two on a laptop, taller, beside the schedule (5.4.1). */
+export function TallTiles({ day }: { day: string }) {
+  const tar = targets(day), w = waterOn(day), z = sleepOn(day), off = z?.off ?? null, glass = litres(settings().glassMl ?? 250);
+  return <><section class="card talltile" aria-label="Water"><a href={href('body')}><h2>Water</h2><Glass share={tar?.waterMl ? (w ?? 0) / tar.waterMl : null} /><b class={w === null ? 'none' : ''}>{w === null ? 'Not logged' : litres(w)}</b><span>{tar?.waterMl ? `of ${litres(tar.waterMl)}` : ''}</span></a><button type="button" class="btn" aria-label={`Add ${glass} of water`} onClick={() => void addWater(day)}>+ {glass}</button></section>
+    <section class="card talltile" aria-label="Sleep"><a href={href('body')}><h2>Sleep</h2><Moon /><b class={z ? '' : 'none'}>{z ? duration(z.minutes) : 'Not logged'}</b><span>{off === null ? '' : Math.abs(off) < 15 ? 'as usual' : `${duration(Math.abs(off))} ${off < 0 ? 'less' : 'extra'}`}</span></a><button type="button" class="btn" onClick={() => openCheckin(day)}>{z ? 'Change' : 'Log sleep'}{z && <span class="vh"> sleep</span>}</button></section></>;
 }
 const TRAIN = /\b(gym|work ?outs?|exercise|strength|training|lift(ing)?|leg day|push day|pull day)\b/i;
 /** How many workouts a week the owner set out to do, from a habit about training. A goal that only counts to a total gives no weekly number. */

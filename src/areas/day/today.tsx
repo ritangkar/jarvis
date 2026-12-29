@@ -1,7 +1,7 @@
 // Home (5.4): the habit picture and one sentence, four tiles, habits, priorities, the schedule, then bills, habits, what was eaten, the last seven days. From 18:00 it closes the day.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Button, FEEL, Feel, IconButton, Loading, NavRow, openForms, ProgressBar } from '../../design/ui';
+import { Button, Faces, FEEL, Feel, MOODS, IconButton, Loading, NavRow, openForms, ProgressBar } from '../../design/ui';
 import { nowMs, online, store, sync, today } from '../../app/boot';
 import { go, href } from '../../app/router';
 import { SyncNow } from '../../app/shell';
@@ -33,7 +33,9 @@ import { FirstSteps, GoneCard } from './first';
 import { TypeDay } from './type-day';
 import { NextDays, Priorities, Schedule } from './plan-today';
 import { BloomBar, HomePicture, TopBar } from './picture';
-import { Tiles, WorkoutCard } from './home-tiles';
+import { TallTiles, Tiles, WorkoutCard } from './home-tiles';
+import { StepsRing } from '../body/play';
+import { MonthCard, WhereItWent } from '../money/spend';
 import { Speak } from './speak';
 import { canSpeak, speaking } from '../../app/shell';
 import { chosen } from '../../app/theme';
@@ -74,7 +76,7 @@ export function Home() {
   const tiles = has('tiles') && <Tiles day={day} />, whole = late && <button type="button" class="link whole" onClick={() => openDayCard(day)}>See your whole day</button>, workoutCard = has('workout') && <WorkoutCard day={day} />, urgent = has('attention') && <UrgentLines day={day} />, cards = has('habits') && <HabitCards day={day} evening={eve} />, prio = has('priorities') && <Priorities day={day} />, plan = has('schedule') && !first && <Schedule day={day} />;
   return <div class={`home ${picture ? '' : 'noscene'}`}>{picture ? <HomePicture evening={eve} spots={places} done={done} all={due.length} date={date} main={line.main} second={line.second} actions={acts} /> : <header class="scene plainhead"><div class="scene-top"><div class="date">{date}</div><div class="acts">{acts}</div></div><h1 tabIndex={-1}>{line.main}{line.second && <> <span>{line.second}</span></>}</h1></header>}
     {!wide.value && <TopBar date={dateTitle(day)} done={done} all={due.length} />}{picture && <BloomBar evening={eve} done={done} all={due.length} onLook={setLook} />}{has('type') && (wide.value ? <TypeDay day={day} /> : <Speak day={day} />)}
-    {wide.value ? <><Notices /><LookLine first={first} />{first && <FirstSteps />}<div class="home-cols">{(tiles || whole) && <div class="col-top">{tiles}{whole}</div>}<div class="hstack col-main">{workoutCard}{urgent}{plan}{prio}{show.filter(k => !SIDE.has(k)).map(part)}</div><div class="hstack col-side">{cards}{show.filter(k => SIDE.has(k)).map(part)}</div></div></> : <>{tiles}{whole}<Notices /><LookLine first={first} />{first && <FirstSteps />}{workoutCard}{urgent}{cards}{prio}{plan}{show.map(part)}</>}</div>;
+    {wide.value ? <><Notices /><LookLine first={first} />{first && <FirstSteps />}{(has('schedule') || has('tiles')) && !first && <div class="home-row">{plan}{has('tiles') && <><TallTiles day={day} /><StepsRing day={day} /></>}</div>}{first && tiles}{has('month') && !first && accounts().length > 0 && <div class="home-row money2"><MonthCard /><WhereItWent /></div>}<div class="home-cols"><div class="hstack col-main">{whole}{workoutCard}{urgent}{prio}{show.filter(k => !SIDE.has(k)).map(part)}</div><div class="hstack col-side">{cards}{show.filter(k => SIDE.has(k)).map(part)}</div></div></> : <>{tiles}{whole}<Notices /><LookLine first={first} />{first && <FirstSteps />}{workoutCard}{urgent}{cards}{prio}{plan}{show.map(part)}</>}</div>;
 }
 /** Said once: the colours follow the day now. Someone who chose their colours is not told. */
 function LookLine({ first }: { first: boolean }) {
@@ -141,9 +143,9 @@ const FEELS: ['mood' | 'energy', string][] = [['mood', 'Mood'], ['energy', 'Ener
 /** The same records as the check-in under Body and the journal under Mind. */
 function HowWasIt({ day, journal }: { day: string; journal: boolean }) {
   const d = dayOf(day), q = questionsFor(day)[0]!, was = d.journal?.[q.id]?.text ?? '', [text, setText] = useState(was), seen = useRef(was); if (was !== seen.current) { seen.current = was; if (text !== was) setText(was); }
-  const set = (f: 'mood' | 'energy', v: number | null): void => void save(saveDay(day, x => { const o = { ...x }; if (v === null) delete o[f]; else o[f] = v; return o; }), v === null ? 'Taken back.' : `${f === 'mood' ? 'Mood' : 'Energy'}: ${FEEL[v - 1]!.toLowerCase()}.`);
+  const set = (f: 'mood' | 'energy', v: number | null): void => void save(saveDay(day, x => { const o = { ...x }; if (v === null) delete o[f]; else o[f] = v; return o; }), v === null ? 'Taken back.' : `${f === 'mood' ? 'Mood' : 'Energy'}: ${(f === 'mood' ? MOODS : FEEL)[v - 1]!.toLowerCase()}.`);
   const keep = (): void => { const t = text.trim(); if (t === was) return; void save(saveDay(day, x => { const j = { ...x.journal }; if (t) j[q.id] = { q: j[q.id]?.q ?? q.q, text: t }; else delete j[q.id]; return { ...x, journal: j }; }), 'Written down.'); };
-  return <Box title="How was today?"><div class="howday">{FEELS.map(([f, name]) => <Feel key={f} said name={name} value={d[f] ?? null} onValue={v => set(f, v)} />)}{journal && <div class="field"><label for="day-line">{d.journal?.[q.id]?.q ?? q.q}</label><textarea id="day-line" class="in" rows={2} placeholder="A line is enough" maxLength={20000} value={text} onInput={e => setText(e.currentTarget.value)} onBlur={keep} />{text.trim() !== was && <div><Button small onClick={keep}>Keep it</Button></div>}</div>}</div></Box>;
+  return <Box title="How was today?"><div class="howday">{FEELS.map(([f, name]) => (f === 'mood' ? <Faces key={f} value={d[f] ?? null} onValue={v => set(f, v)} /> : <Feel key={f} said name={name} value={d[f] ?? null} onValue={v => set(f, v)} />))}{journal && <div class="field"><label for="day-line">{d.journal?.[q.id]?.q ?? q.q}</label><textarea id="day-line" class="in" rows={2} placeholder="A line is enough" maxLength={20000} value={text} onInput={e => setText(e.currentTarget.value)} onBlur={keep} />{text.trim() !== was && <div><Button small onClick={keep}>Keep it</Button></div>}</div>}</div></Box>;
 }
 function Tomorrow({ day }: { day: string }) {
   const tom = addDays(day, 1), l = itemsOn(tom, planData()).filter(i => !i.done).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'));

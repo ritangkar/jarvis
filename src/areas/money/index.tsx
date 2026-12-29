@@ -2,14 +2,14 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { BalancePages, AccountsPage, CategoriesPage, DebtsPage, WorthPage } from './more';
 import { IconButton, Button, Card, Empty, Headline, Item, Loading, openForms, ProgressBar, Remind, saidDate, Select, TextField, Menu, type MenuRow, Period, Segmented } from '../../design/ui';
-import { ChartCard, RingChart, type Part } from '../../design/charts';
+import { ChartCard, RingChart } from '../../design/charts';
 import { Icon } from '../../design/icon';
 import { store, today } from '../../app/boot';
 import { back, href, route, go } from '../../app/router';
 import { AreaPage } from '../../app/nav';
 import { addDays, addMonths, monthEnd, monthOf, diffDays } from '../../rules/dates';
 import { dateMid, dateMonth, dateYear, monthLong, pct, plural, rupees, rupeeColumn } from '../../rules/format';
-import { budgetRows, emisToBill, goalState, heldIn, isAsset, spentIn, sumsBetween, under, unpaidBills, unpaidLoans, type DueItem, type Entry, worthOn } from '../../rules/book';
+import { budgetRows, emisToBill, goalState, heldIn, isAsset, sumsBetween, under, unpaidBills, unpaidLoans, type DueItem, type Entry, worthOn } from '../../rules/book';
 import { spendingOf } from '../../rules/money';
 import { save as saveIt, useTypes } from '../shared/data';
 import { here } from '../shared/sheets';
@@ -21,6 +21,7 @@ import { AheadPage, GoalAhead } from './ahead';
 import { TaxPapers, Valuables } from './papers';
 import { QuickExpenses } from './often';
 import { SafeSum, Statement } from './safe';
+import { BudgetBar, budgetHue, BudgetsCard, folded, MonthCard, NO_CATEGORY, spendParts, WhereItWent } from './spend';
 import { BillGroups } from './due';
 import { AddHere } from '../shared/parts';
 import { project } from '../../rules/ahead';
@@ -30,7 +31,7 @@ import type { BillData } from '../../data/schema.gen';
 import { openAccount, openAdd, openEmi, openEntry, openGoalMoney } from './forms';
 import { openBill, openBudget, openGoal } from './more-forms';
 import { openAllocation, openDelete } from './fix';
-import { accountName, accounts, assetValue, book, categories, category, categoryName, categoryOptions, history, MONEY_TYPES, placeName, topCategories, view, duesUntil, byDay, balanceNow } from './service';
+import { accountName, accounts, assetValue, book, categories, category, categoryName, categoryOptions, history, MONEY_TYPES, placeName, view, duesUntil, byDay, balanceNow } from './service';
 
 export const Page = AreaPage;
 export const entryName = (t: Entry): string => t.note?.trim() || (t.kind === 'transfer' ? `To ${accountName(t.to)}` : ({ income: 'Income', refund: 'Refund', adjustment: 'Balance correction', invest: 'Invested', divest: 'Taken out', loanIn: 'Loan received', loanPayment: 'Loan payment', emiBill: 'EMI billed' } as Record<string, string>)[t.kind] ?? categoryName(t.category));
@@ -59,7 +60,7 @@ function EntryPage({ id }: { id: string }) {
 /** Everything that comes before the next income, in order. */
 export function comingUp(to: string): DueItem[] { const b = book(); return [...unpaidBills(b, to), ...unpaidLoans(b, to)].sort((a, c) => a.due.localeCompare(c.due)); }
 /** Type it in one line; the form opens with what was understood. */
-function OneLine() { const [v, set] = useState(''), go = (): void => { openAdd(v.trim() ? { line: v.trim() } : {}); set(''); }; return <Card title="Quick add"><form class="rowx" onSubmit={e => { e.preventDefault(); go(); }}><input class="in grow" aria-label="Type an expense" placeholder="For example: coffee 150" value={v} maxLength={200} enterKeyHint="next" onInput={e => set(e.currentTarget.value)} /><Button type="submit">Add</Button></form><QuickExpenses /></Card>; }
+function OneLine() { const [v, set] = useState(''), go = (): void => { openAdd(v.trim() ? { line: v.trim() } : {}); set(''); }; return <section class="card" aria-label="Quick add"><div class="card-h"><h2>Quick add</h2></div><form class="rowx" onSubmit={e => { e.preventDefault(); go(); }}><input class="in grow" aria-label="Type an expense" placeholder="For example: coffee 150" value={v} maxLength={200} enterKeyHint="next" onInput={e => set(e.currentTarget.value)} /><Button type="submit">Add</Button></form><QuickExpenses /></section>; }
 /** What is due before the next income, or first after it. Never "paid": only that nothing is due. */
 export function dueLine(t: string): string {
   const v = view(), next = v.next && v.next > t ? v.next : null, until = next ? addDays(next, -1) : addDays(t, 30), before = duesUntil(until), sum = (l: DueItem[]): string => rupees(l.reduce((n, d) => n + d.amount, 0)); if (before.length) return `${sum(before)} due ${next ? `before ${dateMonth(next)}` : 'in the next 30 days'}.`;
@@ -72,11 +73,10 @@ const STATUS: Record<string, () => string> = {
   'money/accounts': () => { const b = balanceNow(), l = accounts().filter(a => a.data.type !== 'card'); return l.length ? rupees(l.reduce((s, a) => s + (b[a.id] ?? 0), 0)) : ''; }, 'money/worth': () => rupees(worthOn(book(), today.value).total),
 };
 function Overview() {
-  const t = today.value, b = book(), e = history(), m = monthOf(t), from = `${m}-01`, sums = sumsBetween(e, from, t), due = dueSoon(t), emis = emisToBill(b, t), any = e.some(x => x.date >= from && x.date <= t);
+  const t = today.value, b = book(), due = dueSoon(t), emis = emisToBill(b, t);
   return <Page at="money" main={dueLine(t)}><div class="cols two">
-    <div class="stack"><Statement />{emis.map(x => <Card key={x.id + x.due} title="Card EMI"><Item icon="credit-card" title={`Was the EMI for ${x.name} billed?`} detail={`${rupees(x.amount)} on ${accountName(x.card)}, statement of ${dateMid(x.due)}`}><Button small onClick={() => openEmi(x)}>Yes, billed</Button></Item></Card>)}
-      {due.length > 0 && <Card title="Bills"><BillGroups list={due} /></Card>}</div>
-    <div class="stack"><OneLine /><Card title={monthLong(m)}>{any ? <Sums s={sums} /> : <p class="muted">Nothing recorded in {monthLong(m).split(' ')[0]}.</p>}</Card>
+    <div class="stack"><Statement /><MonthCard /><WhereItWent />{emis.map(x => <Card key={x.id + x.due} title="Card EMI"><Item icon="credit-card" title={`Was the EMI for ${x.name} billed?`} detail={`${rupees(x.amount)} on ${accountName(x.card)}, statement of ${dateMid(x.due)}`}><Button small onClick={() => openEmi(x)}>Yes, billed</Button></Item></Card>)}</div>
+    <div class="stack"><OneLine /><BudgetsCard />{due.length > 0 && <Card title="Bills"><BillGroups list={due} /></Card>}
       <nav class="sec" aria-label="In Money"><div class="card-h"><h2>In Money</h2></div><Doors groups={MODULES[1]!.groups.slice(1)} say={STATUS} acts={{ 'money/list': ['Add an expense', () => openAdd()], 'money/bills': ['Add a bill', () => openBill()], 'money/goals': ['Add a savings goal', () => openGoal()], 'money/accounts': ['Add an account', () => openAccount()] }} /></nav></div></div></Page>;
 }
 export const Sums = ({ s }: { s: ReturnType<typeof sumsBetween> }) => { const say = rupeeColumn([s.income, s.spending, s.bills, s.shared, s.kept]); return <table class="data"><tbody><tr><th scope="row">Income</th><td>{say(s.income)}</td></tr><tr><th scope="row">Spending</th><td>{say(s.spending)}</td></tr>{s.bills > 0 && <tr><th scope="row">Of this, bills</th><td>{say(s.bills)}</td></tr>}{s.shared > 0 && <tr><th scope="row">Shared household</th><td>{say(s.shared)}</td></tr>}<tr class="total"><th scope="row">Kept</th><td>{say(s.kept)}</td></tr></tbody></table>; };
@@ -87,24 +87,22 @@ const bulkMoney = (l: Entry[]): void => openBulk('Change several entries', () =>
 function Transactions() {
   const q = route.value.query, t = today.value, [month, setMonth] = useState(monthOf(t)), [text, setText] = useState(''), [acc, setAcc] = useState(q.get('account') ?? ''), [cat, setCat] = useState(q.get('category') ?? ''), [shared, setShared] = useState(q.get('shared') === '1'), [recat, setRecat] = useState(false), [more, setMore] = useState(100), [find, setFind] = useState(false), [tools, setTools] = useState(Boolean(acc || cat || shared)), thisMonth = monthOf(t), field = useRef<HTMLDivElement>(null);
   const cats = categories(true), from = month ? `${month}-01` : '2000-01-01', to = month ? monthEnd(month) : '9999-12-31', words = text.toLowerCase().split(/\s+/).filter(Boolean), ids = cat ? under(cats, cat) : null, base = history().filter(e => e.date >= from && e.date <= to && (!acc || e.from === acc || e.to === acc) && (!shared || e.shared) && words.every(w => `${entryName(e)} ${categoryName(e.category)} ${rupees(e.amount)} ${e.amount / 100}`.toLowerCase().includes(w)));
-  const list = sorted(base.filter(e => !ids || ids.has(e.category ?? ''))), spent = list.reduce((s, e) => s + spendingOf(e), 0), up = cat && category(cat)?.data.parent ? category(cat)!.data.parent! : cat, level = up ? [up, ...cats.filter(c => c.data.parent === up).map(c => c.id)] : topCategories().map(c => c.id);
-  // Two categories may have been given the same colour. Side by side in one ring the later one takes the next free colour, always the same one.
-  const HUES = ['blue', 'orange', 'teal', 'violet', 'amber', 'rose', 'green', 'slate'], hue = new Map<string, string>(), used = new Set<string>(); for (const id of [...level].sort()) { const own = category(id)?.data.color, c = own && !used.has(own) ? own : HUES.find(x => !used.has(x)) ?? own ?? 'slate'; hue.set(id, c); used.add(c); }
-  const parts: Part[] = level.map(id => ({ id, label: id === up ? `${categoryName(id)} (no sub-category)` : categoryName(id), colour: hue.get(id), value: spentIn(base, up ? new Set([id]) : under(cats, id), from, to) })).filter(p => p.value > 0).sort((a, b) => b.value - a.value), big = parts.length > 7 ? [...parts.slice(0, 6), { id: '', label: 'The rest', colour: 'slate', value: parts.slice(6).reduce((s, p) => s + p.value, 0) }] : parts, days = [...new Set(list.slice(0, more).map(e => e.date))];
+  const list = sorted(base.filter(e => !ids || ids.has(e.category ?? ''))), spent = list.reduce((s, e) => s + spendingOf(e), 0), up = cat && category(cat)?.data.parent ? category(cat)!.data.parent! : cat;
+  const parts = spendParts(base, from, to, up || undefined), big = folded(parts), days = [...new Set(list.slice(0, more).map(e => e.date))];
   return <Page at="money/list" main={!list.length ? '' : `${rupees(spent)} spent${month === monthOf(t) ? ' this month' : month ? ` in ${monthLong(month)}` : ' in all'}.`} second={cat ? `${categoryName(cat)}.` : shared ? 'Shared only.' : undefined}><div class="cols two"><div class="stack">
     <div class="toolrow"><Period label={month ? monthLong(month) : 'All time'} onBack={() => setMonth(monthOf(addMonths(`${month || thisMonth}-01`, -1)))} onNext={month && month < thisMonth ? () => setMonth(monthOf(addMonths(`${month}-01`, 1))) : null} now={month === thisMonth ? null : { name: 'This month', go: () => setMonth(thisMonth) }} /><span class="rowx"><IconButton label="Search transactions" icon="search" aria-expanded={find} onClick={() => { setFind(!find); if (find) setText(''); else setTimeout(() => field.current?.querySelector('input')?.focus(), 0); }} /><IconButton label="Filter and tools" icon="filter" aria-expanded={tools} aria-pressed={Boolean(acc || cat || shared)} onClick={() => setTools(!tools)} /></span></div>
     {find && <div ref={field}><TextField label="Search" type="text" value={text} onValue={setText} placeholder="Note, category or amount" /></div>}
     {tools && <Card title="Filter and tools"><div class="stack"><div class="g2"><Select label="Account" none="All" value={acc} onValue={setAcc} options={[...accounts(), ...accounts(true)].map(a => [a.id, a.data.name])} /><Select label="Category" none="All" value={cat} onValue={setCat} options={categoryOptions()} /></div><div class="chips"><button type="button" class="chip" aria-pressed={!month} onClick={() => setMonth(month ? '' : thisMonth)}>All time</button><button type="button" class="chip" aria-pressed={shared} onClick={() => setShared(!shared)}>Shared only</button><button type="button" class="chip" aria-pressed={recat} onClick={() => setRecat(!recat)}>Change categories</button><button type="button" class="chip" disabled={!list.length} onClick={() => bulkMoney(list)}>Choose several</button>{(acc || cat || shared || text) && <button type="button" class="chip" onClick={() => { setAcc(''); setCat(''); setShared(false); setText(''); }}>Clear filters</button>}</div></div></Card>}
     {days.map(d => <Card key={d} title={saidDate(d, t)} aside={rupees(list.filter(e => e.date === d).reduce((s, e) => s + spendingOf(e), 0))}><div class="rows">{list.slice(0, more).filter(e => e.date === d).map(e => <div key={e.id}><EntryRow t={e} />{recat && (e.kind === 'expense' || e.kind === 'refund') && <select class="in recat" aria-label={`Category of ${entryName(e)}, ${rupees(e.amount)}`} value={e.category ?? ''} onChange={x => { const c = x.currentTarget.value; void saveIt(store.edit('txn', e.id, y => ({ ...y, category: c })), `${entryName(e)}: ${categoryName(c)}.`); }}>{!e.category && <option value="">None</option>}{categoryOptions().map(([v, l]) => <option value={v}>{l}</option>)}</select>}</div>)}</div></Card>)}
     {!list.length && <Card><Empty>{text || acc || cat || shared ? 'No match.' : `Nothing recorded${month ? ` in ${monthLong(month).split(' ')[0]}` : ''}.`}</Empty></Card>}<AddHere items={[{ label: 'Add an expense', run: () => openAdd() }]} empty={!list.length} />{list.length > more && <Button onClick={() => setMore(more + 200)}>Show older</Button>}</div>
-    {list.length > 0 && <div class="stack"><ChartCard question="Where did the money go?" few={!parts.length && 'No spending to show here.'} answer={parts.length ? `${parts[0]!.label} took the largest part: ${rupees(parts[0]!.value)}.` : ''} head={['Category', 'Spent']} rows={parts.map(p => [p.label, rupees(p.value)])}><RingChart what="Spending by category" parts={big} fmt={rupees} total={rupees(parts.reduce((s, p) => s + p.value, 0))} picked={cat || null} onPick={id => { if (id !== '') setCat(id ?? ''); }} /></ChartCard><Card title={month ? monthLong(month) : 'In all'}><Sums s={sumsBetween(list, from, to)} /></Card></div>}</div></Page>;
+    {list.length > 0 && <div class="stack"><ChartCard question="Where did the money go?" few={!parts.length && 'No spending to show here.'} answer={parts.length ? `${parts[0]!.label} took the largest part: ${rupees(parts[0]!.value)}.` : ''} head={['Category', 'Spent']} rows={parts.map(p => [p.label, rupees(p.value)])}><RingChart what="Spending by category" parts={big} fmt={rupees} total={rupees(parts.reduce((s, p) => s + p.value, 0))} picked={cat || null} onPick={id => { if (id !== '' && id !== NO_CATEGORY) setCat(id ?? ''); }} /></ChartCard><Card title={month ? monthLong(month) : 'In all'}><Sums s={sumsBetween(list, from, to)} /></Card></div>}</div></Page>;
 }
 
 // ---------- budgets ----------
 function Budgets() {
   const t = today.value, [month, setMonth] = useState(monthOf(t)), rows = budgetRows(store.all('budget'), categories(true), history(), month), fine = rows.filter(r => !r.over).length;
   return <Page at="money/budgets" main={rows.length ? `${fine} of ${rows.length} budgets ${rows.length === 1 ? 'is' : 'are'} on track.` : ''}><div class="stack"><Period label={monthLong(month)} onBack={() => setMonth(monthOf(addMonths(`${month}-01`, -1)))} onNext={() => setMonth(monthOf(addMonths(`${month}-01`, 1)))} now={month === monthOf(t) ? null : { name: 'This month', go: () => setMonth(monthOf(t)) }} /><AddHere items={[{ label: 'Add a budget', run: () => openBudget(null, month) }]} empty={!rows.length} />
-    <div class="cols even">{rows.map(r => <Card key={r.category} title={categoryName(r.category)} aside={<Button small onClick={() => openBudget(r.category, month)} aria-label={`Change ${categoryName(r.category)} limit`}>Change</Button>}><p class="strong">{rupees(r.spent)} of {rupees(r.limit)}</p><ProgressBar label={`${categoryName(r.category)} budget`} value={r.spent} max={r.limit} overText={`${rupees(r.over)} over`} />{!r.over && <p class="small muted">{rupees(r.left)} left{r.only ? ' · only this month' : ''}</p>}<a class="link" href={href('money/list', { category: r.category })}>See entries</a></Card>)}</div>{!rows.length && <Empty>Set a monthly limit for a category, and see what is left.</Empty>}</div></Page>;
+    <div class="cols even">{rows.map(r => <Card key={r.category} title={categoryName(r.category)} aside={<Button small onClick={() => openBudget(r.category, month)} aria-label={`Change ${categoryName(r.category)} limit`}>Change</Button>}><p class="strong">{rupees(r.spent)} of {rupees(r.limit)}</p><div class="stack-s"><BudgetBar name={categoryName(r.category)} spent={r.spent} limit={r.limit} over={r.over} hue={budgetHue(r.category)} /></div>{!r.over && <p class="small muted">{rupees(r.left)} left{r.only ? ' · only this month' : ''}</p>}<a class="link" href={href('money/list', { category: r.category })}>See entries</a></Card>)}</div>{!rows.length && <Empty>Set a monthly limit for a category, and see what is left.</Empty>}</div></Page>;
 }
 
 // ---------- bills ----------
