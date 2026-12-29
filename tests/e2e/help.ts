@@ -29,18 +29,20 @@ export class World {
     if (op === 'isEmpty') return c.isEmpty(set); if (op === 'clearSet') return c.clearSet(set); if (op === 'dropState') return c.dropState();
     throw new CloudError('other');
   }
-  async device({ kind = 'phone', width = kind === 'laptop' ? 1366 : 390, height = kind === 'laptop' ? 850 : 844, theme = 'light', signedIn = true, now = NOW, uid = 'testOwner1', touch = false, clock = true }: DeviceOptions = {}): Promise<Page> {
-    const ctx = await this.browser.newContext({ ...this.opts, viewport: { width, height }, colorScheme: theme, reducedMotion: 'reduce', hasTouch: touch, acceptDownloads: true }); this.open.push(ctx);
+  async device({ kind = 'phone', width = kind === 'laptop' ? 1366 : 390, height = kind === 'laptop' ? 850 : 844, theme, signedIn = true, now = NOW, uid = 'testOwner1', touch = false, clock = true }: DeviceOptions = {}): Promise<Page> {
+    const ctx = await this.browser.newContext({ ...this.opts, viewport: { width, height }, colorScheme: theme ?? 'light', reducedMotion: 'reduce', hasTouch: touch, acceptDownloads: true }); this.open.push(ctx);
     await ctx.route('**/__cloud/*', async r => {
       const op = r.request().url().split('/').pop()!;
       try { await r.fulfill({ json: { ok: await this.answer(op, r.request().postDataJSON() ?? {}) ?? null } }); } catch (e) { await r.fulfill({ json: { error: e instanceof CloudError ? e.code : 'other' } }).catch(() => {}); if (!(e instanceof CloudError)) throw e; }
     });
-    await ctx.addInitScript(([k, s, u]) => {
+    await ctx.addInitScript(([k, s, u, look]) => {
       (globalThis as { __jarvisTest?: unknown }).__jarvisTest = { uid: u };
       if (sessionStorage.getItem('seeded') || localStorage.getItem('test.seeded')) return; localStorage.setItem('test.seeded', '1');
+      if (look) localStorage.setItem('jarvis.theme', '"device"'); // a test that names a theme is an owner who chose the look of the device
+     
       localStorage.setItem('jarvis.device', JSON.stringify({ id: 'dev_' + Math.random().toString(16).slice(2, 10), ...(k ? { kind: k } : {}) }));
       if (s) { localStorage.setItem('jarvis.session', JSON.stringify(u)); localStorage.setItem('jarvis.testAuth', u!); }
-    }, [kind, signedIn ? '1' : '', uid] as const);
+    }, [kind, signedIn ? '1' : '', uid, theme ? '1' : ''] as const);
     if (clock) this.cloud.time = Math.max(this.cloud.time, Date.parse(now)); // both clocks agree, unless a test says otherwise
     const page = await ctx.newPage(); page.on('pageerror', e => { throw e; });
     if (clock) await page.clock.install({ time: new Date(now) });
@@ -60,9 +62,11 @@ export const axeClean = async (p: Page, name = ''): Promise<void> => {
   const r = await new AxeBuilder({ page: p }).analyze(), theme = await p.evaluate(() => `${document.documentElement.dataset.theme} ${matchMedia('(prefers-color-scheme: dark)').matches}`);
   expect(r.violations.filter(v => ['serious', 'critical'].includes(v.impact ?? '')).map(v => `${name} [${theme}] ${v.id}: ${v.nodes.slice(0, 3).map(n => `${n.html.slice(0, 160)} (${(n.any[0]?.message ?? '').slice(0, 160)})`).join(' | ')}`)).toEqual([]);
 };
+/** Add or find, wherever this page has it: on the phone's home the mic stands in the middle, so the keys open it there (5.4, 3). */
+export const plus = async (p: Page): Promise<void> => { const mic = p.getByRole('button', { name: 'Speak or type your day' }), add = p.getByRole('button', { name: 'Add or find' }).first(); await expect(mic.or(add).first()).toBeVisible(); await expect(p.locator('main h1').first()).toBeAttached(); if (await mic.count()) await p.keyboard.press('Control+k'); else await add.click(); await expect(p.getByRole('dialog').first()).toBeVisible(); };
 /** The four things logged most: behind + on a phone, behind Add or find on a laptop. */
-export const quickLog = async (p: Page, what: 'Water' | 'Expense' | 'Meal' | 'Task'): Promise<void> => { await p.getByRole('button', { name: 'Add or find' }).click(); await p.getByRole('group', { name: 'Quick log' }).getByRole('button', { name: what }).click(); };
+export const quickLog = async (p: Page, what: 'Water' | 'Expense' | 'Meal' | 'Task'): Promise<void> => { await plus(p); await p.getByRole('group', { name: 'Quick log' }).getByRole('button', { name: what }).click(); };
 /** What a page adds sits first in the sheet behind Add. */
-export const addHere = async (p: Page, name: string | RegExp): Promise<void> => { await p.getByRole('button', { name: 'Add or find' }).first().click(); await p.getByRole('dialog').getByRole('button', { name, exact: typeof name === 'string' }).click(); };
+export const addHere = async (p: Page, name: string | RegExp): Promise<void> => { await plus(p); await p.getByRole('dialog').getByRole('button', { name, exact: typeof name === 'string' }).click(); };
 /** Everything on home that asks for something, whole: behind the line that counts it, or behind the line about bills. */
 export const attentionSheet = async (p: Page) => { await p.getByRole('region', { name: 'Needs attention' }).locator('.hline').last().click(); return p.getByRole('dialog'); };
