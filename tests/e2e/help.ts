@@ -63,7 +63,7 @@ export const axeClean = async (p: Page, name = ''): Promise<void> => {
   expect(r.violations.filter(v => ['serious', 'critical'].includes(v.impact ?? '')).map(v => `${name} [${theme}] ${v.id}: ${v.nodes.slice(0, 3).map(n => `${n.html.slice(0, 160)} (${(n.any[0]?.message ?? '').slice(0, 160)})`).join(' | ')}`)).toEqual([]);
 };
 /** Add or find, wherever this page has it: on the phone's home the mic stands in the middle, so the keys open it there (5.4, 3). */
-export const plus = async (p: Page): Promise<void> => { const mic = p.getByRole('button', { name: 'Speak or type your day' }), add = p.getByRole('button', { name: 'Add or find' }).first(); await expect(mic.or(add).first()).toBeVisible(); await expect(p.locator('main h1').first()).toBeAttached(); if (await mic.count()) await p.keyboard.press('Control+k'); else await add.click(); await expect(p.getByRole('dialog').first()).toBeVisible(); };
+export const plus = async (p: Page): Promise<void> => { const mic = p.getByRole('button', { name: 'Speak or type your day' }), add = p.getByRole('button', { name: 'Add or find' }).first(); await expect(p.locator('dialog[open]')).toHaveCount(0); await expect(mic.or(add).first()).toBeVisible(); await expect(p.locator('main h1').first()).toBeAttached(); if (await mic.count()) await p.keyboard.press('Control+k'); else await add.click(); await expect(p.getByRole('dialog').first()).toBeVisible(); };
 /** The four things logged most: behind + on a phone, behind Add or find on a laptop. */
 export const quickLog = async (p: Page, what: 'Water' | 'Expense' | 'Meal' | 'Task'): Promise<void> => { await plus(p); await p.getByRole('group', { name: 'Quick log' }).getByRole('button', { name: what }).click(); };
 /** What a page adds sits first in the sheet behind Add. */
