@@ -224,7 +224,7 @@ Earlier tests changed for 5.4, only where the request changes the behaviour; non
 | Test | Result |
 |---|---|
 | New unit tests in `dials.test.ts` and `contrast.test.ts`: the month with income, without, overspent and with refunds; the jug below, at and above the target; hours to the arc and back; the scenes and their pictures; the new preferences; the colours of every scene in both looks | Tested successfully |
-| 18 new browser tests in `look541.spec.ts`: the month and Where it went, budgets, three quick glasses, the moon by pointer, keyboard and buttons, bed and wake times, steps and mood, a scene on two devices, every scene by day and in the evening at six widths and with large text, the laptop | Tested with limitations: a stand-in for Google, invented records, a simulated finger |
+| 19 new browser tests in `look541.spec.ts`: the month and Where it went, budgets, three quick glasses, the moon by pointer, touch events, keyboard and buttons, bed and wake times, steps and mood, a scene on two devices, every scene by day and in the evening at six widths and with large text, the laptop | Tested with limitations: a stand-in for Google, invented records, a simulated finger |
 | A real phone, the owner's own records | Not tested |
 
 Earlier tests changed for 5.4.1, only where the request changes the behaviour; none was removed:
