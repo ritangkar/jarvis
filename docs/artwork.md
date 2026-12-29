@@ -8,6 +8,7 @@ Everything under `public/art/` was drawn for Jarvis. Nothing was taken from anot
 - **The things (version 5.2.0):** the objects of the banners on their own, in `public/art/things/`, by the same tool. `tools/art/boxes.json` holds the measured square around each.
 - **The body of the muscle map (version 5.3.0):** supplied with the request, original work for Jarvis, in `src/areas/body/muscle-map.tsx`.
 - **The habit picture of home (version 5.4.0):** the day and evening pictures supplied with the request, original work for Jarvis, drawn in `src/areas/day/picture.tsx` so that each flower and lamp can change. The land was carried on to both sides, and four more places were added.
+- **The scenes (version 5.4.1):** River, Gulmohar, Lotus pond and Monsoon, supplied with the request, original work for Jarvis, in `tools/art/scenes/`. `node tools/scenes.mjs` makes the evening versions, the river's morning and sunset, and its boat. The jug and the glass came with the request too (`src/areas/body/play.tsx`).
 - **Made from the template:** `river/`, by `node tools/art.mjs`. Change the template or the palettes, then run it again.
 
 The icons are Lucide (ISC licence), the typeface is Instrument Sans (SIL Open Font Licence).
