@@ -3,7 +3,7 @@
   "handoff_id": "JRV-A1-20261228-001",
   "package_id": "JRV-A2-20261228-001",
   "app_version": "5.3.0",
-  "created_at": "2026-12-29T14:07:12.510+00:00",
+  "created_at": "2026-12-29T14:12:52.305+00:00",
   "repository": {
     "url": "https://github.com/ritangkar/jarvis",
     "branch": "build",
@@ -2772,10 +2772,10 @@
       "evidence": [
         "tests/e2e/day53.spec.ts: 5.3 1. CAP-ADD-06 five things in one sentence: change one time, leave one out, add, and undo brings all of it back",
         "tests/e2e/day53.spec.ts: 5.3 2. typing alone saves nothing, and the text waits after a reload; Ctrl and Enter add",
+        "tests/e2e/day53.spec.ts: 5.3 2. typing before the text of last time is there keeps both",
         "tests/e2e/day53.spec.ts: 5.3 3. money and water stay as they are: such words are kept as notes; a note can become a task, a day can be chosen",
         "tests/e2e/day53.spec.ts: 5.3 4. the same offline, then synced once, nothing doubled; a habit that is finished is ticked",
-        "tests/e2e/day53.spec.ts: 5.3 5. 300 characters and 200 open tasks: reading keeps up with typing",
-        "tests/e2e/day53.spec.ts: 5.3 6. the same four tiles at 13:00, 18:41 and 21:15, also with nothing logged; the sum of a shortfall is said once"
+        "tests/e2e/day53.spec.ts: 5.3 5. 300 characters and 200 open tasks: reading keeps up with typing"
       ],
       "notes": "Automated tests in Chromium and WebKit with invented records and a stand-in for Google. Not tried on a real phone yet."
     }

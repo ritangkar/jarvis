@@ -193,7 +193,7 @@ Two new unit tests and three new browser tests: tiles on Body and Money log and 
 | Test | Result |
 |---|---|
 | 29 new unit tests: the 12 tests of the supplied reader and every example of the request, half-typed text, choices that stay with their row, own words, muscle counts and their edges, the rest after a long lock, the plan with its line of now | Tested successfully |
-| 16 new browser tests in `day53.spec.ts`: the nine points of the request, own words, speaking, the first evening | Tested with limitations: a stand-in for Google and for the speech service, invented records |
+| 17 new browser tests in `day53.spec.ts`: the nine points of the request, own words, speaking, the first evening | Tested with limitations: a stand-in for Google and for the speech service, invented records |
 | A real phone, a real microphone, vibration, a real workout, the owner's own records | Not tested |
 
 Earlier tests changed for 5.3, only where the request changes the behaviour; none was removed:

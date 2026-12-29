@@ -42,13 +42,16 @@ const sayDay = (d: string, t: string): string => (d === t ? 'Today' : d === addD
 
 export function TypeDay({ day }: { day: string }) {
   const [text, setText] = useState(''), [open, setOpen] = useState(false), [rows, setRows] = useState<Row[]>([]), [edit, setEdit] = useState<{ id: number; what: 'day' | 'time' } | null>(null), [added, setAdded] = useState<{ said: string; undo: () => void } | null>(null), [err, setErr] = useState(''), [busy, setBusy] = useState(false);
-  const field = useRef<HTMLTextAreaElement>(null), box = useRef<HTMLElement>(null), now = useRef<Draft>({ text: '', rows: [] }), wait = useRef(0), last = useRef(0), typed = useRef(false);
-  const keep = (): void => { void store.setDraft(DRAFT, now.current.text ? now.current : undefined); };
+  const field = useRef<HTMLTextAreaElement>(null), box = useRef<HTMLElement>(null), now = useRef<Draft>({ text: '', rows: [] }), wait = useRef(0), last = useRef(0), loaded = useRef(false);
+  const keep = (): void => { if (loaded.current) void store.setDraft(DRAFT, now.current.text ? now.current : undefined); };
   const put = (l: Row[]): void => { now.current = { ...now.current, rows: l }; setRows(l); };
   const look = (): void => { clearTimeout(wait.current); wait.current = 0; put(now.current.text.trim() ? carry(now.current.rows, readDay(now.current.text, known(today.value)), () => ++last.current) : []); };
-  const type = (t: string, at = 150): void => { typed.current = true; now.current = { ...now.current, text: t }; setText(t); setErr(''); if (t) setAdded(null); keep(); clearTimeout(wait.current); wait.current = window.setTimeout(() => { look(); keep(); }, at); };
-  // The text of last time comes back, unless something is being typed already. It never takes the focus.
-  useEffect(() => { let on = true; void store.draft<Draft>(DRAFT).then(d => { if (!on || typed.current || !d?.text) return; now.current = { text: d.text, rows: d.rows ?? [] }; last.current = Math.max(0, ...now.current.rows.map(r => r.id)); setText(d.text); look(); }); return () => { on = false; clearTimeout(wait.current); }; }, []);
+  const type = (t: string, at = 150): void => { now.current = { ...now.current, text: t }; setText(t); setErr(''); if (t) setAdded(null); keep(); clearTimeout(wait.current); wait.current = window.setTimeout(() => { look(); keep(); }, at); };
+  // The text of last time comes back. It never takes the focus. What was typed before it was there stands after it, so neither is lost.
+  useEffect(() => { let on = true; void store.draft<Draft>(DRAFT).then(d => {
+    if (!on) return; loaded.current = true; const mine = now.current.text; if (!d?.text) { keep(); return; }
+    const old = d.rows ?? []; last.current = Math.max(last.current, ...old.map(r => r.id)); now.current = { text: mine.trim() ? `${d.text.trimEnd()}\n${mine.trimStart()}` : d.text, rows: old }; setText(now.current.text); look(); keep();
+  }); return () => { on = false; clearTimeout(wait.current); }; }, []);
   useLayoutEffect(() => { const e = field.current; if (!e) return; const fit = (): void => { e.style.height = 'auto'; e.style.height = `${e.scrollHeight + 2}px`; }; fit(); let w = e.clientWidth; const o = new ResizeObserver(() => { if (e.clientWidth !== w) { w = e.clientWidth; requestAnimationFrame(fit); } }); o.observe(e); return () => o.disconnect(); }, [text, open]);
   const set = (id: number, c: Choice): void => { put(now.current.rows.map(r => (r.id === id ? { ...r, choice: { ...r.choice, ...c } } : r))); setErr(''); keep(); };
   const list = rows.filter(r => !r.choice.out).map(r => ({ r, t: thingOf(r, day) })), out = rows.length - list.length, wide = open || text !== '';
