@@ -1,4 +1,3 @@
-import { Banner } from '../shared/art';
 import type { ComponentChildren } from 'preact';
 import { Icon, type IconName } from '../../design/icon';
 import { MODULES } from '../../app/map';
@@ -38,7 +37,7 @@ const STATUS: Record<string, () => string> = {
 };
 function Overview() {
   const t = today.value, [day, setDay] = useState(t), now = day === t, first = addDays(day, -1) >= FIRST_DAY, weigh = store.all('day').filter(x => x.data.weightG && x.day! <= day).sort((a, b) => b.day!.localeCompare(a.day!))[0];
-  return <BodyPage at="body" main=""><Banner name="body" /><Period label={now ? 'Today' : dateMid(day)} back="Day before" next="Day after" onBack={first ? () => setDay(addDays(day, -1)) : null} onNext={now ? null : () => setDay(addDays(day, 1))} now={now ? null : { name: 'Today', go: () => setDay(t) }} />
+  return <BodyPage at="body" main=""><Period label={now ? 'Today' : dateMid(day)} back="Day before" next="Day after" onBack={first ? () => setDay(addDays(day, -1)) : null} onNext={now ? null : () => setDay(addDays(day, 1))} now={now ? null : { name: 'Today', go: () => setDay(t) }} />
     <DailyProgress day={day} /><div class="cols two gap"><div class="stack"><MedsCard day={day} />{weigh && <Card title="Weight"><Item href={href('body/trends')} icon="scale" title={kg(weigh.data.weightG!)} detail={weigh.day === t ? 'Today' : dateMid(weigh.day!)} /></Card>}</div><Card title="In Body"><nav aria-label="In Body"><GroupRows groups={MODULES[2]!.groups.slice(1)} say={STATUS} /></nav></Card></div></BodyPage>;
 }
 /** Body's own picture: the day in four lines, as progress where the owner set a target, else as what was logged. */

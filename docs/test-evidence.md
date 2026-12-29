@@ -179,3 +179,7 @@ Earlier tests changed for 5.0, only where home changed on purpose; none was remo
 - Unit: the wording "Your list is done." in `day.test.ts`; `dayLine` went away in `refresh.test.ts`.
 
 Two test helpers were made steadier during the release, after WebKit on GitHub stopped it twice; the app was not changed for either: V4-7 (the attention lines were counted before all rules had run) and the `press` helper of `v3` (it looked in the sheet for a button that a slow page had not shown yet).
+
+## Version 5.1.0, 29 December 2026
+
+Four new unit tests (every page of the map has a picture, every file exists and is safe) and two new browser tests (each page shows one, all files arrive, no sideways scroll; none on a running workout or over results). One earlier test changed on purpose: "5.0 what moved" expected banners on three pages only. A real phone: not tested.

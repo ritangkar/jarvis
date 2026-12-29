@@ -4,7 +4,9 @@ import { useEffect, useState } from 'preact/hooks';
 import { Shell } from './shell';
 import { route } from './router';
 import { today } from './boot';
-import { Empty, ErrorBoundary, Headline, Loading } from '../design/ui';
+import { Empty, ErrorBoundary, Headline, headPicture, Loading } from '../design/ui';
+import { effect } from '@preact/signals';
+import { pictureOf } from './pictures';
 import { logScreen } from '../data/log';
 import { markOpened } from '../areas/shared/day';
 import { SheetHost } from '../areas/shared/sheets';
@@ -24,6 +26,7 @@ const PAGES: Record<string, Load> = {
   more: async () => (await system()).More, settings: async () => (await system()).Settings, bin: async () => (await system()).Bin, sync: async () => (await system()).Attention, history: async () => (await system()).History,
   ...(import.meta.env.MODE === 'test' || import.meta.env.DEV ? { gallery: async () => (await import('../dev/gallery')).Gallery, test: async () => (await import('../areas/system/test-page')).TestPage } : {}),
 };
+effect(() => { headPicture.value = pictureOf(route.value.path); });
 const got = new Map<string, ComponentType<{ parts: string[] }>>();
 function Page({ name, parts }: { name: string; parts: string[] }) {
   const [, again] = useState(0), [bad, setBad] = useState(false), C = got.get(name), load = PAGES[name];
