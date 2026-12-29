@@ -79,12 +79,12 @@ export function billLine<T extends DueLine>(list: T[], today: string): { now: T[
 }
 
 // ---------- the owner's order ----------
-/** The movable parts, in their first order. The evening leaves some out and adds two. */
-export const HOME_PARTS: [string, string][] = [['next', "Today's plan"], ['days', 'Next 7 days'], ['attention', 'Bills and attention'], ['habits', 'Habits'], ['eaten', 'Eaten today'], ['feel', 'How was today?'], ['tomorrow', 'Tomorrow'], ['week', 'Last 7 days'], ['changed', 'Changed this week']];
+/** The movable parts, in their first order. What the owner uses all day stands above them, always in the same order. The evening leaves one out and adds two. */
+export const HOME_PARTS: [string, string][] = [['attention', 'Bills and attention'], ['meds', 'Medicines and supplements'], ['eaten', 'Eaten today'], ['feel', 'How was today?'], ['tomorrow', 'Tomorrow'], ['days', 'Next 7 days'], ['week', 'Last 7 days'], ['changed', 'Changed this week']];
 /** Hidden or shown, never moved. */
-export const HOME_FIXED: [string, string][] = [['scene', 'Scene'], ['type', "What's on your mind?"], ['tiles', 'Four tiles']];
-/** The names of the parts before version 5 and what stands in their place. */
-const OLD_ORDER: Record<string, string> = { attention: 'attention', plan: 'next', checkin: 'habits' }, OLD_HIDE: Record<string, string[]> = { plan: ['next'], checkin: ['habits', 'feel'], glance: ['tiles', 'goal'], beyond: [] };
+export const HOME_FIXED: [string, string][] = [['scene', 'Habit picture'], ['type', "What's on your mind?"], ['tiles', 'Four tiles'], ['workout', 'Workout'], ['habits', 'Habits'], ['priorities', 'Priorities'], ['schedule', "Today's schedule"]];
+/** The names of the parts before versions 5 and 5.4, and what stands in their place. */
+const OLD_ORDER: Record<string, string> = { attention: 'attention', checkin: 'meds', habits: 'meds' }, OLD_HIDE: Record<string, string[]> = { plan: ['priorities', 'schedule'], next: ['priorities', 'schedule'], checkin: ['habits', 'feel'], glance: ['tiles', 'goal'], beyond: [] };
 const OLD_DEFAULT = ['focus,glance,checkin,attention,plan,beyond', 'attention,plan,checkin,glance,beyond'];
 const ALL = HOME_PARTS.map(x => x[0]);
 /** A saved order is the owner's and wins. Parts it does not know yet stand where they stand at first, after the part before them. */

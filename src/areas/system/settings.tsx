@@ -24,7 +24,7 @@ import { lastBackup } from './backup-due';
 
 const KINDS: [DeviceKind, string][] = [['phone', 'Phone'], ['tablet', 'Tablet'], ['laptop', 'Laptop']];
 const PAGES: [id: string, name: string, icon: IconName, say: () => string][] = [
-  ['appearance', 'Appearance', 'palette', () => ({ device: 'As the device', light: 'Light', dark: 'Dark' })[theme.value]], ['today', 'Today screen', 'sun', () => { const n = settings().prefs?.hide?.length ?? 0; return n ? `${n} hidden` : ''; }], ['words', 'Words Jarvis knows', 'list-checks', () => { const n = Object.keys(settings().prefs?.dayWords ?? {}).length; return n ? `${n} of your own` : ''; }], ['tracking', 'Tracking', 'ruler', () => ''],
+  ['appearance', 'Appearance', 'palette', () => ({ day: 'Follows the day', device: 'As the device', light: 'Light', dark: 'Dark' })[theme.value]], ['today', 'Today screen', 'sun', () => { const n = settings().prefs?.hide?.length ?? 0; return n ? `${n} hidden` : ''; }], ['words', 'Words Jarvis knows', 'list-checks', () => { const n = Object.keys(settings().prefs?.dayWords ?? {}).length; return n ? `${n} of your own` : ''; }], ['tracking', 'Tracking', 'ruler', () => ''],
   ['device', 'Device and sync', 'smartphone', () => (store.waiting.value ? `${plural(store.waiting.value, 'entry', 'entries')} waiting` : sync?.phase.value === 'idle' ? 'Synced' : '')], ['data', 'Data and backup', 'download', () => ''], ['privacy', 'Privacy', 'lock', () => ''], ['about', 'About', 'info', () => `Version ${__APP_VERSION__}`],
 ];
 /** An index of groups, each on a page of its own. */
@@ -34,7 +34,8 @@ export function Settings({ parts }: { parts: string[] }) {
   const body = { appearance: <Look />, today: <TodayParts />, words: <Words />, tracking: <Tracking />, device: <Device />, data: <Data />, privacy: <Privacy />, about: <About /> }[at[0]]; return <><Headline date={at[1]} main="" back={backTo(`settings/${at[0]}`)} actions={<HeadActions />} /><div class="narrow stack">{body}</div></>;
 }
 export const backTo = (path: string) => { const b = backOf(path); return b && { href: href(b.path), name: b.name, up: b.up }; };
-const Look = () => <Card title="Colours"><Segmented<Theme> label="Colours" value={theme.value} onValue={setTheme} options={[['device', 'Device'], ['light', 'Light'], ['dark', 'Dark']]} /></Card>;
+const LOOKS: [Theme, string, string][] = [['day', 'Follows the day', 'Light until 6 pm, evening colours until 4 am'], ['device', 'Same as the device', 'As your phone or laptop is set'], ['light', 'Light', 'At every hour'], ['dark', 'Dark', 'Evening colours at every hour']];
+const Look = () => <Card title="Colours"><div class="rows" role="radiogroup" aria-label="Colours">{LOOKS.map(([k, n, d]) => <button type="button" role="radio" key={k} class="radio" aria-checked={theme.value === k} onClick={() => setTheme(k)}><i aria-hidden="true" /><span>{n}<small>{d}</small></span></button>)}</div></Card>;
 function Tracking() {
   const [glass, setGlass] = useState<number | null>(null), g = glass ?? settings().glassMl ?? 250;
   return <><Card title="Water"><NumberField label="Glass size" unit="ml" value={g} step={50} min={50} max={2000} onValue={v => { setGlass(v); if (v && v >= 50 && v <= 2000) void setSettings(d => ({ ...d, glassMl: Math.round(v) })); }} hint="Every water button adds this much." /></Card><AreaEditor /><OwnFields /></>;
@@ -58,12 +59,12 @@ function About() {
 }
 export const InstallHelp = () => { const ios = /iPhone|iPad|iPod/.test(navigator.userAgent); return <Remind icon="smartphone">{ios ? 'To add Jarvis to your Home Screen: in Safari press Share, then Add to Home Screen.' : 'To install Jarvis: open the browser menu, then Install app or Add to Home screen.'}</Remind>; };
 
-const INSIDE: [string, string, string][] = [['goal', 'Top goal', 'Under Last 7 days'], ['meds', 'Medicines and supplements', 'Below the habits'], ['journal', 'Journal line', 'In How was today?'], ['focus', 'Focus', 'First group of the whole plan']], WHEN: Record<string, string> = { feel: 'From 6 pm', tomorrow: 'From 6 pm', changed: 'Until 6 pm' };
+const INSIDE: [string, string, string][] = [['goal', 'Top goal', 'Under Last 7 days'], ['journal', 'Journal line', 'In How was today?'], ['focus', 'Focus', 'First group of the whole plan']], WHEN: Record<string, string> = { feel: 'From 6 pm', tomorrow: 'From 6 pm', changed: 'Until 6 pm', attention: 'Late bills and sync problems stand above the habits' };
 /** Which parts Today has, and in what order. A choice made before version 5 is read under the new names, and written that way with the next change. */
 function TodayParts() {
   const off = homeHidden(settings().prefs?.hide), all = homeOrder(settings().prefs?.order), name = (k: string): string => HOME_PARTS.find(p => p[0] === k)![1];
   const flip = (k: string, n: string, v: boolean): void => void save(setPrefs(p => ({ ...p, hide: v ? off.filter(x => x !== k) : [...off, k] })), v ? `${n}: shown on Today.` : `${n}: hidden on Today. The page stays.`), move = (from: number, to: number): void => { const l = [...all], [x] = l.splice(from, 1); l.splice(to, 0, x!); void save(setPrefs(p => ({ ...p, order: l })), `${name(x!)} moved.`); };
-  return <><Card title="At the top"><p class="small muted">These always come first. Without the scene Today has a plain heading.</p>{HOME_FIXED.map(([k, n]) => <Switch key={k} label={n} value={!off.includes(k)} onValue={v => flip(k, n, v)} />)}</Card>
+  return <><Card title="At the top"><p class="small muted">These always come first, in this order. Without the picture Today has a plain heading.</p>{HOME_FIXED.map(([k, n]) => <Switch key={k} label={n} value={!off.includes(k)} onValue={v => flip(k, n, v)} />)}</Card>
     <Card title="Parts and their order"><p class="small muted">On a wide screen the parts share two columns, in this order.</p><Sortable items={all.map(k => ({ id: k, name: name(k), row: <Switch label={name(k)} detail={WHEN[k]} value={!off.includes(k)} onValue={v => flip(k, name(k), v)} /> }))} onMove={move} /></Card>
     <Card title="Optional parts">{INSIDE.map(([k, n, d]) => <Switch key={k} label={n} detail={d} value={!off.includes(k)} onValue={v => flip(k, n, v)} />)}</Card></>;
 }

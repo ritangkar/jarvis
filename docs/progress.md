@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Version 5.2.0, pictures on actions, was released on 29 December 2026 (`main` at b036598). Version 5.1.0, a picture on every page, was released on 29 December 2026 (`main` at cf743d9). Version 5.0.0, home with pictures, was released on 29 December 2026 (`main` at b73b4c4). The owner confirmed that it opens; which device was not said. Version 4.2.0, the interface refresh, was released on 28 December 2026 (`main` at d28590b). Version 4.1.0 came before it (a50ae7a). Version 4.0.0, with everything of 3.0.0, came before it (b92fe0f). Version 2.0.0 came before it (f0566be). Version 1.1.0 came before it (2adda8c). Version 1.0.0 came earlier that day (4343194). **Next action:** see the end of this page.
+**Now:** Version 5.3.0, type your day, muscle map and week list, was released on 29 December 2026 (`main` at 0188f21). Not yet tried on a real phone. Version 5.2.0, pictures on actions, was released on 29 December 2026 (`main` at b036598). Version 5.1.0, a picture on every page, was released on 29 December 2026 (`main` at cf743d9). Version 5.0.0, home with pictures, was released on 29 December 2026 (`main` at b73b4c4). The owner confirmed that it opens; which device was not said. Version 4.2.0, the interface refresh, was released on 28 December 2026 (`main` at d28590b). Version 4.1.0 came before it (a50ae7a). Version 4.0.0, with everything of 3.0.0, came before it (b92fe0f). Version 2.0.0 came before it (f0566be). Version 1.1.0 came before it (2adda8c). Version 1.0.0 came earlier that day (4343194). **Next action:** see the end of this page.
 
 | Part | State |
 |---|---|
@@ -79,9 +79,13 @@ A picture on every page, asked for by the owner: `DESIGN.md` (Pictures) and `doc
 
 Pictures on actions, asked for by the owner after trying 5.1.0 on a phone: `DESIGN.md` (Pictures). No record, rule or calculation changed. On Body the four lines of the day became four tiles; the bar of the food target is on the page Food.
 
-## Version 5.3.0
+## Version 5.3.0 (released)
 
 Asked for and approved by the owner: a box on home that turns ordinary words into tasks, appointments and notes; Today's plan and the next seven days; the four picture tiles at every hour; workouts on one page with a muscle map and a rest timer; the week as a list on a laptop. `DESIGN.md` (Home, Workout, Week as a list) and `docs/decisions.md`. The security rules, record types and calculations did not change. New preferences: `settings.prefs.dayWords` and `restSeconds`.
+
+## Version 5.4.0 (built, not released)
+
+Asked for and approved by the owner: a new home for the phone, a mic in the middle of the bar, and colours that follow the day (sections 2 to 4 of the request). 5.4.1 brings scenes, Money and Body, 5.4.2 breathing and the tree. The security rules, record types and calculations did not change. New on the device only: `lookSaid`.
 
 ## Next action
 

@@ -7,7 +7,7 @@ import type { Group } from '../../app/map';
 import { ART } from './art';
 
 /** A figure stays on one line: where it does not fit it gets smaller, never cut and never in two rows. */
-function useOneLine(figure: string | undefined) {
+export function useOneLine(figure: string | undefined) {
   const ref = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const e = ref.current, box = e?.parentElement; if (!e || !box) return; let at = '';

@@ -18,13 +18,20 @@ import { morePrompts, type HomePrompt } from './prompts';
 
 /** Lines that are never folded into a count. */
 const OWN = /^(sync|income):/;
-export function AttentionLines({ day }: { day: string }) {
+const gather = (day: string) => {
   const list = attention(day), v = accounts().length ? view(day) : null, short = v?.safe.state === 'short' ? v.safe : null, own = list.filter(p => OWN.test(p.key)), dues = list.filter(p => p.due), rest = list.filter(p => !p.due && !OWN.test(p.key)), b = billLine(dues.map(p => p.due!), day);
-  const held = new Set(v?.rows.filter(r => r.group === 'bills' || r.group === 'loans').map(r => `${r.id}:${r.due}`)), aside = Boolean(v && !short && ['ok', 'over'].includes(v.safe.state)) && b.soon.every(d => held.has(`${d.id}:${d.due}`)), above = own.length + dues.length + (short ? 1 : 0) > 0;
-  if (!list.length && !short) return null;
-  return <section class="hstack" aria-label="Needs attention">
+  const held = new Set(v?.rows.filter(r => r.group === 'bills' || r.group === 'loans').map(r => `${r.id}:${r.due}`)), aside = Boolean(v && !short && ['ok', 'over'].includes(v.safe.state)) && b.soon.every(d => held.has(`${d.id}:${d.due}`)); return { short, own, dues, rest, b, aside };
+};
+/** What can't wait stands above the habits: a sync problem, income to confirm, a shortfall, and bills that are due today or late. */
+export function UrgentLines({ day }: { day: string }) {
+  const { short, own, dues, b } = gather(day); if (!own.length && !short && !b.now.length) return null;
+  return <section class="hstack" aria-label="Needs attention now">
     {(own.length > 0 || short) && <div class="hcard tight">{own.map(p => <PromptRow key={p.key} icon={p.icon} text={p.text} action={p.action} later={laterOf(p, day)} />)}{/* The sentence at the top has said the amount. */ short && <Item href={href('money/sum')} icon="triangle-alert" title="See how the shortfall adds up" />}</div>}
-    {b.now.length > 0 && <div class="hcard"><BillGroups list={b.now} max={b.now.length} later={d => laterOf(dues.find(p => p.due!.id === d.id && p.due!.due === d.due)!, day)} /></div>}
+    {b.now.length > 0 && <div class="hcard"><BillGroups list={b.now} max={b.now.length} later={d => laterOf(dues.find(p => p.due!.id === d.id && p.due!.due === d.due)!, day)} /></div>}</section>;
+}
+export function AttentionLines({ day }: { day: string }) {
+  const { short, own, dues, rest, b, aside } = gather(day), above = own.length + dues.length + (short ? 1 : 0) > 0; if (!b.soon.length && !rest.length) return null;
+  return <section class="hstack" aria-label="Needs attention">
     {b.soon.length > 0 && <button type="button" class="hcard hline" aria-haspopup="dialog" onClick={() => openAll(day)}><Item icon="receipt-text" title={<b>{sentence(b.text)}</b>} detail={`${b.amount}${aside ? ', set aside already' : ''}`} cue="none" /></button>}
     {rest.length > 0 && <button type="button" class="hcard hline" aria-haspopup="dialog" onClick={() => openAll(day)}><Item icon="bell" title={<b>{`${plural(rest.length, `${above ? 'more ' : ''}thing needs`, `${above ? 'more ' : ''}things need`)} attention`}</b>} detail={rest.length === 1 ? rest[0]!.text : undefined} cue="none" /></button>}
   </section>;
