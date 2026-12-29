@@ -166,7 +166,7 @@ Found by the privacy test and fixed: a sheet opened by an address stayed open ov
 | Test | Result | Part |
 |---|---|---|
 | Unit tests: 311, 24 of them new: scene and boat, sentence, usual meal, averages, weekly facts, bill line, carried-over order, pictures, contrast over every scene | Tested successfully | 5.0 |
-| 13 new browser tests of home: first view on a phone, logging and undo, offline, evening, first day, own photo with backup and restore, six widths in both themes, keyboard | Tested with limitations: a stand-in for Google, invented records | 5.0 |
+| 14 new browser tests of home: first view on a phone, logging and undo, offline, evening, first day, own photo with backup and restore, six widths in both themes, keyboard | Tested with limitations: a stand-in for Google, invented records | 5.0 |
 | All browser tests, in Chromium and in WebKit on GitHub | Tested with limitations: the same | all |
 | A real phone, a real photo from a camera, the owner's own records, the update of an installed app | Not tested | all |
 
