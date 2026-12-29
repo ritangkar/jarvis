@@ -32,3 +32,17 @@ test('5.4 the words over the picture of home, and its rings', () => {
   for (const sky of ['#BFDCE0', '#F7E6C6']) for (const w of ['#252827', '#2F3A3B']) check(w, sky, 4.5); for (const sky of ['#1B2442', '#5B4A78']) for (const w of ['#FFFEFC', '#F1ECE4']) check(w, sky, 4.5);
   for (const t of [L, D]) for (const c of ['#C27F22', '#3F9C86']) check(c, (t as Record<string, string>).card!, 3); expect(low).toEqual([]);
 });
+test('5.4.1 every scene: its page, its deep cards, the name of the page on its sky; the jug, the moon and the charts', () => {
+  const file = readFileSync('src/design/scenes.css', 'utf8'), low: string[] = [], check = (name: string, a: string, b: string, min: number) => { const r = ratio(a, b); if (r < min) low.push(`${name}: ${a} on ${b}: ${r.toFixed(2)}`); };
+  const light = L as Record<string, string>, night = D as Record<string, string>, stops = (n: string) => [...readFileSync(`public/art/scenes/${n}.svg`, 'utf8').split('</linearGradient>')[0]!.matchAll(/stop-color="(#\w{6})"/g)].map(m => m[1]!);
+  for (const s of ['river', 'gulmohar', 'lotus', 'monsoon']) {
+    const own = Object.assign({}, ...[...file.matchAll(new RegExp(`\\[data-scene=${s}\\]\\{([^}]*)\\}`, 'g'))].map(m => read(m[1]!))) as Record<string, string>, c = { ...light, ...own } as Record<string, string>;
+    for (const t of ['ink', 'sec', 'muted', 'over', 'warn', 'ok', 'accent', 'now']) check(`${s} page ${t}`, c[t]!, c.bg!, 4.5); check(`${s} edge`, c.control!, c.bg!, 3);
+    for (const back of ['deep', 'deep-2']) for (const t of ['deep-ink', 'deep-h']) check(`${s} ${back}`, c[t]!, c[back]!, 4.5); check(`${s} ring`, c.glow!, c['deep-2']!, 3); check(`${s} ring`, c.glow!, c.deep!, 3); check(`${s} week`, c.deep!, light.card!, 3); check(`${s} week at night`, c.glow!, night.card!, 3);
+    // The name stands on the upper third of the sky.
+    for (const l of s === 'river' ? ['day', 'morning'] : ['day']) for (const x of stops(`${s}-${l}`).slice(0, 2)) check(`${s}-${l}`, '#252827', x, 4.5); for (const l of s === 'river' ? ['evening', 'sunset'] : ['evening']) check(`${s}-${l}`, '#FFFEFC', stops(`${s}-${l}`)[0]!, 4.5);
+  }
+  for (const sky of ['#24305C', '#4A4585']) { check('moon', '#FFFEFC', sky, 4.5); check('moon', '#F0CF8E', sky, 4.5); check('moon arc', '#C9B8F2', sky, 3); check('moon', '#FBF3DC', sky, 3); }
+  check('jug lines', '#2F4D52', '#EEF4F4', 4.5); check('jug lines in water', '#2F4D52', '#A5D2DD', 4.5); check('jug', '#7FA3A9', night.card!, 3); check('bars', '#7F9F9D', night.card!, 3);
+  expect(low).toEqual([]);
+});
