@@ -218,3 +218,17 @@ Earlier tests changed for 5.4, only where the request changes the behaviour; non
 - `home`: the four tiles are Water, Sleep, Food, Spent; the habits have new cards and flowers; the picture has two times instead of four and no boat; late bills stand in "Needs attention now"; the switch is called Habit picture.
 - `day`, `body`, `v2`, `v3`, `v4`, `refresh`, `money`, `speed`: the same names and places, nothing else.
 - Unit: `muscles.test.ts`, the three tests of the replaced plan became those of the schedule; `home.test.ts`, the parts of home and what an older order becomes.
+
+## Version 5.4.1, 29 December 2026 (cloud container and GitHub)
+
+| Test | Result |
+|---|---|
+| New unit tests in `dials.test.ts` and `contrast.test.ts`: the month with income, without, overspent and with refunds; the jug below, at and above the target; hours to the arc and back; the scenes and their pictures; the new preferences; the colours of every scene in both looks | Tested successfully |
+| 18 new browser tests in `look541.spec.ts`: the month and Where it went, budgets, three quick glasses, the moon by pointer, keyboard and buttons, bed and wake times, steps and mood, a scene on two devices, every scene by day and in the evening at six widths and with large text, the laptop | Tested with limitations: a stand-in for Google, invented records, a simulated finger |
+| A real phone, the owner's own records | Not tested |
+
+Earlier tests changed for 5.4.1, only where the request changes the behaviour; none was removed:
+
+- `home`: Money, Body and Goals have the scene instead of a banner; water on Body is the jug. `day53`: the laptop has the row of cards instead of the tiles; the hours of sleep stand under the moon.
+- `money`: the sums of the month are read from the card "so far" instead of the table.
+- `day` T-FR-DAY-11 and the helper for the +: they wait for the title and for a closed form (a slow WebKit machine, nothing in the app).

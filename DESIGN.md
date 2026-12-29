@@ -31,9 +31,9 @@ Defined once, by role. No component names a colour of its own. The exceptions ar
 | warning | `--warn` | #80570F | #EBC06B |
 
 - **Brick is only for action.** Never for text on stone (4.30:1), never for data or danger.
-- **Steel is only for data:** bars, charts, trend lines. Switches, ticks and today are graphite.
+- **Steel is for trend lines and plain bars.** Switches, ticks and today are graphite.
 - Danger, success and warning always come with a word or an icon.
-- The parts of a chart (`--c-*`) are steel and stone, told apart by lightness and by their names beside them.
+- **Categories may have colour (5.4.1).** `--c-*` in this order: orange, teal, amber, blue, green, rose, slate, violet. Light #C4553C #0A9488 #B9820A #4F60B8 #6A9A2F #B24A7E #2B8FC4 #7F4A99, evening #D86A53 #17A08F #BF8A18 #6C7DD6 #7AA83F #C96495 #45A9E0 #9660B4. Both orders were tested for colour blindness by the owner's design. A category keeps its colour in every month and scene, and on its budget bar. Parts have gaps, and their names and amounts are always written beside them.
 - Gradients: the page-colour fade behind the bottom bar, the sky of a picture, and the sky behind Today's schedule.
 - `tests/unit/contrast.test.ts` holds text to 4.5:1 and edges and marks to 3:1 in both themes.
 
@@ -45,6 +45,22 @@ Defined once, by role. No component names a colour of its own. The exceptions ar
 | ring of the habits, chosen half of the day | `--lead` | #D9791F | #FFB23E |
 | a habit that is done, by its flower | `--h-0` to `--h-5` | #F8DFC0 #F6CFC6 #CBE3DC #F4E6B8 #F3D3DF #FAD9B8 | #5E4526 #633633 #25534E #584B20 #5A364A #5D4024 |
 | sky behind the schedule | `--sky-a` `--sky-b` | #F6DDC8, #C5DDE4 | #4A3B66, #26325A |
+
+## Scenes
+
+One for the whole app, chosen in Settings, Look, saved in `settings.prefs.scene`, with a copy on the device for the first moment. River is the default.
+
+| Scene | `--deep` | `--deep-2` | Page by day | `--glow` (ring) |
+|---|---|---|---|---|
+| River | #1D4644 | #2A5A57 | #F2F0EA | #A8DAD0 |
+| Gulmohar | #5A2A28 | #713A35 | #F6EEE3 | #F3B79A |
+| Lotus pond | #46304F | #5B4165 | #F5EEEC | #EFB3C2 |
+| Monsoon | #1F3A4D | #2E4E63 | #EEF1EE | #A9CFE2 |
+
+- The picture (`src/areas/shared/scenery.tsx`, drawn by `node tools/scenes.mjs`) stands behind the top of Money, Body and Mind and fades into the page. Home keeps its habit picture. Lists, forms, records and medical pages stay plain.
+- Each scene has a day and an evening. The river also has a morning (04:00 to 11:00) and a sunset (17:00 to 18:00), and its boat, which goes to the right during the day.
+- Words never stand on the picture without a plate, except the name of the page on the sky.
+- **Deep cards** (`.deep`): heading #F0CF8E, text #FFFEFC, the ring in `--glow` on `--deep-2`. At most two on one screen. The sidebar of the laptop is deep too. Brick stays for the one main action.
 
 ## Type
 
@@ -98,7 +114,7 @@ Grows out of the button as a circle (460 ms) while the page behind darkens, and 
 
 ## One signature for each area
 
-Today: the river, with a flower or a lamp for each habit. Money: the statement. Body: daily progress. Habits: the short tick. Mind: the wide, calm journal page. Work: progress per project. Everything else stays quiet.
+Today: the river, with a flower or a lamp for each habit. Money: the statement, then the ring of the month. Body: the jug and the moon. Habits: the short tick. Mind: the wide, calm journal page. Work: progress per project. Everything else stays quiet.
 
 ## Home
 
@@ -117,6 +133,17 @@ Home answers "what now, and how has it been" and logs the everyday things withou
 - A bill that is not due yet is one line. A bill due today or late is a row that can be marked paid.
 - **Last 7 days** may use one colour a row (`--w-*`), today in the strong one. A day without a log is a gap. This is the only place with a colour for each kind.
 - The day strip stands on the page of a single day, Further ahead on Insights, the whole plan behind Whole plan.
+
+**On a laptop** the picture goes across the top, then the box, a row with the schedule, water, sleep and steps, a row with the month and Where it went, then two columns: what needs attention, priorities and the owner's parts at the left, habits and the days at the right.
+
+## Money and Body in pictures
+
+- **The month:** a ring of what is left of its income. More spent than came in: the ring is empty and words say how much. No income: only what was spent, no ring.
+- **Where it went:** the first press on a part shows its amount in the middle, the second opens the list with it. "No category" is a part of its own, so the ring and the month always agree.
+- **The jug** holds the owner's target, or 2.5 L. "Pour a glass" adds one at once; the glass tips, the stream falls, the level rises, 1.7 s. A press during it counts too. Above the target it stays full and the figure goes on. No word about what is healthy.
+- **The moon** goes on an arc from 0 to 12 hours in quarters. Only the moon itself takes the finger, so the page scrolls everywhere else. It saves when let go, with Undo. Not logged: it stands pale at the usual hours. Times of bed and waking are shown, and asked about before hours replace them. A night without a log is a dashed line.
+- **Steps:** a ring and a dashed line only with a goal of the owner's own.
+- **Mood:** five faces, each with its word: Awful, Low, Okay, Good, Great.
 
 ## Pictures
 

@@ -115,3 +115,14 @@ If a phone sends a tap, loses the answer, and the same tap is undone on another 
 - With a look that was chosen as Light, home still shows lamps in the evening: the picture follows the clock, the colours follow the choice.
 - On the phone's home the + is gone, as asked. Everything behind it is reached through Search, More, or the + of the next page.
 - A cloud service that refuses the microphone shows one line. If speaking does not work at all, the button is left out on this device.
+
+## Scenes, Money and Body in pictures (version 5.4.1)
+
+- The mockups show no line under the name of the page. The line of Money ("₹2,000 due before 1 March") stands on a plate where the mockups have the squares for trying out scenes.
+- On Body, Food and Movement keep their tiles above the jug, so a meal can be logged at once. Water and Sleep have the jug and the moon instead of tiles.
+- The jug, the moon and the big ring are on Body; the tiles of home open it.
+- With the river at home the boat is gone, as asked. It crosses on Money, Body and Mind, a little to the right so the plate does not hide it.
+- Spending without a category was left out of the ring before. It is a part of its own now.
+- The words of mood changed from "Very low" and "Very good" to "Awful" and "Great". The saved numbers are the same.
+- The order for a category without a colour of its own is now orange, teal, amber, blue, green, rose, slate, violet, as in the request. A category that has a colour keeps its name for it; the shade is the new one.
+- The jug and the steps never say what would be right. The line of the goal is the owner's number.

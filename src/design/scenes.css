@@ -1,0 +1,7 @@
+:root[data-scene=gulmohar]{--deep:#5A2A28;--deep-2:#713A35;--glow:#F3B79A}
+:root[data-scene=lotus]{--deep:#46304F;--deep-2:#5B4165;--glow:#EFB3C2}
+:root[data-scene=monsoon]{--deep:#1F3A4D;--deep-2:#2E4E63;--glow:#A9CFE2}
+/* By day each scene has its own page colour. In the evening all share the night. */
+:root[data-theme=light][data-scene=gulmohar]{--bg:#F6EEE3}
+:root[data-theme=light][data-scene=lotus]{--bg:#F5EEEC}
+:root[data-theme=light][data-scene=monsoon]{--bg:#EEF1EE}

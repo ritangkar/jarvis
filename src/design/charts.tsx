@@ -84,11 +84,11 @@ const Target = ({ y, w, label }: { y: number; w: number; label: string }) => <g 
 
 const arc = (cx: number, cy: number, r: number, a: number, b: number, move = true): string => { const p = (t: number): string => `${cx + r * Math.sin(t)} ${cy - r * Math.cos(t)}`; return `${move ? 'M' : 'L'}${p(a)}A${r} ${r} 0 ${Math.abs(b - a) > Math.PI ? 1 : 0} ${b > a ? 1 : 0} ${p(b)}`; };
 /** Parts of a whole. The list beside it carries names, figures and the filter; the ring alone is never needed. */
-export function RingChart({ parts, fmt, total, picked, onPick, what }: { parts: Part[]; fmt: Fmt; total: string; picked?: string | null; onPick?: (id: string | null) => void; what: string }) {
+export function RingChart({ parts, fmt, total, under, picked, onPick, what }: { /** A word below the figure in the middle. */ under?: string; parts: Part[]; fmt: Fmt; total: string; picked?: string | null; onPick?: (id: string | null) => void; what: string }) {
   const sum = parts.reduce((s, p) => s + p.value, 0), S = 180, R = 74; let at = 0; const gap = parts.length > 1 ? 2.5 / R : 0;
   const list = parts.map(p => { const a = at, b = at += sum ? (p.value / sum) * 2 * Math.PI : 0; return { ...p, a: a + gap / 2, b: Math.max(a + gap / 2 + 0.01, b - gap / 2) }; });
   return <div class="ringy"><svg viewBox={`0 0 ${S} ${S}`} width={S} height={S} aria-hidden="true">{list.map(p => <path d={arc(S / 2, S / 2, R, p.a, Math.min(p.b, p.a + 6.27))} fill="none" stroke={colourVar(p.colour)} stroke-width={picked === p.id ? 24 : 18} opacity={picked && picked !== p.id ? 0.35 : 1} onClick={() => onPick?.(picked === p.id ? null : p.id)} />)}
-    <text class="v" x={S / 2} y={S / 2 + 6} text-anchor="middle" font-size={18}>{total}</text></svg>
+    <text class="v" x={S / 2} y={S / 2 + (under ? 1 : 6)} text-anchor="middle" font-size={18}>{total}</text>{under && <text class="u" x={S / 2} y={S / 2 + 20} text-anchor="middle" font-size={13}>{under.length > 17 ? `${under.slice(0, 16).trimEnd()}…` : under}</text>}</svg>
     <div class="legend" role="group" aria-label={what}>{list.map(p => { const inner = <><i ref={e => { if (e) e.style.background = colourVar(p.colour); }} /><span>{p.label}</span><b>{fmt(p.value)}</b><span class="muted">{sum ? `${Math.round((p.value / sum) * 100)}%` : ''}</span></>; return onPick ? <button type="button" aria-pressed={picked === p.id} onClick={() => onPick(picked === p.id ? null : p.id)}>{inner}</button> : <div>{inner}</div>; })}</div></div>;
 }
 /** A year in dots: 12 rows of days, size and shade by value 1 to 5, a hollow ring for no entry. */

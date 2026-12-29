@@ -1,5 +1,6 @@
 import '@fontsource-variable/instrument-sans/wght.css';
 import '../design/tokens.css';
+import '../design/scenes.css';
 import '../design/base.css';
 import { render } from 'preact';
 import { boot, deviceKind, phase } from './boot';

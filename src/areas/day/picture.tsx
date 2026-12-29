@@ -3,6 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FLOWERS, KINDS, LAMPS, type Spot } from '../../rules/bloom';
 import { Icon } from '../../design/icon';
+import { Ring } from '../../design/ring';
 import { setGlance } from '../../app/theme';
 import { wide } from '../shared/wide';
 
@@ -37,11 +38,6 @@ export function HomePicture(p: PictureProps) {
   const spread = wide.value ? 2.3 : 1;
   return <header class="scene hpic" data-time={p.evening ? 'night' : 'day'}><div class="scene-pic" role="img" aria-label={sayPicture(p)}><svg class="hp" viewBox="0 0 390 330" preserveAspectRatio="xMidYMax meet"><defs><linearGradient id="hp-sky" gradientUnits="userSpaceOnUse" x1={0} y1={0} x2={0} y2={172}><stop offset="0" stop-color="#BFDCE0" /><stop offset="1" stop-color="#F7E6C6" /></linearGradient><linearGradient id="hp-eve" gradientUnits="userSpaceOnUse" x1={0} y1={0} x2={0} y2={170}><stop offset="0" stop-color="#1B2442" /><stop offset="1" stop-color="#5B4A78" /></linearGradient><linearGradient id="hp-wat" x1={0} y1={0} x2={0} y2={1}><stop offset="0" stop-color="#3F3F6B" /><stop offset="1" stop-color="#161F3A" /></linearGradient></defs>{p.evening ? <Evening spots={p.spots} spread={spread} /> : <Day spots={p.spots} spread={spread} />}</svg></div>
     <div class="scene-top"><div class="date">{p.date}</div><div class="acts">{p.actions}</div></div><h1 tabIndex={-1}>{p.main}{p.second && <> <span>{p.second}</span></>}</h1></header>;
-}
-/** A share as a ring, from the top. Nothing at all draws no round end. */
-export function Ring({ share, size, w, colour, children }: { share: number | null; size: number; w: number; colour: string; children?: ComponentChildren }) {
-  const r = 90 - w / 2 - 5, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, share ?? 0));
-  return <span class="share"><svg width={size} height={size} viewBox="0 0 180 180" aria-hidden="true"><circle cx={90} cy={90} r={r} fill="none" class="share-t" stroke-width={w} />{v > 0 && <circle cx={90} cy={90} r={r} fill="none" class={colour} stroke-width={w} stroke-linecap="round" stroke-dasharray={`${Math.max(0.1, v * c)} ${c}`} transform="rotate(-90 90 90)" />}</svg>{children}</span>;
 }
 /** How many habits are done, and the switch between the two halves of the day. The clock decides again when the page is opened the next time. */
 export function BloomBar({ evening, done, all, onLook }: { evening: boolean; done: number; all: number; onLook: (evening: boolean) => void }) {

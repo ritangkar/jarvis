@@ -2,12 +2,12 @@
   "report_schema_version": "1.0",
   "handoff_id": "JRV-A1-20261228-001",
   "package_id": "JRV-A2-20261228-001",
-  "app_version": "5.3.0",
-  "created_at": "2026-12-29T14:22:57.000+00:00",
+  "app_version": "5.4.0",
+  "created_at": "2026-12-29T16:08:56.006+00:00",
   "repository": {
     "url": "https://github.com/ritangkar/jarvis",
     "branch": "main",
-    "commit": "0188f21"
+    "commit": "f19908b"
   },
   "live_url": "https://ritangkar.github.io/jarvis/",
   "released": true,
@@ -1791,6 +1791,62 @@
     {
       "id": "ADD-09",
       "name": "Week as a list",
+      "tested_by": [
+        "browser"
+      ],
+      "verified_by_user": false
+    },
+    {
+      "id": "ADD-10",
+      "name": "Habits as flowers and lamps",
+      "tested_by": [
+        "browser"
+      ],
+      "verified_by_user": false
+    },
+    {
+      "id": "ADD-11",
+      "name": "Speak from home",
+      "tested_by": [
+        "browser"
+      ],
+      "verified_by_user": false
+    },
+    {
+      "id": "ADD-12",
+      "name": "Colours that follow the day",
+      "tested_by": [
+        "browser"
+      ],
+      "verified_by_user": false
+    },
+    {
+      "id": "ADD-13",
+      "name": "The month as a ring",
+      "tested_by": [
+        "browser"
+      ],
+      "verified_by_user": false
+    },
+    {
+      "id": "ADD-14",
+      "name": "Water jug",
+      "tested_by": [
+        "browser"
+      ],
+      "verified_by_user": false
+    },
+    {
+      "id": "ADD-15",
+      "name": "Sleep by the moon",
+      "tested_by": [
+        "browser"
+      ],
+      "verified_by_user": false
+    },
+    {
+      "id": "ADD-16",
+      "name": "Scenes",
       "tested_by": [
         "browser"
       ],

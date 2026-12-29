@@ -1,4 +1,7 @@
 // The frame around every screen: rail on laptops, dock on phones, keys, update bar, snackbar.
+import { setScene } from './theme';
+import { useTypes } from '../areas/shared/data';
+import { sceneOf } from '../rules/look';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
@@ -63,6 +66,8 @@ export function Shell({ children }: { children: ComponentChildren }) {
   // Only the area you are in is opened; the others are one line each.
   const inside = (m: Module) => m.groups.filter(g => !['Overview', m.name].includes(g.name));
   const tab = ([p, t, i]: NavItem) => <a key={p} href={href(p)} aria-current={dock === (p || 'today') ? (path === p ? 'page' : 'true') : undefined}><Icon name={i} />{t}</a>;
+  // The scene the owner chose, as soon as the settings are there.
+  useTypes(['settings']); const mine = store.find('settings', 'settings'); useEffect(() => { if (mine) setScene(sceneOf(mine.data.prefs?.scene)); }, [mine?.data.prefs?.scene, Boolean(mine)]);
   return <div class={`app ${typing ? 'typing' : ''}`}>
     <button type="button" class="skip" onClick={() => document.querySelector<HTMLElement>('main')?.focus()}>Skip to the page</button>
     <nav class="rail" aria-label="Areas"><b><img src="/jarvis/icon.svg" alt="" width={28} height={28} />Jarvis</b><button type="button" class="btn main addbtn" aria-haspopup="dialog" onClick={openFind}><Icon name="plus" small />Add<span class="vh"> or find</span>{keysOn.value && <kbd aria-hidden="true">{CMD}</kbd>}</button>{MODULES.map(m => <div key={m.id} class={`mod ${here === m.id ? 'open' : ''}`}><a href={href(m.path)} title={m.say} aria-current={path === m.path ? 'page' : here === m.id ? 'true' : undefined}><Icon name={m.icon} />{m.name}<Key k={`G ${m.key}`} /></a>{here === m.id && inside(m).length > 0 && <div class="kids" role="group" aria-label={`In ${m.name}`}>{inside(m).map(g => <a key={g.name} href={href(g.pages[0]![0])} aria-current={place!.group === g ? (path === g.pages[0]![0] ? 'page' : 'true') : undefined}>{g.name}</a>)}</div>}</div>)}<div class="end">{end.map(([p, t, i, k]) => <a key={p} href={href(p)} aria-current={path === p ? 'page' : undefined}><Icon name={i} />{t}<Key k={k} /></a>)}</div></nav>
