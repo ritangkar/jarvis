@@ -1,12 +1,25 @@
-// Device, light or dark (FR-SYS-11). A copy is kept in the browser so the right colours show from the first moment.
+// The colours: they follow the day, the device, or a fixed choice (FR-SYS-11; 5.4, 4). A copy is kept in the browser so the right ones show from the first moment.
 import { signal } from '@preact/signals';
 import { readLocal, writeLocal } from '../auth/local';
-export type Theme = 'device' | 'light' | 'dark';
-export const theme = signal<Theme>('device');
-const dark = (): boolean => theme.value === 'dark' || (theme.value === 'device' && matchMedia('(prefers-color-scheme: dark)').matches);
+import { choiceOf, isDark, type LookChoice } from '../rules/look';
+export type Theme = LookChoice;
+export const theme = signal<Theme>('day'), chosen = signal(false);
+/** What is on the screen now. */
+export const dark = signal(false);
+/** The switch on home: only for looking, until the page is left. */
+let glance: boolean | null = null;
+const minuteNow = (): number => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const want = (): boolean => glance ?? isDark(theme.value, minuteNow(), matchMedia('(prefers-color-scheme: dark)').matches);
 function apply(): void {
-  const d = dark(); document.documentElement.dataset.theme = d ? 'dark' : 'light';
-  document.querySelectorAll('meta[name=theme-color]').forEach(m => m.setAttribute('content', d ? '#171A1B' : '#F2F0EA'));
+  const d = want(); dark.value = d; document.documentElement.dataset.theme = d ? 'dark' : 'light';
+  document.querySelectorAll('meta[name=theme-color]').forEach(m => m.setAttribute('content', d ? '#141A2E' : '#F2F0EA'));
 }
-export function setTheme(t: Theme): void { theme.value = t; writeLocal('theme', t); apply(); }
-export function startTheme(): void { theme.value = readLocal<Theme>('theme') ?? 'device'; apply(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', apply); }
+/** Never under something that is being typed, or an open sheet: then it waits for the next page. */
+const busy = (): boolean => document.querySelector('dialog[open]') !== null || Boolean(document.activeElement?.matches('input,textarea,select'));
+const turn = (): void => { if (want() !== dark.value && !busy()) apply(); };
+export function setTheme(t: Theme): void { theme.value = t; chosen.value = true; writeLocal('theme', t); apply(); }
+export function setGlance(evening: boolean | null): void { if (glance === evening) return; glance = evening; apply(); }
+export function startTheme(): void {
+  const saved = readLocal<Theme>('theme'); chosen.value = saved !== null && saved !== undefined; theme.value = choiceOf(saved); apply(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', turn);
+  setInterval(turn, 20_000); document.addEventListener('visibilitychange', () => { if (!document.hidden) turn(); }); window.addEventListener('hashchange', () => setTimeout(turn, 60));
+}
