@@ -23,7 +23,7 @@ export const PICTURES: string[] = [...new Set(Object.values(PICTURE))];
 const THING: Record<string, string> = {
   calendar: 'calendar', habits: 'pot', lists: 'basket', 'money/list': 'expense', 'money/bills': 'bill', 'money/goals': 'piggy', 'money/accounts': 'cards', 'money/forecast': 'scope', 'money/worth': 'chest',
   'body/food': 'meal', 'body/workout': 'workout', 'body/checkin': 'mood', 'body/medical/medicines': 'pills', 'body/medical/visits': 'bag', 'body/medical/results': 'tubes',
-  'mind/goals': 'target', 'mind/notes': 'note', 'mind/journal': 'books', 'mind/reviews': 'scope', 'views/board': 'palette', work: 'laptop', 'work/projects': 'folder', 'work/targets': 'trophy', 'work/skills': 'plant', 'work/feedback': 'seat',
+  'mind/goals': 'target', 'mind/notes': 'note', 'mind/journal': 'books', 'mind/breathe': 'mat', 'mind/reviews': 'scope', 'views/board': 'palette', work: 'laptop', 'work/projects': 'folder', 'work/targets': 'trophy', 'work/skills': 'plant', 'work/feedback': 'seat',
   life: 'house', household: 'chair', travel: 'case', learn: 'cap', 'life/people': 'phone', 'profile/dates': 'gift', 'profile/documents': 'cabinet', 'life/timeline': 'sandglass', insights: 'bulb', 'insights/rules': 'gears',
   settings: 'dials', backup: 'safe', bin: 'bin', 'insights/changes': 'type', 'insights/quality': 'lens', 'insights/status': 'gauge', capabilities: 'map', handoff: 'parcel',
 };

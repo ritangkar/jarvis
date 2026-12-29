@@ -9,6 +9,7 @@ Everything under `public/art/` was drawn for Jarvis. Nothing was taken from anot
 - **The body of the muscle map (version 5.3.0):** supplied with the request, original work for Jarvis, in `src/areas/body/muscle-map.tsx`.
 - **The habit picture of home (version 5.4.0):** the day and evening pictures supplied with the request, original work for Jarvis, drawn in `src/areas/day/picture.tsx` so that each flower and lamp can change. The land was carried on to both sides, and four more places were added.
 - **The scenes (version 5.4.1):** River, Gulmohar, Lotus pond and Monsoon, supplied with the request, original work for Jarvis, in `tools/art/scenes/`. `node tools/scenes.mjs` makes the evening versions, the river's morning and sunset, and its boat. The jug and the glass came with the request too (`src/areas/body/play.tsx`).
+- **The tree and the flower of Breathe (version 5.4.2):** supplied with the request, original work for Jarvis. The tree is drawn by `src/rules/blossom.ts`.
 - **Made from the template:** `river/`, by `node tools/art.mjs`. Change the template or the palettes, then run it again.
 
 The icons are Lucide (ISC licence), the typeface is Instrument Sans (SIL Open Font Licence).

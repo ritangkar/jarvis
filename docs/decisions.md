@@ -126,3 +126,13 @@ If a phone sends a tap, loses the answer, and the same tap is undone on another 
 - The words of mood changed from "Very low" and "Very good" to "Awful" and "Great". The saved numbers are the same.
 - The order for a category without a colour of its own is now orange, teal, amber, blue, green, rose, slate, violet, as in the request. A category that has a colour keeps its name for it; the shade is the new one.
 - The jug and the steps never say what would be right. The line of the goal is the owner's number.
+
+## Breathe and the tree (version 5.4.2)
+
+- Both stand on one page, Calm, under Mind, and as two cards on home.
+- **How two devices agree:** the settings are one field, where the later device wins. The tree is the exception (`src/data/merge.ts`, `mergeTree`): the earlier first day, the higher number of used waterings, the longer grove. Nothing else about syncing changed. The number of waterings is never saved; it is counted from the habit records.
+- **Undo of a choice** in the settings puts back only that choice now. Before, it put back all choices of that moment, and could have taken growth away.
+- A watering has its own Undo, as every save has. Undoing a habit never takes growth away.
+- A habit that was used for a watering, undone and ticked again gives nothing new.
+- What is left over when a tree is full waits for the next one.
+- The first day is saved quietly when the tree is first shown, only after the settings of this account are on the device.

@@ -1,6 +1,7 @@
 // How two devices' changes come together (FR-SYS-05). Pure functions, tested with random runs.
 import { TYPES, type RecType } from './schema.gen';
 import type { AnyRec, OutItem, Paths, Reason, Version } from './db';
+import { mergeTree } from '../rules/tree';
 
 /** Field kinds that hold many small entries by key, so entries from two devices both survive. */
 const MAPS = new Set(['NumMap', 'BoolMap', 'Journal', 'PromptMap', 'MealItems', 'ListItems', 'Exceptions', 'BoardItems', 'FollowUps', 'Satisfied', 'UpkeepLog', 'Talks', 'TextMap']);
@@ -50,6 +51,10 @@ export function applyPaths(rec: AnyRec, paths: Paths): AnyRec {
   for (const [p, c] of Object.entries(paths)) write(out, p, c.to);
   return out;
 }
+/** Settings hold the owner's choices as one field, so the later device wins there. The tree is the exception: it takes the higher number of the two, so a watering is never lost and never counted twice (5.4.2). */
+type WithTree = { tree?: unknown } | undefined;
+const rest = (p: unknown): Data => { const { tree: _t, ...o } = (p ?? {}) as Data; void _t; return o; };
+export function keepTree(prefs: unknown, other: unknown): unknown { const tree = mergeTree((prefs as WithTree)?.tree, (other as WithTree)?.tree); return tree ? { ...((prefs ?? {}) as Data), tree } : prefs; }
 /** Two unsent edits become one: keep the first "from" and the last "to". */
 export function joinPaths(a: Paths, b: Paths): Paths {
   const out: Paths = { ...a };
@@ -83,6 +88,11 @@ export function mergeOut(cloud: AnyRec | null, item: OutItem): MergeResult {
   let out = { ...cloud, data: { ...cloud.data } } as AnyRec, lost: AnyRec | null = null, changed = false;
   for (const [p, c] of Object.entries(item.paths)) {
     const now = read(cloud, p);
+    if (item.type === 'settings' && p === 'prefs') {
+      // The choices as before, one device or the other; the tree from both.
+      const own = same(rest(now), rest(c.to)), apart = !own && !same(rest(now), rest(c.from)), take = own || !apart || mineIsLater, to = keepTree(take ? c.to : now, take ? now : c.to); if (apart) lost = mineIsLater ? cloud : mine;
+      if (!same(now, to)) { out = applyPaths(out, { [p]: { from: now, to } }); changed = true; } continue;
+    }
     if (same(now, c.to)) continue;
     if (!same(now, c.from)) lost = mineIsLater ? cloud : mine; // both changed the same entry
     if (same(now, c.from) || mineIsLater) { out = applyPaths(out, { [p]: c }); changed = true; }
