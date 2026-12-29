@@ -1,6 +1,6 @@
 {
   "name": "jarvis",
-  "version": "4.2.0",
+  "version": "5.0.0",
   "private": true,
   "type": "module",
   "description": "A private personal operating system. Static app on GitHub Pages with Firebase sign-in and Firestore.",

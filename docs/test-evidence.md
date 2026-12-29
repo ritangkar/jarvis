@@ -160,3 +160,20 @@ Found by the privacy test and fixed: a sheet opened by an address stayed open ov
 | 128 screens at 320, 339, 390, 768, 1280 and 1440 px, both themes; text at twice the size on a phone | Tested with limitations: Chromium | V4.2 |
 | Tests of 1.0 to 4.1 | Many were changed because labels and places changed on purpose; none was removed | all |
 | Real phones, the owner's own records, the update of an installed app to 4.2.0 | Not tested | all |
+
+## Version 5.0.0, 29 December 2026 (cloud container and GitHub)
+
+| Test | Result | Part |
+|---|---|---|
+| Unit tests: 311, 24 of them new: scene and boat, sentence, usual meal, averages, weekly facts, bill line, carried-over order, pictures, contrast over every scene | Tested successfully | 5.0 |
+| 13 new browser tests of home: first view on a phone, logging and undo, offline, evening, first day, own photo with backup and restore, six widths in both themes, keyboard | Tested with limitations: a stand-in for Google, invented records | 5.0 |
+| All browser tests, in Chromium and in WebKit on GitHub | Tested with limitations: the same | all |
+| A real phone, a real photo from a camera, the owner's own records, the update of an installed app | Not tested | all |
+
+Earlier tests changed for 5.0, only where home changed on purpose; none was removed:
+
+- `additions`: none. `backup`: the backup line is in the sheet (T-FR-DAY-15). `body`: water is a tile (T-FR-BOD-05), "Add a habit" stands under Habits (T-FR-BOD-14).
+- `day`: first day (T-FR-DAY-01), water tile (T-FR-DAY-12), "Your list is done." (T-FR-DAY-05), priorities, steps and the timeline on the whole plan (T-FR-DAY-03, 08, 11), snooze in the sheet (T-FR-DAY-15).
+- `mind`: journal reached under Mind (T-FR-MND-05), prompts in the sheet (T-FR-PRF-01). `money`: safe to spend in the sentence (T-FR-MON-06, 04), bills as one line (T-FR-DAY-15). `views`: the letter in the sheet (T-FR-VIS-05), search starts from the tiles (T-FR-SYS-16).
+- `v2`: strip on the page of a day (V2-01), evening (V2-06), figure in the sentence (V2-08). `v3`: V3-4.2, V3-6.6, V3-7.5, V3-13.1. `v4`: V4-7 (five tests) and S5. `refresh`: M2, M1 on home, T7. `speed`: the water button.
+- Unit: the wording "Your list is done." in `day.test.ts`; `dayLine` went away in `refresh.test.ts`.

@@ -1,0 +1,9 @@
+# Artwork
+
+Everything under `public/art/` was drawn for Jarvis. Nothing was taken from another app, a photo or a picture library.
+
+- **Supplied with the design of home (29 December 2026):** the river and its four palettes, three tiles, three banners, the habits any, journal, meditate, read, sleep, stretch, vitamin and walk, and the plates curd-fruit, curry, poha and rice-dal-fish.
+- **Drawn afterwards in the same style:** the habits call-family, clean, cook, gym, music, no-phone, study and water, and the plates bread, egg, fast-food, plain, salad, sweet and tea.
+- **Made from the template:** `river/`, by `node tools/art.mjs`. Change the template or the palettes, then run it again.
+
+The icons are Lucide (ISC licence), the typeface is Instrument Sans (SIL Open Font Licence).

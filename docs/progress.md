@@ -65,6 +65,12 @@ Asked for by the owner after trying Money: edit and delete everywhere, savings g
 
 The interface refresh asked for by the owner: see `DESIGN.md` and `docs/ui-refresh.md`. The security rules, record types and calculations did not change.
 
+## Version 5.0.0
+
+The new home screen with pictures, asked for and approved by the owner: `DESIGN.md` (Home, Pictures) and `docs/artwork.md`. The choice of a picture is kept in `settings.prefs.habitPics`, a photo in an `image` record. The security rules, record types and calculations did not change.
+
+What moved: Calendar, Habits and Lists come first on More and stay in the sidebar; the whole plan stands behind Next; Further ahead is on Insights; the day strip is on the page of a single day; the bell gave way to lines; mood, energy and the journal line show from 6 pm and are under Body and Mind all day.
+
 ## Next action
 
-The owner tries 4.2.0 on the laptop and the phone. What works is written in `docs/owner-checks.json`; what does not is fixed first.
+The owner tries 5.0.0 on the laptop and the phone. What works is written in `docs/owner-checks.json`; what does not is fixed first.

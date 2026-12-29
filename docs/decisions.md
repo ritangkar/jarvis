@@ -81,3 +81,11 @@ If a phone sends a tap, loses the answer, and the same tap is undone on another 
 
 `DESIGN.md` is the authority for the interface from here on. Older design notes in this file and under `docs/v2` to `docs/v4` stay as history. What changed and why is in `docs/ui-refresh.md`.
 
+## Home with pictures (version 5.0.0)
+
+- The scene is a file for each time of day, made from the template, and the boat a file of its own. So the content policy stays as strict as it was and nothing is drawn by script.
+- After midnight the boat lies at the right bank until 04:00: the page still belongs to the evening.
+- Meals are offered at the times the app already used to guess a meal: 04:00, 11:30, 16:00, 19:00.
+- A workout number for the week comes from a habit about training. A goal that counts workouts counts to a total, not a week, so it gives none.
+- An old choice about Today is read under the new names: Needs attention, Plan (now Next), Check-in (now Habits, and How was today?), At a glance (now the tiles and the top goal). It is written that way only when the owner changes something.
+

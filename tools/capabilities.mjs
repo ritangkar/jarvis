@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 // id | name | what it does | words to find it by | where
 const LIST = `
-DAY-01|Home screen|Shows today at a glance: headline, four figures, plan and habits.|home today start dashboard|
+DAY-01|Home screen|Today at a glance: a river scene with one sentence, four tiles that log, what is next, bills, habits, meals and the last seven days. From 6 pm it closes the day.|home today start dashboard scene tiles evening|
 DAY-02|Day headline|One sentence that sums up the day, from fixed rules.|headline sentence summary|
 DAY-03|Morning planning|Leftovers, today's items and up to five priorities, once a day.|plan morning priorities five|
 DAY-04|Unfinished tasks|Asks about each open task from before: today, later or drop.|leftover overdue unfinished|
@@ -19,8 +19,8 @@ DAY-11|Laptop timeline|Drag tasks on an hour-by-hour day or week, or move them b
 DAY-12|Quick log|Buttons for water, expense, meal and task.|quick log button|
 DAY-13|Brain dump|Sorts written lines into tasks, appointments, expenses and notes, by rules.|brain dump sort write|dump
 DAY-14|Calendar and appointments|Month, week and day views with appointments.|calendar appointment event month|calendar
-DAY-15|In-app prompts|Cards on the home screen for bills, dates, documents and backup.|prompt reminder card notification|
-HAB-01|Habits|Daily habits, or a number of times a week.|habit routine|habits
+DAY-15|In-app prompts|Quiet lines on the home screen for bills, dates, documents and backup, with the rest one press away.|prompt reminder card notification|
+HAB-01|Habits|Daily habits, or a number of times a week, as picture cards. Choose a picture or your own photo.|habit routine picture photo|habits
 HAB-02|Fair streaks|Streaks that respect rest days and weekly targets.|streak rest|habits
 HAB-03|Rings and history|Today's ring and a history you can correct.|ring history|habits
 MON-01|Accounts|Bank, cash, wallet, card and savings accounts.|account bank wallet cash|money/accounts
@@ -111,7 +111,7 @@ SYS-15|Drive links|Links to files you keep in Drive.|drive link file|
 SYS-16|Search|Finds anything, by area, date and tag.|search find|search
 SYS-17|Past days|Log and correct days back to 1 January 2027.|past day earlier|
 SYS-18|Days opened|How often you opened Jarvis, only for you.|usage opened|settings
-ADD-01|A meal again|Logs yesterday's or a usual meal in one press.|repeat meal yesterday usual again|body/food
+ADD-01|A meal again|Logs yesterday's or a usual meal in one press, also from the home screen when its time has come.|repeat meal yesterday usual again|body/food
 ADD-02|One-press expenses|Adds what you buy often with one press.|quick expense often repeat again|money
 ADD-03|Lent and borrowed|Who owes you, whom you owe, and part repayments.|lent borrowed owe friend repay|money/people
 ADD-04|Balance forecast|Your balance day by day until the next income.|forecast future balance payday|money/forecast

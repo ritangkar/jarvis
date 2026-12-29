@@ -66,7 +66,7 @@ export function Home() {
   const top = !off.includes('tiles') && (evening ? <YourDay day={day} f={f} /> : <Tiles day={day} />);
   return <div class={`home ${off.includes('scene') ? 'noscene' : ''}`}>{off.includes('scene') ? <header class="scene plainhead"><div class="scene-top"><div class="date">{date}</div><div class="acts">{acts}</div></div><h1 tabIndex={-1}>{line.main}{line.second && <> <span>{line.second}</span></>}</h1></header> : <Scene minute={now} date={date} main={line.main} second={line.second} actions={acts} />}
     <Notices />{first && <FirstSteps />}
-    {wide.value ? <div class="home-cols"><div class="hstack">{top}{show.filter(k => !SIDE.has(k)).map(part)}</div><div class="hstack">{show.filter(k => SIDE.has(k)).map(part)}</div></div> : <>{top}{show.map(part)}</>}</div>;
+    {wide.value ? <div class="home-cols">{top && <div class="col-top">{top}</div>}<div class="hstack col-main">{show.filter(k => !SIDE.has(k)).map(part)}</div><div class="hstack col-side">{show.filter(k => SIDE.has(k)).map(part)}</div></div> : <>{top}{show.map(part)}</>}</div>;
 }
 function Notices() {
   const gap = Math.abs(sync?.clockGap.value ?? 0), phase = sync?.phase.value ?? '';
