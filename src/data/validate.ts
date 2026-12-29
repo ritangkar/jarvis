@@ -43,11 +43,12 @@ function badField(kind: string, value: unknown, f: string): string | null {
       if (!Array.isArray(value) || value.length > LIST_LIMIT) return 'Check the links.';
       return value.every(l => l && typeof l.url === 'string' && isHttps(l.url)) ? null : 'Links must start with https://';
     case 'Prefs': { // The owner's choices. Lists of short words, and one picture for each habit.
-      if (value === null || typeof value !== 'object') return `Check ${w}.`; const p = value as { habitPics?: unknown; hide?: unknown; order?: unknown; dayWords?: unknown; restSeconds?: unknown; scene?: unknown; stepGoal?: unknown }, pics = p.habitPics, short = (x: unknown): boolean => typeof x === 'string' && x.length > 0 && x.length <= 80;
+      if (value === null || typeof value !== 'object') return `Check ${w}.`; const p = value as { habitPics?: unknown; hide?: unknown; order?: unknown; dayWords?: unknown; restSeconds?: unknown; scene?: unknown; stepGoal?: unknown; tree?: unknown }, pics = p.habitPics, short = (x: unknown): boolean => typeof x === 'string' && x.length > 0 && x.length <= 80;
       if ([p.hide, p.order].some(l => l !== undefined && !(Array.isArray(l) && l.length <= LIST_LIMIT && l.every(short)))) return 'Check the parts of Today.';
       const dw = p.dayWords; if (dw !== undefined && !(dw !== null && typeof dw === 'object' && !Array.isArray(dw) && Object.keys(dw).length <= LIST_LIMIT && Object.entries(dw).every(([k, v]) => short(k) && ['task', 'appointment', 'note'].includes(v as string)))) return 'Check the words Jarvis knows.';
       if (p.restSeconds !== undefined && !(Number.isInteger(p.restSeconds) && (p.restSeconds as number) >= 0 && (p.restSeconds as number) <= 3600)) return 'Check the rest between sets.';
       if (p.scene !== undefined && !short(p.scene)) return 'Check the scene.'; if (p.stepGoal !== undefined && !(Number.isInteger(p.stepGoal) && (p.stepGoal as number) >= 1 && (p.stepGoal as number) <= 200000)) return 'Check the step goal.';
+      if (p.tree !== undefined && !isTreeData(p.tree)) return 'Check the tree.';
       return pics === undefined || (pics !== null && typeof pics === 'object' && !Array.isArray(pics) && Object.keys(pics).length <= LIST_LIMIT && Object.values(pics).every(x => x && typeof x === 'object' && Object.keys(x).length === 1 && (short((x as { pic?: unknown }).pic) || short((x as { image?: unknown }).image)))) ? null : 'Check the pictures of the habits.';
     }
     case 'strs': return Array.isArray(value) && value.length <= LIST_LIMIT && value.every(s => typeof s === 'string' && s.length <= 200) ? null : `Check ${w}.`;
@@ -55,6 +56,12 @@ function badField(kind: string, value: unknown, f: string): string | null {
       if (value === null || typeof value !== 'object') return `Check ${w}.`;
       return Object.keys(value).length > (kind === 'Json' ? 2000 : kind === 'Exceptions' ? 4000 : LIST_LIMIT) ? `Too many entries in ${w}: at most ${LIST_LIMIT}.` : null;
   }
+}
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+function isTreeData(x: unknown): boolean {
+  if (x === null || typeof x !== 'object') return false; const t = x as { since?: unknown; used?: unknown; grove?: unknown }, date = (d: unknown): boolean => typeof d === 'string' && DATE.test(d);
+  return date(t.since) && Number.isInteger(t.used) && (t.used as number) >= 0 && Array.isArray(t.grove) && t.grove.length <= LIST_LIMIT && t.grove.every((g: unknown) => g !== null && typeof g === 'object' && date((g as { from?: unknown }).from) && date((g as { to?: unknown }).to));
 }
 
 const RANGE: Partial<Record<string, [number, number]>> = { mood: [1, 5], energy: [1, 5], stress: [1, 5], recovery: [1, 5], severity: [1, 5], effort: [1, 5], rating: [1, 5], level: [1, 5], every: [1, 1000], dayOfMonth: [1, 31], statementDay: [1, 31], dueDay: [1, 31], steps: [0, 200000], weightG: [20000, 400000] };

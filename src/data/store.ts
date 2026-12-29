@@ -186,6 +186,8 @@ export class Store {
       if (after.get(id)!.deletedAt && old) { ops.push({ unbin: id }); if (!whole) continue; }
       if (whole) { ops.push({ put: { type, id, day: old!.day, data: old!.data } } as Op); continue; }
       const back = Object.fromEntries(Object.entries(diffRec(old, after.get(id)!)).filter(([p]) => !p.startsWith('@')).map(([p, c]) => [p, { from: c.to, to: c.from }]));
+      // The owner's choices are one field. Only the choice that this change made goes back, not one that was made since.
+      const own = back.prefs; if (own && type === 'settings') { delete back.prefs; const [was, now] = [(own.to ?? {}) as Record<string, unknown>, (own.from ?? {}) as Record<string, unknown>], keys = [...new Set([...Object.keys(was), ...Object.keys(now)])].filter(k => !same(was[k], now[k])); ops.push({ edit: id, change: ((d: { prefs?: Record<string, unknown> }) => { const prefs = { ...d.prefs }; for (const k of keys) if (was[k] === undefined) delete prefs[k]; else prefs[k] = was[k]; const r = { ...(applyPaths({ data: d } as unknown as AnyRec, back).data as object), prefs } as { prefs?: object }; if (!Object.keys(prefs).length && own.to === undefined) delete r.prefs; return r; }) as never }); continue; }
       ops.push({ edit: id, change: ((d: never) => applyPaths({ data: d } as unknown as AnyRec, back).data) as never });
     }
     await this.commit(ops, { reason: 'undo', atomic: ops.length > 1 && ops.length <= GROUP_LIMIT });
