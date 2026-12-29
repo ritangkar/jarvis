@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Version 5.4.0, a new home for the phone with a mic and evening colours, was released on 29 December 2026 (`main` at f19908b). Not yet tried on a real phone. Version 5.3.0, type your day, muscle map and week list, was released on 29 December 2026 (`main` at 0188f21). Not yet tried on a real phone. Version 5.2.0, pictures on actions, was released on 29 December 2026 (`main` at b036598). Version 5.1.0, a picture on every page, was released on 29 December 2026 (`main` at cf743d9). Version 5.0.0, home with pictures, was released on 29 December 2026 (`main` at b73b4c4). The owner confirmed that it opens; which device was not said. Version 4.2.0, the interface refresh, was released on 28 December 2026 (`main` at d28590b). Version 4.1.0 came before it (a50ae7a). Version 4.0.0, with everything of 3.0.0, came before it (b92fe0f). Version 2.0.0 came before it (f0566be). Version 1.1.0 came before it (2adda8c). Version 1.0.0 came earlier that day (4343194). **Next action:** see the end of this page.
+**Now:** Version 5.4.2, breathing and the tree, was released on 29 December 2026 (`main` at 322da33), and 5.4.1, scenes, Money and Body in pictures, before it (`main` at e60c740). Not yet tried on a real phone. Version 5.4.0, a new home for the phone with a mic and evening colours, was released on 29 December 2026 (`main` at f19908b). Not yet tried on a real phone. Version 5.3.0, type your day, muscle map and week list, was released on 29 December 2026 (`main` at 0188f21). Not yet tried on a real phone. Version 5.2.0, pictures on actions, was released on 29 December 2026 (`main` at b036598). Version 5.1.0, a picture on every page, was released on 29 December 2026 (`main` at cf743d9). Version 5.0.0, home with pictures, was released on 29 December 2026 (`main` at b73b4c4). The owner confirmed that it opens; which device was not said. Version 4.2.0, the interface refresh, was released on 28 December 2026 (`main` at d28590b). Version 4.1.0 came before it (a50ae7a). Version 4.0.0, with everything of 3.0.0, came before it (b92fe0f). Version 2.0.0 came before it (f0566be). Version 1.1.0 came before it (2adda8c). Version 1.0.0 came earlier that day (4343194). **Next action:** see the end of this page.
 
 | Part | State |
 |---|---|
@@ -87,14 +87,18 @@ Asked for and approved by the owner: a box on home that turns ordinary words int
 
 Asked for and approved by the owner: a new home for the phone, a mic in the middle of the bar, and colours that follow the day (sections 2 to 4 of the request). 5.4.1 brings scenes, Money and Body, 5.4.2 breathing and the tree. The security rules, record types and calculations did not change. New on the device only: `lookSaid`.
 
-## Version 5.4.1 (built, not released)
+## Version 5.4.1 (released)
 
 Sections 5 to 7 and 9 of the request: four scenes, the month and the categories as rings, budgets as bars, the jug, the moon, steps and mood, and the laptop's rows. The security rules, record types and calculations did not change. New preferences: `settings.prefs.scene` and `stepGoal`.
 
-## Version 5.4.2 (built, not released)
+## Version 5.4.2 (released)
 
 Section 8 of the request: breathing and the tree, on their own page and on home. The security rules and record types did not change. New preference: `settings.prefs.tree`, with its own rule for two devices.
 
+## Version 5.4.3 (built, not released)
+
+Nine corrections to the reader, from the second copy of the request (3.1), and a fix for hiding several parts of home quickly. Nothing else in that copy was new. The security rules and record types did not change.
+
 ## Next action
 
-The owner tries 5.3.0 on the laptop and the phone. What works is written in `docs/owner-checks.json`; what does not is fixed first.
+The owner tries 5.4.2 on the phone and the laptop: the mic, the moon by finger, and home in the evening. What works is written in `docs/owner-checks.json`; what does not is fixed first.

@@ -224,7 +224,7 @@ Earlier tests changed for 5.4, only where the request changes the behaviour; non
 | Test | Result |
 |---|---|
 | New unit tests in `dials.test.ts` and `contrast.test.ts`: the month with income, without, overspent and with refunds; the jug below, at and above the target; hours to the arc and back; the scenes and their pictures; the new preferences; the colours of every scene in both looks | Tested successfully |
-| 18 new browser tests in `look541.spec.ts`: the month and Where it went, budgets, three quick glasses, the moon by pointer, keyboard and buttons, bed and wake times, steps and mood, a scene on two devices, every scene by day and in the evening at six widths and with large text, the laptop | Tested with limitations: a stand-in for Google, invented records, a simulated finger |
+| 19 new browser tests in `look541.spec.ts`: the month and Where it went, budgets, three quick glasses, the moon by pointer, touch events, keyboard and buttons, bed and wake times, steps and mood, a scene on two devices, every scene by day and in the evening at six widths and with large text, the laptop | Tested with limitations: a stand-in for Google, invented records, a simulated finger |
 | A real phone, the owner's own records | Not tested |
 
 Earlier tests changed for 5.4.1, only where the request changes the behaviour; none was removed:
@@ -242,3 +242,11 @@ Earlier tests changed for 5.4.1, only where the request changes the behaviour; n
 | Keeping a real screen awake, a real phone, the owner's own records | Not tested |
 
 One earlier test changed: in `home` the page Calm has the scene instead of a banner.
+
+## Version 5.4.3, 29 December 2026 (cloud container and GitHub)
+
+| Test | Result |
+|---|---|
+| 9 new unit tests in `day-reader.test.ts`: every row of the request's table, with their edges. All earlier tests of the reader pass unchanged | Tested successfully |
+| 2 new browser tests in `look54.spec.ts`: everyday sentences in the mic panel, with the bill and the payments unchanged; parts of home switched off quickly | Tested with limitations: a stand-in for Google, invented records |
+| Real speech on a real phone | Not tested |

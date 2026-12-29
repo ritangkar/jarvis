@@ -32,6 +32,8 @@ function Panel({ day }: { day: string }) {
   }, []);
   // It listens as soon as the text of last time is there. The first time the notice comes before anything is heard.
   useEffect(() => { if (!d.ready) return; if (!works) write(); else if (settings().micNoticeSeen) hear(); else setAsk(true); }, [d.ready]);
+  // On a new device the settings may arrive while the notice is open: who agreed before is not asked again. It listens only at the next press.
+  const agreed = Boolean(settings().micNoticeSeen); useEffect(() => { if (ask && agreed) setAsk(false); }, [agreed]);
   useEffect(() => { if (route.value.path !== path.current) shut(false); }, [route.value.path]);
   useLayoutEffect(() => { const e = field.current; if (!e) return; e.style.height = 'auto'; e.style.height = `${Math.min(e.scrollHeight, 224)}px`; if (on) e.scrollTop = e.scrollHeight; }, [text, ask]);
   const agree = (): void => { setAsk(false); void setSettings(s => ({ ...s, micNoticeSeen: true })); hear(); };
