@@ -9,6 +9,9 @@ test.each([['light', L], ['dark', D]] as const)('T-NFR-07 T-FR-SYS-11 contrast i
   const c = t as Record<string, string>, low: string[] = [], need = (a: string, b: string, min: number) => { const r = ratio(c[a]!, c[b]!); if (r < min) low.push(`${a} on ${b}: ${r.toFixed(2)}`); };
   for (const bg of ['bg', 'card', 'sunk']) for (const x of ['ink', 'sec', 'muted', 'accent', 'now', 'over', 'warn', 'ok']) need(x, bg, 4.5);
   need('ink', 'fill', 4.5); need('sec', 'fill', 4.5); need('btn-ink', 'btn', 4.5); need('on-accent', 'accent', 4.5); need('control', 'card', 3); need('control', 'sunk', 3); need('ink', 'water-fill', 4.5); need('water-ink', 'water-fill', 4.5); need('water-ink', 'card', 4.5);
+  // 5.4: the habit cards that are done, the mic, the switch on home, and the sky behind the schedule.
+  for (const n of [0, 1, 2, 3, 4, 5]) need('ink', `h-${n}`, 4.5); need('mic-ink', 'mic', 4.5); need('mic', 'card', _n === 'light' ? 3 : 2); need('lead', 'card', 3); if (ratio('#252827', c.lead!) < 4.5) low.push('look'); need('ink', 'sky-a', 4.5); need('ink', 'sky-b', 4.5); need('pick-ink', 'pick', 4.5); need('ink', 'bg', 7);
+  for (const [dash, sky] of _n === 'light' ? [['#5F7378', 'sky-a'], ['#5F7378', 'sky-b']] : [['#A9AFC8', 'sky-a'], ['#A9AFC8', 'sky-b']]) if (ratio(dash!, c[sky!]!) < 3) low.push(`dash on ${sky}`);
   for (const k of ['food', 'water', 'sleep', 'spent', 'steps']) need(`w-${k}`, 'card', 3);
   for (const k of ['orange', 'violet', 'blue', 'teal', 'rose', 'amber', 'green', 'slate']) need(`c-${k}`, 'card', 3);
   expect(low).toEqual([]);
@@ -20,4 +23,12 @@ test('5.0 the words over every scene, and the scenes the dark theme may use', ()
   const dark = { ink: '#FFFEFC', two: '#F1ECE4', date: '#F1ECE4' }, plain = { ink: '#252827', two: '#3D4C4E', date: '#2F3A3B' }; for (const c of [...Object.values(dark), ...Object.values(plain)]) expect(base).toContain(c);
   for (const [name, p] of Object.entries(pal)) { const use = name === 'evening' || name === 'night' ? dark : plain; for (const sky of ['skyA', 'skyB']) for (const [k, c] of Object.entries(use)) { const r = ratio(c, p[sky]!); if (r < 4.5) low.push(`${name} ${k} on ${sky}: ${r.toFixed(2)}`); } }
   expect(low).toEqual([]);
+});
+
+test('5.4 the words over the picture of home, and its rings', () => {
+  const pic = readFileSync('src/areas/day/picture.tsx', 'utf8'), low: string[] = [], check = (a: string, b: string, min: number) => { const r = ratio(a, b); if (r < min) low.push(`${a} on ${b}: ${r.toFixed(2)}`); };
+  // By day dark words on the sky, in the evening light ones on the night. The hills begin below the words.
+  for (const c of ['#BFDCE0', '#F7E6C6', '#1B2442', '#5B4A78']) expect(pic).toContain(c);
+  for (const sky of ['#BFDCE0', '#F7E6C6']) for (const w of ['#252827', '#2F3A3B']) check(w, sky, 4.5); for (const sky of ['#1B2442', '#5B4A78']) for (const w of ['#FFFEFC', '#F1ECE4']) check(w, sky, 4.5);
+  for (const t of [L, D]) for (const c of ['#C27F22', '#3F9C86']) check(c, (t as Record<string, string>).card!, 3); expect(low).toEqual([]);
 });

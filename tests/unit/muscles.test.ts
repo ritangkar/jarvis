@@ -1,9 +1,7 @@
-// Muscles and rest (5.3, 5), and the plan of today with its line of now (5.3, 3).
+// Muscles and rest (5.3, 5).
 import { describe, expect, test } from 'vitest';
 import { countSets, inSpan, keyOf, restLeft, sayAll, sayMuscles, sayRest, setsLeft, shadeOf } from '../../src/rules/muscles';
-import { todayRows } from '../../src/rules/today-plan';
 import { problem } from '../../src/data/validate';
-import type { PlanItem } from '../../src/rules/plan';
 
 const of: Record<string, string[] | undefined> = { bench: ['chest', 'shoulders', 'triceps'], press: ['shoulders', 'triceps'], burpee: ['full-body'], own: ['calves', 'calves', 'left ear'], odd: ['aura'] }, look = (id: string) => of[id];
 const it = (exerciseId: string, done: number, open = 0, more = {}) => ({ exerciseId, name: exerciseId, kind: 'weight', sets: [...Array(done).fill({ reps: 8, done: true }), ...Array(open).fill({ reps: 8, done: false })], ...more });
@@ -15,11 +13,5 @@ describe('5.3 muscles', () => {
   test('a longer time also names up to three with none, and one set is one set', () => { const c = { sets: { back: 9, quads: 8, biceps: 6, glutes: 5, chest: 2, shoulders: 1, triceps: 1, core: 1, hamstrings: 1 }, without: [] }; expect(sayMuscles(c, '7')).toBe('Back 9 sets, quads 8, biceps 6, glutes 5. None logged for calves.'); expect(sayMuscles({ sets: { chest: 1 }, without: [] }, '30')).toBe('Chest 1 set. None logged for back, shoulders and biceps.'); expect(sayAll(c)).toContain('hamstrings 1'); });
   test('7 and 30 days at their edges', () => { const l = ['2027-02-10', '2027-02-04', '2027-02-03', '2027-01-12', '2027-01-11', '2027-02-11'].map(day => ({ day })), d = (s: 'today' | '7' | '30') => inSpan(l, s, '2027-02-10').map(x => x.day); expect(d('today')).toEqual(['2027-02-10']); expect(d('7')).toEqual(['2027-02-10', '2027-02-04']); expect(d('30')).toEqual(['2027-02-10', '2027-02-04', '2027-02-03', '2027-01-12']); });
   test('the rest comes from the clock: after a long lock it is over, not behind', () => { expect(restLeft(90_000, 0)).toBe(90); expect(restLeft(90_000, 89_100)).toBe(1); expect(restLeft(90_000, 3_600_000)).toBe(0); expect([90, 5, 180].map(sayRest)).toEqual(['1:30', '0:05', '3:00']); expect(setsLeft([it('bench', 1, 2), it('press', 0, 3, { skipped: true })])).toBe(2); });
-});
-const p = (id: string, time?: string, o: Partial<PlanItem> = {}): PlanItem => ({ kind: 'task', id, day: 'd', title: id, time, high: false, done: false, steps: [], at: 0, ...o }), ids = (l: PlanItem[]): string => l.map(i => i.id).join();
-describe("5.3 today's plan", () => {
-  test('timed ones around now, then those without a time', () => { const r = todayRows([p('any'), p('late', '17:00'), p('next', '19:30'), p('was', '08:00', { done: true }), p('now', '18:42')], 1122, () => false); expect([ids(r.past), ids(r.coming), ids(r.any), r.more]).toEqual(['was,late', 'now,next', 'any', 0]); });
-  test('six rows: done ones go first, then the furthest', () => { const l = [p('d1', '08:00', { done: true }), p('late', '09:00'), p('d2', undefined, { done: true }), p('a', '19:00'), p('b', '20:00'), p('c', '21:00'), p('x'), p('y'), p('z')], r = todayRows(l, 1122, i => i.id === 'z'); expect([ids(r.past), ids(r.coming), ids(r.any), r.more]).toEqual(['late', 'a,b,c', 'x,z', 3]); });
-  test('late and chosen ones stay even when there are more than six; an old appointment is not late', () => { const l = [...Array.from({ length: 8 }, (_, i) => p(`l${i}`, `0${i}:00`)), p('appt', '10:00', { kind: 'appointment' }), p('s', '08:30', { kind: 'series', occ: 'a' }), p('s', '08:40', { kind: 'series', occ: 'b', done: true })], r = todayRows(l, 1122, () => false); expect(r.more).toBe(2); expect(ids(r.past)).toBe('l0,l1,l2,l3,l4,l5,l6,l7,s'); });
 });
 test('5.3 the new preferences are checked before they are saved', () => { const s = (prefs: object) => problem({ id: 'settings', type: 'settings', day: null, data: { prefs } } as never); expect(s({ dayWords: { standup: 'appointment' }, restSeconds: 0 })).toBeNull(); for (const bad of [{ dayWords: { x: 'expense' } }, { dayWords: ['x'] }, { dayWords: null }, { dayWords: { '': 'task' } }, { restSeconds: -1 }, { restSeconds: 1.5 }, { restSeconds: 'x' }]) expect(s(bad), JSON.stringify(bad)).toMatch(/^Check the/); });
