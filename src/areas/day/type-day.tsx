@@ -7,7 +7,7 @@ import type { Op } from '../../data/store';
 import { nowMs, store, today } from '../../app/boot';
 import { href } from '../../app/router';
 import { addDays, localTime, minutes } from '../../rules/dates';
-import { clockFull, dateShort, plural } from '../../rules/format';
+import { clockFull, dateShort, plural, duration, sentence } from '../../rules/format';
 import { carry, readDay, swapHalf, thingOf, type Choice, type DayKind, type Known, type Row, type Thing } from '../../rules/day';
 import { backlog, itemsOn, leftovers, taskItem, type PlanItem } from '../../rules/plan';
 import { dueToday } from '../../rules/streaks';
@@ -34,8 +34,8 @@ function opsOf(things: Thing[], day: string): Op[] {
   const open = openTasks(day), ticked = new Set<string>(), marks: string[] = [], ops = things.flatMap((t): Op[] => {
     if (t.kind === 'note') return [{ put: { type: 'note', data: { text: t.title, kind: 'note' } } }];
     if (t.kind === 'done') { if (ticked.has(t.id)) return []; ticked.add(t.id); if (t.of === 'habit') { marks.push(t.id); return []; } const i = open.find(x => keyOf(x) === t.id); return i ? [toggleOp(i, true)] : []; }
-    if (t.kind === 'appointment') return [{ put: { type: 'appointment', data: { title: t.title.slice(0, 200), date: t.date, time: t.time! } } }];
-    return [{ put: { type: 'task', data: { title: t.title.slice(0, 200), date: t.date, ...(t.time ? { time: t.time } : {}), ...(t.high ? { priority: 1 } : {}), ...(t.done ? { status: 'done', doneAt: Date.now() } : { status: 'open' }) } } }];
+    if (t.kind === 'appointment') return [{ put: { type: 'appointment', data: { title: t.title.slice(0, 200), date: t.date, time: t.time!, ...(t.long ? { duration: t.long } : {}) } } }];
+    return [{ put: { type: 'task', data: { title: t.title.slice(0, 200), date: t.date, ...(t.time ? { time: t.time } : t.part ? { part: t.part } : {}), ...(t.time && t.long ? { duration: t.long } : {}), ...(t.high ? { priority: 1 } : {}), ...(t.done ? { status: 'done', doneAt: Date.now() } : { status: 'open' }) } } }];
   }); return marks.length ? [...ops, editDay(day, d => ({ ...d, habits: { ...d.habits, ...Object.fromEntries(marks.map(id => [id, true])) } }))] : ops;
 }
 const sayDay = (d: string, t: string): string => (d === t ? 'Today' : d === addDays(t, 1) ? 'Tomorrow' : dateShort(d));
@@ -77,7 +77,7 @@ export function DayRows({ d, day }: { d: DayText; day: string }) {
       <div class="chips" role="group" aria-label={t.title}>{t.kind === 'done' ? <span class="chip still">Marks as done</span> : <button type="button" class="chip" title="Change the kind" onClick={() => { set(r.id, { kind: nextKind(r, t) }); setEdit(null); }}>{KIND[t.kind]}<span class="vh">, press for {KIND[nextKind(r, t)].toLowerCase()}</span></button>}
         {plan?.done && <span class="chip still">Done already</span>}
         {plan && !plan.done && <><button type="button" class="chip" aria-expanded={is('day')} onClick={() => flip('day')}><span class="vh">Day: </span>{sayDay(plan.date, day)}</button>
-          {plan.guess && plan.time ? <button type="button" class="chip guess" onClick={() => set(r.id, { time: swapHalf(plan.time!) })}>{clockFull(plan.time)}?<span class="vh"> A guess, press for {clockFull(swapHalf(plan.time))}</span></button> : <button type="button" class={`chip ${plan.time ? '' : 'none'}`} aria-expanded={is('time')} onClick={() => flip('time')}>{plan.time ? <><span class="vh">Time: </span>{clockFull(plan.time)}</> : 'Add time'}</button>}</>}</div>
+          {plan.guess && plan.time ? <button type="button" class="chip guess" onClick={() => set(r.id, { time: swapHalf(plan.time!) })}>{clockFull(plan.time)}?<span class="vh"> A guess, press for {clockFull(swapHalf(plan.time))}</span></button> : <button type="button" class={`chip ${plan.time || plan.part ? '' : 'none'}`} aria-expanded={is('time')} onClick={() => flip('time')}>{plan.time ? <><span class="vh">Time: </span>{clockFull(plan.time)}</> : plan.part ? <><span class="vh">Part of the day: </span>{sentence(plan.part)}</> : 'Add time'}</button>}{plan.time && plan.long ? <span class="chip still">{duration(plan.long)}</span> : null}</>}</div>
       {plan && is('day') && <div class="typed-edit"><DateField label="Day" today={day} value={plan.date} onValue={d => { if (d) set(r.id, { date: d }); if (d === day || d === addDays(day, 1)) setEdit(null); }} /></div>}
       {plan && is('time') && <div class="typed-edit"><TimeField label="Time" value={plan.time ?? ''} onValue={v => set(r.id, { time: v || null })} /></div>}</li>; })}</ul>;
 }
