@@ -10,6 +10,7 @@ import { go, href } from '../../app/router';
 import { dateYear, pct, plural } from '../../rules/format';
 import { closeSheet, openSheet } from '../shared/sheets';
 import { badLink, cleanLinks, LinkList, LinksEditor, More, stepId, useForm } from '../shared/form';
+import { Banner } from '../shared/art';
 import { save, trySave } from '../shared/data';
 import { areas, areaName, setSettings, settings } from '../shared/settings';
 import { openGoal as openSavings } from '../money/more-forms';
@@ -49,7 +50,7 @@ export function Goals({ id }: { id?: string }) {
 }
 function GoalList() {
   const all = goals(), [show, setShow] = useState<'active' | 'paused' | 'achieved' | 'dropped'>('active'), list = all.filter(g => g.data.status === show), top = all.find(g => g.id === settings().topGoalId), groups = [...areas().map(a => [a.id, a.name]), ['', 'Other']] as [string, string][], known = new Set(areas().map(a => a.id));
-  return <MindPage at="mind/goals" main={top ? `${top.data.title} is at ${sayProgress(progress(top), top).toLowerCase()}.` : all.length ? `${plural(all.filter(g => g.data.status === 'active').length, 'active goal')}.` : ''}><div class="stack"><div class="rowx between wrap"><div class="filters"><Segmented label="Show" value={show} onValue={setShow} options={[['active', 'Active'], ['paused', 'Paused'], ['achieved', 'Achieved'], ['dropped', 'Dropped']]} /></div><AddHere items={[{ label: 'Add a goal', run: () => openGoalForm() }]} empty={!store.all('goal').length} /></div>
+  return <MindPage at="mind/goals" main={top ? `${top.data.title} is at ${sayProgress(progress(top), top).toLowerCase()}.` : all.length ? `${plural(all.filter(g => g.data.status === 'active').length, 'active goal')}.` : ''}><Banner name="mind" /><div class="stack"><div class="rowx between wrap"><div class="filters"><Segmented label="Show" value={show} onValue={setShow} options={[['active', 'Active'], ['paused', 'Paused'], ['achieved', 'Achieved'], ['dropped', 'Dropped']]} /></div><AddHere items={[{ label: 'Add a goal', run: () => openGoalForm() }]} empty={!store.all('goal').length} /></div>
     <div class="cols even">{groups.map(([a, n]) => { const l = list.filter(g => (a ? g.data.area === a : !known.has(g.data.area))); return l.length > 0 && <Card key={a} title={n}><div class="stack">{l.map(g => { const p = progress(g); return <div class="stack-s" key={g.id}><Item href={href(`mind/goals/${g.id}`)} title={g.data.title} detail={g.data.targetDate ? `By ${dateYear(g.data.targetDate)}` : undefined} value={sayProgress(p, g)} />{p !== null && <ProgressBar label={g.data.title} value={p} max={1} />}</div>; })}</div></Card>; })}</div>{!list.length && <Empty>{all.length ? `No ${STATUS[show]!.toLowerCase()} goals.` : 'A goal can follow your savings, weight, workouts or a habit by itself, or milestones you tick.'}</Empty>}</div></MindPage>;
 }
 function OneGoal({ g }: { g: Goal }) {

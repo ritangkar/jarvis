@@ -29,6 +29,11 @@
       "id": "V4.2",
       "name": "Interface refresh",
       "description": "One design system, bills and safe to spend said the same way everywhere, sections as indexes, sidebar and phone layouts"
+    },
+    {
+      "id": "5.0",
+      "name": "Home with pictures",
+      "description": "River scene and sentence, four tiles, next, one line for bills, picture habits, eaten today with the usual meal, last seven days, what changed, the evening page"
     }
   ]
 }

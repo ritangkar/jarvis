@@ -8,7 +8,7 @@ import type { AnyRec, Rec } from '../../data/db';
 import { TYPES, type RecType } from '../../data/schema.gen';
 import type { CustomField, EvidenceRef, Fx, Step } from '../../data/shapes';
 import { newId, randomId, type Op } from '../../data/store';
-import { store, today } from '../../app/boot';
+import { store, sync, today } from '../../app/boot';
 import { go } from '../../app/router';
 import { CURRENCIES, toRupees } from '../../rules/ahead';
 import { group, plural, rupees } from '../../rules/format';
@@ -35,7 +35,7 @@ export function FilesField({ ids, onIds, label = 'Copies' }: { ids: string[]; on
   };
   return <div class="field"><span class="lab">{label}</span>{ids.length > 0 && <FileRows ids={ids} onDrop={id => onIds(ids.filter(x => x !== id))} />}<div><label class={`btn small filebtn ${busy || ids.length >= 10 ? 'off' : ''}`}><Icon name="paperclip" small />{busy ? 'One moment…' : 'Add a picture or PDF'}<input type="file" multiple accept="image/*,application/pdf" class="vh" disabled={busy || ids.length >= 10} onChange={e => { const l = e.currentTarget.files; void add(l).then(() => {}); e.currentTarget.value = ''; }} /></label></div>{err && <Err>{err}</Err>}<span class="hint">{FILE_NOTE}</span></div>;
 }
-export function useFiles(ids: string[] | undefined): Rec<'image'>[] | null { const [l, set] = useState<Rec<'image'>[] | null>(null), key = (ids ?? []).join(); useEffect(() => { let on = true; void Promise.all((ids ?? []).map(i => store.get(i))).then(r => on && set(r.filter((x): x is Rec<'image'> => Boolean(x && x.type === 'image' && x.deletedAt === null)))); return () => { on = false; }; }, [key]); return l; }
+export function useFiles(ids: string[] | undefined): Rec<'image'>[] | null { const [l, set] = useState<Rec<'image'>[] | null>(null), key = (ids ?? []).join(); useEffect(() => { let on = true; void Promise.all((ids ?? []).map(i => store.get(i))).then(r => on && set(r.filter((x): x is Rec<'image'> => Boolean(x && x.type === 'image' && x.deletedAt === null)))); return () => { on = false; }; }, [key, sync?.lastDone.value]); return l; }
 const blobOf = (r: Rec<'image'>): Blob => { const s = atob(r.data.b64), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Blob([a], { type: r.data.mime }); };
 export function download(name: string, body: Blob | string, type = 'text/plain'): void { const a = document.createElement('a'); a.href = URL.createObjectURL(typeof body === 'string' ? new Blob([body], { type: `${type};charset=utf-8` }) : body); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 120_000); }
 export function FileRows({ ids, onDrop }: { ids?: string[]; onDrop?: (id: string) => void }) {

@@ -52,4 +52,5 @@ export interface Lesson { id: string; text: string; done?: boolean; date?: strin
 export interface Module { id: string; name: string; lessons: Lesson[] }
 export interface CustomField { id: string; on: string; label: string }
 /** Choices that need no field of their own. */
-export interface Prefs { fields?: CustomField[]; docKinds?: string[]; revise?: { hard: number; good: number; easy: number }; essential?: string[]; /** Parts of Today the owner does not want to see. */ hide?: string[]; /** Their order, first to last. */ order?: string[] }
+export interface Prefs { fields?: CustomField[]; docKinds?: string[]; revise?: { hard: number; good: number; easy: number }; essential?: string[]; /** Parts of Today the owner does not want to see. */ hide?: string[]; /** Their order, first to last. */ order?: string[]; /** The picture the owner chose for a habit: one of the app's, or an image record of their own. */ habitPics?: Record<string, HabitPicture> }
+export interface HabitPicture { pic?: string; image?: string }

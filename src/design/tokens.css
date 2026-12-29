@@ -14,6 +14,8 @@
   /* Parts of a chart: steel and stone, told apart by lightness and by their names beside them. */
   --c-blue:#2B414C;--c-teal:#4E6B78;--c-slate:#7A919C;--c-green:#3F6B4F;--c-orange:#6A5F4F;--c-amber:#948667;--c-violet:#4A4D4A;--c-rose:#8A8983;
   --night:#252827;--night-ink:#F2F0EA;--night-soft:#B2B3AD;
+  /* Last 7 days: one colour a row, today the strong one. The water in its tile. */
+  --w-food:#9A6A1C;--w-food-2:#E2C48A;--w-water:#2F6A70;--w-water-2:#A9CBCC;--w-sleep:#4A5478;--w-sleep-2:#B9BFD6;--w-spent:#4C6E4A;--w-spent-2:#B4C7A9;--w-steps:#8A4A35;--w-steps-2:#DDB3A0;--water-fill:#B5D6D8;--water-ink:#3D4C4E;
   --edge:0 0 0 1px rgb(37 40 39/.05);--shadow:0 1px 2px rgb(37 40 39/.1);--shadow-up:0 0 0 1px rgb(37 40 39/.05),0 12px 32px rgb(37 40 39/.16);--scrim:rgb(37 40 39/.46);
   --r-card:20px;--r-control:12px;--r-small:10px;--r-tick:7px;
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s6:24px;--s8:32px;
@@ -33,5 +35,6 @@
   --ok:#8FBF9F;--warn:#DDB465;--over:#F08A95;
   --c-blue:#8FA9B5;--c-teal:#C3D2D9;--c-slate:#7390A0;--c-green:#8FBF9F;--c-orange:#CFC4B0;--c-amber:#A89A7C;--c-violet:#DAD8D1;--c-rose:#97968F;
   --night:#252A2B;
+  --w-food:#E8C27A;--w-food-2:#7D6636;--w-water:#93C7CB;--w-water-2:#41676A;--w-sleep:#B4BCE0;--w-sleep-2:#575F80;--w-spent:#A6CB9D;--w-spent-2:#53694E;--w-steps:#E5A48C;--w-steps-2:#7B5345;--water-fill:#2C5257;--water-ink:#DCE6E5;
   --edge:none;--shadow:none;--shadow-up:0 0 0 1px rgb(242 240 234/.08),0 16px 40px rgb(8 10 10/.6);--scrim:rgb(8 10 10/.66);
 }

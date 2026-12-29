@@ -61,7 +61,7 @@ The dark values are those of the approved table. None had to change after checki
 | `Headline` | Optional back link, title, one summary line, up to two actions |
 | `NavRow` | Icon, title, status, arrow. For places |
 | `RecordRow`, `Item` | Optional check, name, one line of detail, amount at the right. Pressing the row opens it |
-| `BillRow`, `BillGroups` | The one way a bill is shown: Today, the bell, Calendar, Money and Household share it and its source, `duesUntil` |
+| `BillRow`, `BillGroups` | The one way a bill is shown: Today, the sheet of what needs attention, Calendar, Money and Household share it and its source, `duesUntil` |
 | `Group`, `ShowMore` | Heading, total, rows, "Show N more" as the last row |
 | `Segmented`, `SegNav` | Two to four choices. Labels that do not fit go to two columns, then to one. Never a break inside a word |
 | `Period` | Arrow, period, arrow. The only way to change a period |
@@ -85,7 +85,29 @@ The dark values are those of the approved table. None had to change after checki
 
 ## One signature for each area
 
-Today: the day strip. Money: the statement. Body: daily progress. Habits: the short tick. Mind: the wide, calm journal page. Work: progress per project. Everything else stays quiet.
+Today: the river, with the boat that crosses it in a day. Money: the statement. Body: daily progress. Habits: the short tick. Mind: the wide, calm journal page. Work: progress per project. Everything else stays quiet.
+
+## Home
+
+Home answers "what now, and how has it been" and logs the everyday things without another page. Order by day: scene and sentence, four tiles, Next, bills and attention, Habits, Eaten today, Last 7 days, Changed this week. From 18:00 to 04:00: Your day, attention, Still open, Dinner, How was today?, Tomorrow, Last 7 days.
+
+- **Scene:** 330 px, edge to edge below 440 px; from there a rounded picture of 240 px. Morning from 04:00, day from 11:00, evening from 17:00, night from 21:00. The boat goes from left to right between 06:00 and 22:00, placed once a minute at most. Nothing loops. The dark theme has only the evening and the night.
+- Words on the sky are never lower than 136 px above the cards, so they stay clear of the boat; a long sentence makes the scene taller.
+- **Tiles:** a press opens the page, the button logs. Water fills from below with its share of the target.
+- **Cards of home** have their heading inside (`.hcard`, `.hhead`). Everywhere else the heading stands above the card.
+- A bill that is not due yet is one line. A bill due today or late is a row that can be marked paid.
+- **Last 7 days** may use one colour a row (`--w-*`), today in the strong one. A day without a log is a gap. This is the only place with a colour for each kind.
+- The day strip stands on the page of a single day, Further ahead on Insights, the whole plan behind Next.
+
+## Pictures
+
+Allowed on home, for habits, for meals, and as a banner of 132 px at the top of Money, Body and Goals. Lists, forms, records and medical pages stay plain.
+
+- Flat shapes, no outlines, no people or faces, no text, three or four main shapes, the colours of the supplied files, one plain surface at the bottom. Never photos, characters or artwork of other apps.
+- They are files under `public/art/`, never part of the scripts, with fixed sizes so nothing jumps. The scenes are made by `node tools/art.mjs`.
+- They are decoration: empty `alt`, except the scene, which says what it shows. What they mean is always also said in words: a habit that is done has a tick, its words and its pressed state.
+- Not done is grey and faded, done is in full colour. In the dark theme pictures stand at 85% brightness.
+- A habit takes the picture that fits its name, another one the owner chose, or a small copy of their own photo.
 
 ## Motion
 
@@ -103,6 +125,8 @@ CSS only, transform and opacity. 150 ms for an answer to a press, 240 ms for wha
 
 ## Deliberate exceptions
 
+- Rows of Next have a small menu that the picture of home does not show, so a task can be moved or opened without another page.
+- Between 1024 and 1279 px the four tiles stand across both columns; in one column they would be too narrow for their buttons.
 - Every row that can be pressed ends with an arrow, also when it opens a form. The approved text names the arrow for navigation rows only; without it, people did not find that entries can be edited.
 - The short opening picture, once a day, stays. It can be switched off with the system's reduced motion.
 - A press on "Mark paid" records the payment at once and offers Undo. It asks first when the amount varies, when a loan has interest to split, or when no account is known.

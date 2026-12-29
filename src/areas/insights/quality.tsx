@@ -8,7 +8,7 @@ import { dateYear, plural } from '../../rules/format';
 import { localDay } from '../../rules/dates';
 import { check, ISSUES, type Issue, type QRec } from '../../rules/quality';
 import { FIRST_CATEGORIES } from '../../rules/keywords';
-import { FIRST_AREAS } from '../shared/settings';
+import { FIRST_AREAS, settings } from '../shared/settings';
 import { save, useTypes } from '../shared/data';
 import { hrefOf, KINDS, titleOf } from '../shared/names';
 import { Page } from './index';
@@ -19,7 +19,7 @@ const note = (i: Issue, title: string, state: 'dismissed' | 'done'): Op => ({ pu
 export function Quality() {
   const ready = useTypes([...ALL, 'finding', 'image']); if (!ready) return <Loading />;
   const recs = ALL.flatMap(t => store.all(t) as AnyRec[]), byId = new Map(recs.map(r => [r.id, r])), put = new Set(store.all('finding').filter(f => f.data.state === 'dismissed').map(f => f.id));
-  const used = new Set([...store.all('document').flatMap(d => d.data.files ?? []), ...store.all('item').flatMap(d => d.data.files ?? []), ...store.all('tripItem').flatMap(d => d.data.files ?? []), ...store.all('trip').flatMap(d => d.data.imageId ?? []), ...store.all('board').flatMap(b => Object.values(b.data.items ?? {}).flatMap(i => i.imageId ?? []))]), loose = store.all('image').filter(i => !used.has(i.id));
+  const used = new Set([...store.all('document').flatMap(d => d.data.files ?? []), ...store.all('item').flatMap(d => d.data.files ?? []), ...store.all('tripItem').flatMap(d => d.data.files ?? []), ...store.all('trip').flatMap(d => d.data.imageId ?? []), ...store.all('board').flatMap(b => Object.values(b.data.items ?? {}).flatMap(i => i.imageId ?? [])), ...Object.values(settings().prefs?.habitPics ?? {}).flatMap(p => p.image ?? [])]), loose = store.all('image').filter(i => !used.has(i.id));
   const list = check([...recs, ...store.all('image') as AnyRec[]] as unknown as QRec[], today.value, BUILT).filter(i => !put.has(qid(i))), kinds = Object.keys(ISSUES).filter(k => list.some(i => i.kind === k)), done = store.all('finding').filter(f => f.data.rule.startsWith('quality:')).sort((a, b) => b.data.at - a.data.at), name = (i: Issue): string => { const r = byId.get(i.rec.id); return r ? titleOf(r) : 'Record'; };
   return <Page at="insights/quality" main={list.length + loose.length ? `${plural(list.length + loose.length, 'thing')} to look at.` : 'Everything fits together.'} second={`${plural(recs.length, 'record')} checked.`}><div class="stack">
     <div class="cols even">{kinds.map(k => <Card key={k} title={ISSUES[k]} aside={String(list.filter(i => i.kind === k).length)}><div class="stack">{list.filter(i => i.kind === k).slice(0, 25).map(i => { const r = byId.get(i.rec.id), o = i.other ? byId.get(i.other) : undefined; return <div class="stack-s" key={i.id}><Item icon={KINDS[i.rec.type].icon} href={r ? hrefOf(r) ?? undefined : undefined} title={name(i)} detail={`${KINDS[i.rec.type].name} · ${i.text}`} />{o && <Item icon={KINDS[o.type].icon} href={hrefOf(o) ?? undefined} title={titleOf(o)} detail={`The other one, from ${dateYear(localDay(new Date(o.createdAt)))}`} />}<p class="small muted">{i.fix}</p>

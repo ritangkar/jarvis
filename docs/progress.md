@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Version 4.1.0 was released on 28 December 2026 (`main` at a50ae7a). Version 4.0.0, with everything of 3.0.0, came before it (b92fe0f). Version 2.0.0 came before it (f0566be). Version 1.1.0 came before it (2adda8c). Version 1.0.0 came earlier that day (4343194). **Next action:** see the end of this page.
+**Now:** Version 4.2.0, the interface refresh, was released on 28 December 2026 (`main` at d28590b). Version 4.1.0 came before it (a50ae7a). Version 4.0.0, with everything of 3.0.0, came before it (b92fe0f). Version 2.0.0 came before it (f0566be). Version 1.1.0 came before it (2adda8c). Version 1.0.0 came earlier that day (4343194). **Next action:** see the end of this page.
 
 | Part | State |
 |---|---|
@@ -61,10 +61,16 @@ Redesign asked for on 28 December 2026. What was wrong: `docs/v4/AUDIT.md`. Rule
 
 Asked for by the owner after trying Money: edit and delete everywhere, savings goals in funds and deposits, value moved between investments (B-63 to B-67). The security rules and record types did not change.
 
-## Version 4.2.0
+## Version 4.2.0 (released)
 
 The interface refresh asked for by the owner: see `DESIGN.md` and `docs/ui-refresh.md`. The security rules, record types and calculations did not change.
 
+## Version 5.0.0
+
+The new home screen with pictures, asked for and approved by the owner: `DESIGN.md` (Home, Pictures) and `docs/artwork.md`. The choice of a picture is kept in `settings.prefs.habitPics`, a photo in an `image` record. The security rules, record types and calculations did not change.
+
+What moved: Calendar, Habits and Lists come first on More and stay in the sidebar; the whole plan stands behind Next; Further ahead is on Insights; the day strip is on the page of a single day; the bell gave way to lines; mood, energy and the journal line show from 6 pm and are under Body and Mind all day.
+
 ## Next action
 
-The owner tries 4.2.0 on the laptop and the phone. What works is written in `docs/owner-checks.json`; what does not is fixed first.
+The owner tries 5.0.0 on the laptop and the phone. What works is written in `docs/owner-checks.json`; what does not is fixed first.

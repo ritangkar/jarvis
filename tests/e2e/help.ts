@@ -64,3 +64,5 @@ export const axeClean = async (p: Page, name = ''): Promise<void> => {
 export const quickLog = async (p: Page, what: 'Water' | 'Expense' | 'Meal' | 'Task'): Promise<void> => { await p.getByRole('button', { name: 'Add or find' }).click(); await p.getByRole('group', { name: 'Quick log' }).getByRole('button', { name: what }).click(); };
 /** What a page adds sits first in the sheet behind Add. */
 export const addHere = async (p: Page, name: string | RegExp): Promise<void> => { await p.getByRole('button', { name: 'Add or find' }).first().click(); await p.getByRole('dialog').getByRole('button', { name, exact: typeof name === 'string' }).click(); };
+/** Everything on home that asks for something, whole: behind the line that counts it, or behind the line about bills. */
+export const attentionSheet = async (p: Page) => { await p.getByRole('region', { name: 'Needs attention' }).locator('.hline').last().click(); return p.getByRole('dialog'); };

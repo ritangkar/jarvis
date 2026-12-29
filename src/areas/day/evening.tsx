@@ -1,6 +1,6 @@
 // The day as a strip, and the card that closes it.
 import { useState } from 'preact/hooks';
-import { Button, Card, Sheet } from '../../design/ui';
+import { Button, Sheet } from '../../design/ui';
 import { Strip } from '../../design/strip';
 import { nowMs, store, today } from '../../app/boot';
 import { readLocal, writeLocal } from '../../auth/local';
@@ -30,13 +30,11 @@ export function dayEnd(day: string): DayEnd {
   const plan = !all ? '' : done === all ? (all === 1 ? 'Your one task is done' : `All ${count(all)} done`) : done ? `${sentence(count(done))} of ${count(all)} done` : '', money = allow === undefined ? '' : spent <= allow ? `${rupees(allow - spent)} under` : `${rupees(spent - allow)} over`;
   return { title: plan && money ? `${plan}, and ${money}` : plan || (money ? sentence(money) : 'A quiet day'), spent, water: waterOn(day), done, all, habits: [h.done, h.all], word: journalOf(day)[0]?.[1].text.trim() ?? '' };
 }
-export function EveningCard({ day }: { day: string }) {
-  const h = +localTime(new Date(nowMs.value)).slice(0, 2), [shut, setShut] = useState(readLocal<string>('closed') === day); if (h < 20 || shut || !dayMarks(day).length) return null;
-  return <Card title="Your day is ready"><p>{dayEnd(day).title}.</p><div class="actions foot"><Button small kind="main" onClick={() => openSheet(() => <DayCard day={day} onShut={() => { writeLocal('closed', day); setShut(true); }} />)}>Close the day</Button></div></Card>;
-}
-function DayCard({ day, onShut }: { day: string; onShut: () => void }) {
+/** The day in one picture, with the three questions that close it. It opens from Your day, in the evening. */
+export const openDayCard = (day: string): void => openSheet(() => <DayCard day={day} />);
+function DayCard({ day }: { day: string }) {
   const e = dayEnd(day);
-  return <Sheet title="Today" onClose={closeSheet} footer={<Button kind="main" wide onClick={() => { onShut(); closeSheet(); }}>Close the day</Button>}><div class="daycard"><p>{dateLong(day)}</p><Strip size="tall" list={dayMarks(day)} now={null} fresh /><h3>{e.title}</h3>{e.word && <p class="quote">“{e.word.length > 160 ? `${e.word.slice(0, 157)}…` : e.word}”</p>}
+  return <Sheet title="Today" onClose={closeSheet} footer={<Button kind="main" wide onClick={closeSheet}>Close the day</Button>}><div class="daycard"><p>{dateLong(day)}</p><Strip size="tall" list={dayMarks(day)} now={null} fresh /><h3>{e.title}</h3>{e.word && <p class="quote">“{e.word.length > 160 ? `${e.word.slice(0, 157)}…` : e.word}”</p>}
     <dl><div><dt>Spent</dt><dd>{rupees(e.spent)}</dd></div><div><dt>Water</dt><dd>{e.water === null ? '–' : litres(e.water)}</dd></div><div><dt>Habits</dt><dd>{e.habits[1] ? `${e.habits[0]} of ${e.habits[1]}` : '–'}</dd></div></dl><div class="vh">{e.all ? `${plural(e.done, 'task')} done.` : ''}</div></div><DayMore day={day} /></Sheet>;
 }
 /** Under the card: the rest of the day, and three questions nobody has to answer. */

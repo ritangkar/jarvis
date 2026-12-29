@@ -11,6 +11,7 @@ import { newId } from '../../data/store';
 import { save, settled, trySave, useTypes } from '../shared/data';
 import { AboutList } from '../shared/parts';
 import { closeSheet, openSheet } from '../shared/sheets';
+import { AHEAD_TYPES, Beyond } from '../day/beyond';
 import { Changes } from './changes';
 import { Quality } from './quality';
 import { Status } from './status';
@@ -23,7 +24,7 @@ export function Insights({ parts }: { parts: string[] }) {
 }
 
 function Found() {
-  const ready = useTypes(INSIGHT_TYPES), [group, setGroup] = useState(''), ok = ready && settled(); useEffect(() => { if (ok) void look(); }, [ok, today.value]);
+  const ready = useTypes([...new Set([...INSIGHT_TYPES, ...AHEAD_TYPES])]), [group, setGroup] = useState(''), ok = ready && settled(); useEffect(() => { if (ok) void look(); }, [ok, today.value]);
   if (!ready) return <Loading />;
   const all = hits(), now = all.filter(h => stateOf(h.id) !== 'dismissed'), fresh = now.filter(h => stateOf(h.id) !== 'seen'), seen = now.filter(h => stateOf(h.id) === 'seen'), live = new Set(all.map(h => h.id)), before = store.all('finding').filter(f => f.data.rule !== 'statement' && !f.data.rule.startsWith('quality:') && (!live.has(f.id) || f.data.state === 'dismissed')).sort((a, b) => b.data.at - a.data.at), groups = [...new Set(now.map(h => h.rule.template.group))], show = (l: Hit[]): Hit[] => l.filter(h => !group || h.rule.template.group === group);
   return <Page at="insights" main={fresh.length ? `${plural(fresh.length, 'new thing')} to look at.` : now.length ? 'Nothing new.' : 'Nothing stands out.'} second={`From ${rules().filter(r => r.on).length} rules and your own entries.`}><div class="stack">
@@ -32,7 +33,7 @@ function Found() {
     {!now.length && <Empty>The rules compare weeks and months, so they need some entries first. An empty page is a good page.</Empty>}
     {show(seen).length > 0 && <Card title="Seen"><div class="rows">{show(seen).map(h => <Item key={h.id} icon="check" title={h.title} detail={h.detail} cue="open" onClick={() => openHit(h)} />)}</div></Card>}
     {before.length > 0 && <Card title="Earlier" aside={String(before.length)}><div class="rows">{before.slice(0, 30).map(f => <Item key={f.id} title={f.data.title} detail={`${when(f.data.at)}${f.data.state === 'dismissed' ? ' · dismissed' : ''}`} onClick={() => openOld(f)} />)}</div></Card>}
-    <Remind>Fixed sums over what you logged. Two things that happen together need not cause each other, and nothing here is advice.</Remind></div></Page>;
+    <Remind>Fixed sums over what you logged. Two things that happen together need not cause each other, and nothing here is advice.</Remind><Beyond /></div></Page>;
 }
 const answer = (h: Hit | Finding, s: 'seen' | 'dismissed' | 'new', said: string): void => void save(setState(h, s), said);
 const HitCard = ({ h }: { h: Hit }) => <Card title={h.title} aside={h.rule.template.group}><p>{h.detail}</p><p class="small muted">{h.why}</p><div class="actions foot"><Button small onClick={() => openHit(h)}>Look closer<span class="vh">: {h.title}</span></Button><Button small onClick={() => answer(h, 'seen', 'Marked as seen.')}>Got it</Button><Button small onClick={() => answer(h, 'dismissed', 'Dismissed. This case won\'t come back.')}>Dismiss</Button></div></Card>;
