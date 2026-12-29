@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Version 5.0.0, home with pictures, was released on 29 December 2026 (`main` at b73b4c4). The owner confirmed that it opens; which device was not said. Version 4.2.0, the interface refresh, was released on 28 December 2026 (`main` at d28590b). Version 4.1.0 came before it (a50ae7a). Version 4.0.0, with everything of 3.0.0, came before it (b92fe0f). Version 2.0.0 came before it (f0566be). Version 1.1.0 came before it (2adda8c). Version 1.0.0 came earlier that day (4343194). **Next action:** see the end of this page.
+**Now:** Version 5.1.0, a picture on every page, was released on 29 December 2026 (`main` at cf743d9). Version 5.0.0, home with pictures, was released on 29 December 2026 (`main` at b73b4c4). The owner confirmed that it opens; which device was not said. Version 4.2.0, the interface refresh, was released on 28 December 2026 (`main` at d28590b). Version 4.1.0 came before it (a50ae7a). Version 4.0.0, with everything of 3.0.0, came before it (b92fe0f). Version 2.0.0 came before it (f0566be). Version 1.1.0 came before it (2adda8c). Version 1.0.0 came earlier that day (4343194). **Next action:** see the end of this page.
 
 | Part | State |
 |---|---|
@@ -71,10 +71,10 @@ The new home screen with pictures, asked for and approved by the owner: `DESIGN.
 
 What moved: Calendar, Habits and Lists come first on More and stay in the sidebar; the whole plan stands behind Next; Further ahead is on Insights; the day strip is on the page of a single day; the bell gave way to lines; mood, energy and the journal line show from 6 pm and are under Body and Mind all day.
 
-## Version 5.1.0 (built, not released)
+## Version 5.1.0 (released)
 
 A picture on every page, asked for by the owner: `DESIGN.md` (Pictures) and `docs/artwork.md`. No record, rule or calculation changed.
 
 ## Next action
 
-The owner tries 5.0.0 on the laptop and the phone. What works is written in `docs/owner-checks.json`; what does not is fixed first.
+The owner tries 5.1.0 on the laptop and the phone. What works is written in `docs/owner-checks.json`; what does not is fixed first.
