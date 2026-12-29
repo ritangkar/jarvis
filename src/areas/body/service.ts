@@ -51,7 +51,7 @@ export function loadExercises(): Promise<void> { exLoad ??= Promise.all([fetch('
 export const exercises = (): Exercise[] => [...store.all('exercise').filter(e => !e.data.hidden).map(e => ({ id: e.id, name: e.data.name, aliases: e.data.aliases ?? [], kind: e.data.kind, muscles: e.data.muscles, unit: e.data.unit })), ...starters];
 export const starterPlans = (): typeof plans => plans;
 export const sessions = (): Session[] => store.all('session').map(s => ({ id: s.id, day: s.day!, at: s.data.startedAt ?? s.createdAt, items: s.data.items, routineId: s.data.routineId }));
-export interface Running { routineId?: string; name: string; startedAt: number; day: string; items: WorkoutItem[]; at: number }
+export interface Running { routineId?: string; name: string; startedAt: number; day: string; items: WorkoutItem[]; /** When the rest between two sets ends, by the clock. */ rest?: { end: number } }
 /** A workout that is going on. It lives on this device until it is finished, so closing the app loses nothing. */
 export const running = signal<Running | null>(null);
 export async function restoreRunning(): Promise<void> { running.value = await store.draft<Running>('workout') ?? null; }

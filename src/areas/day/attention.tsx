@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks';
 import { Button, Item, PromptRow, Sheet, ShowMore, type MenuRow } from '../../design/ui';
 import { store, today } from '../../app/boot';
 import { href } from '../../app/router';
-import { dateMid, dateMonth, plural, sentence, wholeRupees } from '../../rules/format';
+import { dateMid, plural, sentence } from '../../rules/format';
 import { billLine } from '../../rules/home';
 import { leftovers } from '../../rules/plan';
 import { dismiss, snooze, visiblePrompts } from '../../rules/prompts';
@@ -23,7 +23,7 @@ export function AttentionLines({ day }: { day: string }) {
   const held = new Set(v?.rows.filter(r => r.group === 'bills' || r.group === 'loans').map(r => `${r.id}:${r.due}`)), aside = Boolean(v && !short && ['ok', 'over'].includes(v.safe.state)) && b.soon.every(d => held.has(`${d.id}:${d.due}`)), above = own.length + dues.length + (short ? 1 : 0) > 0;
   if (!list.length && !short) return null;
   return <section class="hstack" aria-label="Needs attention">
-    {(own.length > 0 || short) && <div class="hcard tight">{own.map(p => <PromptRow key={p.key} icon={p.icon} text={p.text} action={p.action} later={laterOf(p, day)} />)}{short && <Item href={href('money/sum')} icon="triangle-alert" title={`${wholeRupees(short.short, true)} short before ${dateMonth(short.before)}`} detail="See how it adds up" />}</div>}
+    {(own.length > 0 || short) && <div class="hcard tight">{own.map(p => <PromptRow key={p.key} icon={p.icon} text={p.text} action={p.action} later={laterOf(p, day)} />)}{/* The sentence at the top has said the amount. */ short && <Item href={href('money/sum')} icon="triangle-alert" title="See how the shortfall adds up" />}</div>}
     {b.now.length > 0 && <div class="hcard"><BillGroups list={b.now} max={b.now.length} later={d => laterOf(dues.find(p => p.due!.id === d.id && p.due!.due === d.due)!, day)} /></div>}
     {b.soon.length > 0 && <button type="button" class="hcard hline" aria-haspopup="dialog" onClick={() => openAll(day)}><Item icon="receipt-text" title={<b>{sentence(b.text)}</b>} detail={`${b.amount}${aside ? ', set aside already' : ''}`} cue="none" /></button>}
     {rest.length > 0 && <button type="button" class="hcard hline" aria-haspopup="dialog" onClick={() => openAll(day)}><Item icon="bell" title={<b>{`${plural(rest.length, `${above ? 'more ' : ''}thing needs`, `${above ? 'more ' : ''}things need`)} attention`}</b>} detail={rest.length === 1 ? rest[0]!.text : undefined} cue="none" /></button>}

@@ -11,6 +11,8 @@ import { move, planData } from './service';
 const HOUR = 52, STEP = 15; let dragged: PlanItem | null = null;
 /** Lets a row from the backlog, or an untimed task, be dropped on a time. */
 export const dragProps = (i: PlanItem) => ({ draggable: true, onDragStart: (e: DragEvent) => { dragged = i; e.dataTransfer?.setData('text/plain', i.title); }, onDragEnd: () => { dragged = null; } });
+export const dragging = (): boolean => dragged !== null;
+export const takeDragged = (): PlanItem | null => { const i = dragged; dragged = null; return i; };
 const itemKey = (i: PlanItem): string => i.id + (i.occ ?? '');
 const hm = (min: number): string => shiftTime('00:00', Math.round(min / STEP) * STEP);
 

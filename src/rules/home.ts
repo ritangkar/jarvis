@@ -80,9 +80,9 @@ export function billLine<T extends DueLine>(list: T[], today: string): { now: T[
 
 // ---------- the owner's order ----------
 /** The movable parts, in their first order. The evening leaves some out and adds two. */
-export const HOME_PARTS: [string, string][] = [['next', 'Next'], ['attention', 'Bills and attention'], ['habits', 'Habits'], ['eaten', 'Eaten today'], ['feel', 'How was today?'], ['tomorrow', 'Tomorrow'], ['week', 'Last 7 days'], ['changed', 'Changed this week']];
+export const HOME_PARTS: [string, string][] = [['next', "Today's plan"], ['days', 'Next 7 days'], ['attention', 'Bills and attention'], ['habits', 'Habits'], ['eaten', 'Eaten today'], ['feel', 'How was today?'], ['tomorrow', 'Tomorrow'], ['week', 'Last 7 days'], ['changed', 'Changed this week']];
 /** Hidden or shown, never moved. */
-export const HOME_FIXED: [string, string][] = [['scene', 'Scene'], ['tiles', 'Four tiles']];
+export const HOME_FIXED: [string, string][] = [['scene', 'Scene'], ['type', "What's on your mind?"], ['tiles', 'Four tiles']];
 /** The names of the parts before version 5 and what stands in their place. */
 const OLD_ORDER: Record<string, string> = { attention: 'attention', plan: 'next', checkin: 'habits' }, OLD_HIDE: Record<string, string[]> = { plan: ['next'], checkin: ['habits', 'feel'], glance: ['tiles', 'goal'], beyond: [] };
 const OLD_DEFAULT = ['focus,glance,checkin,attention,plan,beyond', 'attention,plan,checkin,glance,beyond'];

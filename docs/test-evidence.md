@@ -187,3 +187,19 @@ Four new unit tests (every page of the map has a picture, every file exists and 
 ## Version 5.2.0, 29 December 2026
 
 Two new unit tests and three new browser tests: tiles on Body and Money log and undo, every button behind + has its drawing, six widths, large text and axe in both themes. The owner's screenshot shows home of 5.x on a real phone; nothing else was tested on one.
+
+## Version 5.3.0, 29 December 2026 (cloud container and GitHub)
+
+| Test | Result |
+|---|---|
+| 29 new unit tests: the 12 tests of the supplied reader and every example of the request, half-typed text, choices that stay with their row, own words, muscle counts and their edges, the rest after a long lock, the plan with its line of now | Tested successfully |
+| 17 new browser tests in `day53.spec.ts`: the nine points of the request, own words, speaking, the first evening | Tested with limitations: a stand-in for Google and for the speech service, invented records |
+| A real phone, a real microphone, vibration, a real workout, the owner's own records | Not tested |
+
+Earlier tests changed for 5.3, only where the request changes the behaviour; none was removed:
+
+- `home`: "Next" is "Today's plan" with "2:00 pm"; the evening has the tiles instead of "Your day" (5.0 1, 2, 3, 4, and the order). `day`: the same name, all of the day's tasks show (T-FR-DAY-03), the hours are at `?v=hours` (T-FR-DAY-11), home has a microphone of its own (T-FR-SYS-12).
+- `v2` V2-06 and `v3` V3-13.1: "See your whole day". `v3` V3-4.2: the name of the plan. `v4` V4-7 and S5: one more part in the order. `refresh` M1: the shortfall is said once, in the sentence; the order test: the name.
+- `body` T-FR-BOD-07: every exercise is on one page, numbers are pressed to be typed, last time is in the menu.
+- Unit: `home.test.ts`, the sentence is the same at every hour and in whole rupees. `mind.test.ts`, two patterns of the reader may contain "should" and "must".
+

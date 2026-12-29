@@ -43,8 +43,10 @@ function badField(kind: string, value: unknown, f: string): string | null {
       if (!Array.isArray(value) || value.length > LIST_LIMIT) return 'Check the links.';
       return value.every(l => l && typeof l.url === 'string' && isHttps(l.url)) ? null : 'Links must start with https://';
     case 'Prefs': { // The owner's choices. Lists of short words, and one picture for each habit.
-      if (value === null || typeof value !== 'object') return `Check ${w}.`; const p = value as { habitPics?: unknown; hide?: unknown; order?: unknown }, pics = p.habitPics, short = (x: unknown): boolean => typeof x === 'string' && x.length > 0 && x.length <= 80;
+      if (value === null || typeof value !== 'object') return `Check ${w}.`; const p = value as { habitPics?: unknown; hide?: unknown; order?: unknown; dayWords?: unknown; restSeconds?: unknown }, pics = p.habitPics, short = (x: unknown): boolean => typeof x === 'string' && x.length > 0 && x.length <= 80;
       if ([p.hide, p.order].some(l => l !== undefined && !(Array.isArray(l) && l.length <= LIST_LIMIT && l.every(short)))) return 'Check the parts of Today.';
+      const dw = p.dayWords; if (dw !== undefined && !(dw !== null && typeof dw === 'object' && !Array.isArray(dw) && Object.keys(dw).length <= LIST_LIMIT && Object.entries(dw).every(([k, v]) => short(k) && ['task', 'appointment', 'note'].includes(v as string)))) return 'Check the words Jarvis knows.';
+      if (p.restSeconds !== undefined && !(Number.isInteger(p.restSeconds) && (p.restSeconds as number) >= 0 && (p.restSeconds as number) <= 3600)) return 'Check the rest between sets.';
       return pics === undefined || (pics !== null && typeof pics === 'object' && !Array.isArray(pics) && Object.keys(pics).length <= LIST_LIMIT && Object.values(pics).every(x => x && typeof x === 'object' && Object.keys(x).length === 1 && (short((x as { pic?: unknown }).pic) || short((x as { image?: unknown }).image)))) ? null : 'Check the pictures of the habits.';
     }
     case 'strs': return Array.isArray(value) && value.length <= LIST_LIMIT && value.every(s => typeof s === 'string' && s.length <= 200) ? null : `Check ${w}.`;

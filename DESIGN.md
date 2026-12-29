@@ -89,15 +89,18 @@ Today: the river, with the boat that crosses it in a day. Money: the statement. 
 
 ## Home
 
-Home answers "what now, and how has it been" and logs the everyday things without another page. Order by day: scene and sentence, four tiles, Next, bills and attention, Habits, Eaten today, Last 7 days, Changed this week. From 18:00 to 04:00: Your day, attention, Still open, Dinner, How was today?, Tomorrow, Last 7 days.
+Home answers "what now, and how has it been" and logs the everyday things without another page. Order: scene and sentence, the box, four tiles, Today's plan, the next seven days, bills and attention, then by day Habits, Eaten today, Last 7 days, Changed this week, and from 18:00 to 04:00 "See your whole day" under the tiles, Still open, Dinner, How was today?, Tomorrow, Last 7 days.
 
 - **Scene:** 330 px, edge to edge below 440 px; from there a rounded picture of 240 px. Morning from 04:00, day from 11:00, evening from 17:00, night from 21:00. The boat goes from left to right between 06:00 and 22:00, placed once a minute at most. Nothing loops. The dark theme has only the evening and the night.
 - Words on the sky are never lower than 136 px above the cards, so they stay clear of the boat; a long sentence makes the scene taller.
+- **The box** ("What's on your mind?") overlaps the river. The boat lies just above it. Closed it is one line. Open it shows a row for each thing with chips: a dashed chip with a question mark is a guess, a solid one is settled. Its one dark button says how many things it adds. Nothing is saved before that, and "Added 5 things. Undo" stands in the box itself.
+- **Today's plan:** the time at the right, always with minutes. The line of now, in brick, stands between what is past and what is to come: with the button for adding, it is the only brick on the page. Six rows; the rest is "3 more".
+- **Figures** in tiles stay on one line and get smaller before they would wrap.
 - **Tiles:** a press opens the page, the button logs. Water fills from below with its share of the target.
 - **Cards of home** have their heading inside (`.hcard`, `.hhead`). Everywhere else the heading stands above the card.
 - A bill that is not due yet is one line. A bill due today or late is a row that can be marked paid.
 - **Last 7 days** may use one colour a row (`--w-*`), today in the strong one. A day without a log is a gap. This is the only place with a colour for each kind.
-- The day strip stands on the page of a single day, Further ahead on Insights, the whole plan behind Next.
+- The day strip stands on the page of a single day, Further ahead on Insights, the whole plan behind Today's plan.
 
 ## Pictures
 
@@ -112,6 +115,16 @@ On home, for habits, for meals, and one banner under the heading of every page (
 - They are decoration: empty `alt`, except the scene, which says what it shows. What they mean is always also said in words: a habit that is done has a tick, its words and its pressed state.
 - Not done is grey and faded, done is in full colour. In the dark theme pictures stand at 85% brightness.
 - A habit takes the picture that fits its name, another one the owner chose, or a small copy of their own photo.
+
+## Workout
+
+- One page, one card for each exercise, one row for each set: number, weight between − and +, repetitions, tick. A press on a number opens it for typing. What is rare is in the menu of the exercise.
+- **Muscle map:** `--m-0` for none and three shades, light to strong in the light theme, dark to bright in the dark one. The key and one sentence always stand under it. The sentence counts. It never says what a muscle needs.
+- **Rest:** a dark bar above the bottom bar. It has its own place at the end of the page, so nothing stays hidden behind it.
+
+## Week as a list
+
+From 1024 px. Seven columns, today tinted (`--today`), cards with tick, words and time. Below 62rem of width the words stand under the tick. The menu of a card shows on hover and with the keyboard, and does what dragging does.
 
 ## Motion
 
@@ -129,7 +142,7 @@ CSS only, transform and opacity. 150 ms for an answer to a press, 240 ms for wha
 
 ## Deliberate exceptions
 
-- Rows of Next have a small menu that the picture of home does not show, so a task can be moved or opened without another page.
+- Rows of Today's plan have a small menu that the picture of home does not show, so a task can be moved or opened without another page.
 - Between 1024 and 1279 px the four tiles stand across both columns; in one column they would be too narrow for their buttons.
 - Every row that can be pressed ends with an arrow, also when it opens a form. The approved text names the arrow for navigation rows only; without it, people did not find that entries can be edited.
 - The short opening picture, once a day, stays. It can be switched off with the system's reduced motion.
