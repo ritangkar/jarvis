@@ -8,7 +8,7 @@ import { HeadActions } from './shell';
 /** Today has its four pages side by side; every other section has up to three views, or none. */
 export function AreaNav() {
   const p = placeOf(route.value.path); if (!p) return null; const { module: m, group: g, page } = p, view = g.pages.some(x => x[0] === page[0]);
-  return <>{m.id === 'today' && page[0] !== 'focus' && <div class="lead-tabs"><Tabs label="Today" current={href(g.pages[0]![0])} items={MODULES[0]!.groups.map(x => [href(x.pages[0]![0]), x.name])} /></div>}{g.pages.length > 1 && view && <SegNav label={g.name} current={href(page[0])} items={g.pages.map(([a, n]) => [href(a), n])} />}</>;
+  return <>{m.id === 'today' && !['focus', 'plan'].includes(page[0]) && <div class="lead-tabs"><Tabs label="Today" current={href(g.pages[0]![0])} items={MODULES[0]!.groups.map(x => [href(x.pages[0]![0]), x.name])} /></div>}{g.pages.length > 1 && view && <SegNav label={g.name} current={href(page[0])} items={g.pages.map(([a, n]) => [href(a), n])} />}</>;
 }
 /** Search, and what this section has besides its views. */
 export function PageActions() {

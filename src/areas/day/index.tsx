@@ -5,6 +5,7 @@ import { openRecord } from './editor';
 import { PLAN_TYPES } from './service';
 import { useState } from 'preact/hooks';
 export { Home } from './today';
+export { PlanPage } from './plan-page';
 export { DayPage } from './home';
 export { Calendar, Backlog } from './calendar';
 export { Lists } from './lists';

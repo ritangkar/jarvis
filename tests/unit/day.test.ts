@@ -83,8 +83,8 @@ describe('FR-DAY-02 headline: every row of the rules', () => {
     ['3 one bill', { money: ok, overdueBills: [{ name: 'Rent', due: '2027-02-05' }] }, ['Rent was due 5 February.', 'Nothing planned yet.']], ['3 more bills', { overdueBills: [{ name: 'a', due: T }, { name: 'b', due: T }] }, ['Two bills are overdue.', 'Nothing planned yet.']],
     ['4 over', { money: { state: 'over', over: 30000, allowance: 1, parts } }, ["₹300 over today's allowance.", 'Nothing planned yet.']],
     ['5 soon', { money: ok, appointments: [{ title: 'Dentist', time: '11:00' }, { title: 'Late', time: '11:01' }] }, ['Dentist at 11 am.', 'You can spend ₹1,500 today.']], ['5 past', { appointments: [{ title: 'Gone', time: '09:59' }] }, ['Nothing planned yet.', undefined]],
-    ['6 ok, 7 left', { money: ok, tasksLeft: 12, tasksAll: 12 }, ['You can spend ₹1,500 today.', '12 tasks left.']], ['8 all done', { tasksAll: 2 }, ['Everything on your list is done.', undefined]],
-    ['9 evening', { now: '17:00', habitsLeft: 2, tasksAll: 1 }, ['Everything on your list is done.', 'Two habits to go.']], ['9 not before', { now: '16:59', habitsLeft: 2 }, ['Nothing planned yet.', undefined]], ['9 first', { now: '20:00', habitsLeft: 1 }, ['One habit to go.', 'Nothing planned yet.']],
+    ['6 ok, 7 left', { money: ok, tasksLeft: 12, tasksAll: 12 }, ['You can spend ₹1,500 today.', '12 tasks left.']], ['8 all done', { tasksAll: 2 }, ['Your list is done.', undefined]],
+    ['9 evening', { now: '17:00', habitsLeft: 2, tasksAll: 1 }, ['Your list is done.', 'Two habits to go.']], ['9 not before', { now: '16:59', habitsLeft: 2 }, ['Nothing planned yet.', undefined]], ['9 first', { now: '20:00', habitsLeft: 1 }, ['One habit to go.', 'Nothing planned yet.']],
     ['11 new', { anything: false }, ['Welcome to Jarvis.', 'Start with one thing.']], ['missing money', { money: { state: 'missing', what: 'account' }, tasksLeft: 1, tasksAll: 1 }, ['One task left.', undefined]],
   ] as [string, Partial<DayFacts>, (string | undefined)[]][])('%s', (_n, f, want) => { expect(h(f)).toEqual(want); expect(h(f)).toEqual(h(f)); });
 });

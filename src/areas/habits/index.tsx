@@ -1,9 +1,9 @@
-import { AddHere } from '../shared/parts';
+import { AddHere, useFiles } from '../shared/parts';
 // Habits: list, one habit, form (FR-HAB-01 to FR-HAB-03).
 import { useState } from 'preact/hooks';
-import { Button, Card, DateField, Empty, HabitRow, Headline, Item, Loading, NumberField, Segmented, Select, Sheet, TextField, Tile, COLOURS, Period } from '../../design/ui';
+import { Button, Card, DateField, Empty, Err, HabitRow, Headline, Item, Loading, NumberField, Segmented, Select, Sheet, TextField, Tile, COLOURS, Period } from '../../design/ui';
 import { Icon, type IconName } from '../../design/icon';
-import type { HabitData } from '../../data/schema.gen';
+import type { HabitData, SettingsData } from '../../data/schema.gen';
 import type { Pause } from '../../data/shapes';
 import { store, today } from '../../app/boot';
 import { back, go, href } from '../../app/router';
@@ -13,10 +13,14 @@ import { addDays, addMonths, FIRST_DAY, monthOf, weekStart } from '../../rules/d
 import { monthGrid } from '../../rules/plan';
 import { bestStreak, dueToday, pausedOn, sayStreak, streak } from '../../rules/streaks';
 import { dateMid, dateYear, monthLong, plural, sentence, count } from '../../rules/format';
-import { save, trySave, useTypes } from '../shared/data';
+import { save, sayError, trySave, useTypes } from '../shared/data';
 import { closeSheet, openSheet } from '../shared/sheets';
 import { useForm } from '../shared/form';
-import { areas, areaName } from '../shared/settings';
+import { areas, areaName, settings } from '../shared/settings';
+import { drawn } from '../shared/art';
+import { habitPic, HABIT_PICS } from '../../rules/home';
+import { newId, type Op } from '../../data/store';
+import { smallCopy, type Copy } from '../views/picture';
 import { doneDays, habitCount, habits, mark, NONE, ruleOf, type Habit } from './service';
 
 const ICONS: [IconName, string][] = [['repeat', 'Repeat'], ['book-open', 'Read'], ['dumbbell', 'Exercise'], ['footprints', 'Walk'], ['droplet', 'Water'], ['leaf', 'Calm'], ['bed', 'Sleep'], ['pen-line', 'Write'], ['music', 'Music'], ['graduation-cap', 'Study'], ['utensils', 'Food'], ['wallet', 'Money'], ['phone', 'Call'], ['heart-pulse', 'Health'], ['sprout', 'Plants'], ['house', 'Home']];
@@ -60,21 +64,34 @@ function PauseForm({ h }: { h: Habit }) {
   const add = async (): Promise<void> => { if (!from) return; if (to && to < from) { setErr('The last day must be after the first.'); return; } const p: Pause = { from, to }, e = await trySave(store.edit('habit', h.id, d => ({ ...d, pauses: [...(d.pauses ?? []), p] })), 'Paused. The streak is safe.'); if (e) setErr(e); else closeSheet(); };
   return <Sheet title={`Pause ${h.data.name}`} onClose={closeSheet} footer={<Button kind="main" onClick={() => void add()}>Pause</Button>}><p class="muted">Paused days never break a streak.</p><DateField label="From" today={today.value} value={from} onValue={setFrom} /><DateField label="Last day" clearable today={today.value} value={to} onValue={d => { setTo(d); setErr(null); }} hint={to ? undefined : 'With no date it stays paused until you start it again.'} error={err} /></Sheet>;
 }
-interface F { name: string; icon: IconName; area: string; cadence: 'daily' | 'weekly'; target: number | null; start: string | null; goalId: string }
+interface F { name: string; icon: IconName; /** '' = the one that fits the name. */ pic: string; area: string; cadence: 'daily' | 'weekly'; target: number | null; start: string | null; goalId: string }
 export const openHabit = (h?: Habit): void => openSheet(() => <HabitForm h={h} />);
 const STARTERS: [string, IconName, string][] = [['Walk 20 minutes', 'footprints', 'health'], ['Read 10 pages', 'book-open', 'mind'], ['Sleep before 11', 'bed', 'health']];
 function HabitForm({ h, start }: { h?: Habit; start?: { name: string; icon: IconName; area: string } }) {
-  const form = useForm<F>(h ? { name: h.data.name, icon: iconOf(h.data), area: h.data.area, cadence: h.data.cadence as 'daily', target: h.data.target, start: h.data.start, goalId: h.data.goalId ?? '' } : { name: start?.name ?? '', icon: start?.icon ?? 'repeat', area: areas().find(a => a.id === start?.area)?.id ?? areas()[0]?.id ?? '', cadence: 'daily', target: 3, start: today.value, goalId: '' }, h || start ? undefined : 'new-habit'), { v: f, set } = form, [err, setErr] = useState<string | null>(null); if (!form.ready) return null;
+  const form = useForm<F>(h ? { name: h.data.name, pic: settings().prefs?.habitPics?.[h.id]?.pic ?? '', icon: iconOf(h.data), area: h.data.area, cadence: h.data.cadence as 'daily', target: h.data.target, start: h.data.start, goalId: h.data.goalId ?? '' } : { name: start?.name ?? '', pic: '', icon: start?.icon ?? 'repeat', area: areas().find(a => a.id === start?.area)?.id ?? areas()[0]?.id ?? '', cadence: 'daily', target: 3, start: today.value, goalId: '' }, h || start ? undefined : 'new-habit'), { v: f, set } = form, had = h && settings().prefs?.habitPics?.[h.id]?.image, [photo, setPhoto] = useState<Copy | 'kept' | null>(had ? 'kept' : null), [err, setErr] = useState<string | null>(null); if (!form.ready) return null;
   const close = (): void => { form.clear(); closeSheet(); };
   const submit = async (): Promise<void> => {
     const weekly = f.cadence === 'weekly'; if (!f.name.trim()) { setErr('Give the habit a name.'); return; } if (weekly && !(f.target && f.target >= 1 && f.target <= 7)) { setErr('Choose 1 to 7 times a week.'); return; }
     const data: Partial<HabitData> = { name: f.name.trim(), icon: f.icon, area: f.area || 'health', cadence: f.cadence, target: weekly ? f.target! : 1, start: f.start ?? today.value };
-    const e = await trySave(h ? store.edit('habit', h.id, d => { const { goalId: _g, ...r } = d; return { ...r, ...data, ...(f.goalId ? { goalId: f.goalId } : {}) }; }) : store.add('habit', { ...data, ...(f.goalId ? { goalId: f.goalId } : {}), order: habits().length } as HabitData), h ? 'Saved.' : 'Habit added.'); if (e) setErr(e); else close();
+    // The habit, its photo and the choice are one save, so an Undo takes back all of it.
+    const id = h?.id ?? newId('habit'), image = photo === 'kept' ? had : photo ? newId('image') : undefined, choice = image ? { image } : f.pic ? { pic: f.pic } : null, old = settings().prefs?.habitPics?.[id], ops: Op[] = [h ? { edit: h.id, change: ((d: HabitData) => { const { goalId: _g, ...r } = d; return { ...r, ...data, ...(f.goalId ? { goalId: f.goalId } : {}) }; }) as never } : { put: { type: 'habit', id, data: { ...data, ...(f.goalId ? { goalId: f.goalId } : {}), order: habits().length } as HabitData } }];
+    if (photo && photo !== 'kept') ops.push({ put: { type: 'image', id: image!, data: { ...photo, name: 'Habit photo' } } }); if (had && image !== had) ops.push({ bin: had });
+    if (JSON.stringify(old ?? null) !== JSON.stringify(choice)) ops.push({ edit: 'settings', type: 'settings', change: ((s: SettingsData) => { const p = { ...s.prefs?.habitPics }; if (choice) p[id] = choice; else delete p[id]; return { ...s, prefs: { ...s.prefs, habitPics: p } }; }) as never });
+    const e = await trySave(store.commit(ops, { atomic: ops.length > 1 }), h ? 'Saved.' : 'Habit added.'); if (e) setErr(e); else close();
   };
   return <Sheet title={h ? 'Edit habit' : 'New habit'} dirty={form.dirty} onClose={close} footer={<Button kind="main" onClick={() => void submit()}>{h ? 'Save' : 'Add'}</Button>}>
     <TextField need label="Name" auto value={f.name} onValue={name => { set({ name }); setErr(null); }} onEnter={() => void submit()} error={err} />
     <Segmented label="How often" showLabel value={f.cadence} onValue={cadence => set({ cadence })} options={[['daily', 'Every day'], ['weekly', 'Times a week']]} />{f.cadence === 'weekly' && <NumberField label="Times a week" min={1} max={7} value={f.target} onValue={target => set({ target })} />}
     <Select label="Area" value={f.area} onValue={area => set({ area })} options={areas().map(a => [a.id, a.name])} />
+    <PictureField name={f.name} pic={f.pic} onPic={pic => { set({ pic }); setPhoto(null); }} photo={photo} had={had} onPhoto={setPhoto} />
     <div class="field"><span class="lab">Icon</span><div class="chips" role="group" aria-label="Icon">{ICONS.map(([i, n]) => <button type="button" class="ib pickicon" aria-pressed={f.icon === i} aria-label={n} title={n} onClick={() => set({ icon: i })}><Icon name={i} /></button>)}</div></div>
     <DateField label="Since" today={today.value} value={f.start} onValue={start => set({ start })} />{store.all('goal').length > 0 && <Select label="Goal" none="None" value={f.goalId} onValue={goalId => set({ goalId })} options={store.all('goal').filter(g => g.data.status === 'active' || g.id === f.goalId).map(g => [g.id, g.data.title])} />}</Sheet>;
+}
+/** One of the app's pictures, or a photo of the owner's own. Without a choice the name decides. */
+function PictureField({ name, pic, onPic, photo, had, onPhoto }: { name: string; pic: string; onPic: (id: string) => void; photo: Copy | 'kept' | null; had?: string; onPhoto: (p: Copy | null) => void }) {
+  const [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState(false), kept = useFiles(photo === 'kept' && had ? [had] : [])?.[0]?.data, own = photo === 'kept' ? kept : photo, fits = habitPic(name), now = own || photo ? '' : pic || fits;
+  const take = async (file?: File): Promise<void> => { if (!file) return; setBusy(true); setErr(null); try { onPhoto(await smallCopy(file)); } catch (e) { setErr(sayError(e)); } setBusy(false); };
+  return <div class="field"><span class="lab">Picture</span>{(own || photo) && <div class="ownpic">{own ? <img src={`data:${own.mime};base64,${own.b64}`} alt="Your photo" width={173} height={108} /> : <p class="small muted">Your photo is not on this device yet.</p>}<Button small icon="x" onClick={() => onPhoto(null)}>Remove</Button></div>}
+    <div class="picgrid" role="group" aria-label="Picture">{HABIT_PICS.map(([id, n]) => <button type="button" key={id} aria-pressed={now === id} aria-label={n} title={n} onClick={() => onPic(id === fits ? '' : id)}><img src={drawn(id)} alt="" width={173} height={108} loading="lazy" /></button>)}</div>
+    <div><label class={`btn small filebtn ${busy ? 'off' : ''}`}><Icon name="image" small />{busy ? 'One moment…' : 'Use my photo'}<input type="file" accept="image/*" class="vh" disabled={busy} onChange={e => { const x = e.currentTarget.files?.[0]; e.currentTarget.value = ''; void take(x); }} /></label></div>{err && <Err>{err}</Err>}<span class="hint">A small copy is saved in Jarvis. Place and camera details are left out.</span></div>;
 }

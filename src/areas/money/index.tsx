@@ -22,6 +22,7 @@ import { TaxPapers, Valuables } from './papers';
 import { QuickExpenses } from './often';
 import { SafeSum, Statement } from './safe';
 import { BillGroups } from './due';
+import { Banner } from '../shared/art';
 import { AddHere } from '../shared/parts';
 import { project } from '../../rules/ahead';
 import { MODULES } from '../../app/map';
@@ -73,7 +74,7 @@ const STATUS: Record<string, () => string> = {
 };
 function Overview() {
   const t = today.value, b = book(), e = history(), m = monthOf(t), from = `${m}-01`, sums = sumsBetween(e, from, t), due = dueSoon(t), emis = emisToBill(b, t), any = e.some(x => x.date >= from && x.date <= t);
-  return <Page at="money" main={dueLine(t)}><div class="cols two">
+  return <Page at="money" main={dueLine(t)}><Banner name="money" /><div class="cols two">
     <div class="stack"><Statement />{emis.map(x => <Card key={x.id + x.due} title="Card EMI"><Item icon="credit-card" title={`Was the EMI for ${x.name} billed?`} detail={`${rupees(x.amount)} on ${accountName(x.card)}, statement of ${dateMid(x.due)}`}><Button small onClick={() => openEmi(x)}>Yes, billed</Button></Item></Card>)}
       {due.length > 0 && <Card title="Bills"><BillGroups list={due} /></Card>}</div>
     <div class="stack"><OneLine /><Card title={monthLong(m)}>{any ? <Sums s={sums} /> : <p class="muted">Nothing recorded in {monthLong(m).split(' ')[0]}.</p>}</Card>

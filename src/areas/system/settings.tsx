@@ -15,7 +15,7 @@ import { save, store, useTypes } from '../shared/data';
 import { allAreas, areas, newArea, setSettings, settings } from '../shared/settings';
 import { closeSheet, openSheet } from '../shared/sheets';
 import { FIELD_ON, setPrefs } from '../shared/parts';
-import { allParts, PARTS } from '../day/parts';
+import { HOME_FIXED, HOME_PARTS, homeHidden, homeOrder } from '../../rules/home';
 import { randomId } from '../../data/store';
 import { localDay, localTime } from '../../rules/dates';
 import { clock, dateShort, group, plural } from '../../rules/format';
@@ -52,17 +52,18 @@ const PRIVACY: [string, string[]][] = [['Where records are kept', ['Records are 
 const Privacy = () => <Card>{PRIVACY.map(([h, l]) => <section class="grp" key={h}><h2 class="grp-h">{h}</h2>{l.map(t => <p key={t}>{t}</p>)}</section>)}</Card>;
 function About() {
   const [log, setLog] = useState<LogRow[] | null>(null), text = (log ?? []).map(l => `${new Date(l.at).toISOString()} ${l.app} ${l.screen || 'home'} ${l.code}`).join('\n');
-  return <><Card title="This version"><p>Version {__APP_VERSION__} ({__COMMIT__}), {dateShort(localDay(new Date(__BUILT_AT__)))} {__BUILT_AT__.slice(0, 4)}</p><p class="small muted">Food values are typical or estimated. Labels, recipes and brands differ.</p><p class="small muted">Includes Instrument Sans (SIL Open Font Licence) and Lucide icons (ISC licence).</p></Card>
+  return <><Card title="This version"><p>Version {__APP_VERSION__} ({__COMMIT__}), {dateShort(localDay(new Date(__BUILT_AT__)))} {__BUILT_AT__.slice(0, 4)}</p><p class="small muted">Food values are typical or estimated. Labels, recipes and brands differ.</p><p class="small muted">Includes Instrument Sans (SIL Open Font Licence) and Lucide icons (ISC licence). The river, the habits, the plates and the banners were drawn for Jarvis.</p></Card>
     <Card title="For finding faults"><button type="button" class="link" onClick={() => void store.events().then(setLog)}>Technical list</button>{log && <div class="stack-s"><p class="muted">The last {log.length} technical events. Codes only, no records.</p><textarea class="in" readOnly rows={8} aria-label="Technical list" value={text} /><Button small icon="copy" onClick={() => void navigator.clipboard?.writeText(text).then(() => toast('Copied.'))}>Copy</Button></div>}</Card></>;
 }
 export const InstallHelp = () => { const ios = /iPhone|iPad|iPod/.test(navigator.userAgent); return <Remind icon="smartphone">{ios ? 'To add Jarvis to your Home Screen: in Safari press Share, then Add to Home Screen.' : 'To install Jarvis: open the browser menu, then Install app or Add to Home screen.'}</Remind>; };
 
-const INSIDE: [string, string, string][] = [['focus', 'Focus', 'First group of the plan'], ['habits', 'Habits', 'In the daily check-in'], ['meds', 'Medicines and supplements', 'Below the daily check-in'], ['checkin', 'Mood and energy', 'In the daily check-in'], ['journal', 'Journal line', 'From 5 pm']];
-/** Which parts Today has, and in what order. */
+const INSIDE: [string, string, string][] = [['goal', 'Top goal', 'Under Last 7 days'], ['meds', 'Medicines and supplements', 'Below the habits'], ['journal', 'Journal line', 'In How was today?'], ['focus', 'Focus', 'First group of the whole plan']], WHEN: Record<string, string> = { next: 'Until 6 pm', feel: 'From 6 pm', tomorrow: 'From 6 pm', changed: 'Until 6 pm' };
+/** Which parts Today has, and in what order. A choice made before version 5 is read under the new names, and written that way with the next change. */
 function TodayParts() {
-  const off = settings().prefs?.hide ?? [], all = allParts(), name = (k: string): string => PARTS.find(p => p[0] === k)![1];
+  const off = homeHidden(settings().prefs?.hide), all = homeOrder(settings().prefs?.order), name = (k: string): string => HOME_PARTS.find(p => p[0] === k)![1];
   const flip = (k: string, n: string, v: boolean): void => void save(setPrefs(p => ({ ...p, hide: v ? off.filter(x => x !== k) : [...off, k] })), v ? `${n}: shown on Today.` : `${n}: hidden on Today. The page stays.`), move = (from: number, to: number): void => { const l = [...all], [x] = l.splice(from, 1); l.splice(to, 0, x!); void save(setPrefs(p => ({ ...p, order: l })), `${name(x!)} moved.`); };
-  return <><Card title="Parts and their order"><p class="small muted">The day strip always comes first. On a wide screen the parts share two columns, in this order.</p><Sortable items={all.map(k => ({ id: k, name: name(k), row: <Switch label={name(k)} value={!off.includes(k)} onValue={v => flip(k, name(k), v)} /> }))} onMove={move} /></Card>
+  return <><Card title="At the top"><p class="small muted">These two always come first. Without the scene Today has a plain heading.</p>{HOME_FIXED.map(([k, n]) => <Switch key={k} label={n} value={!off.includes(k)} onValue={v => flip(k, n, v)} />)}</Card>
+    <Card title="Parts and their order"><p class="small muted">On a wide screen the parts share two columns, in this order.</p><Sortable items={all.map(k => ({ id: k, name: name(k), row: <Switch label={name(k)} detail={WHEN[k]} value={!off.includes(k)} onValue={v => flip(k, name(k), v)} /> }))} onMove={move} /></Card>
     <Card title="Optional parts">{INSIDE.map(([k, n, d]) => <Switch key={k} label={n} detail={d} value={!off.includes(k)} onValue={v => flip(k, n, v)} />)}</Card></>;
 }
 /** Rows that can be dragged by their handle. A press on the handle, or Enter, offers the same without dragging. */

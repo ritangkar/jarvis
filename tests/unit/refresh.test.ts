@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { dayLine } from '../../src/rules/headline';
+
 import { dateTitle, rupeeColumn, wholeRupees } from '../../src/rules/format';
 import { safeSay } from '../../src/areas/money/safe';
 
@@ -25,7 +25,6 @@ test('M16 one column, one number of decimals', () => {
   const fine = rupeeColumn([16_000_00, 798_50]), whole = rupeeColumn([16_000_00, 399_00]);
   expect([fine(16_000_00), fine(798_50)]).toEqual(['₹16,000.00', '₹798.50']); expect(whole(399_00)).toBe('₹399');
 });
-test('T1 the date is the title, and the line under it leaves money to its own card', () => {
+test('T1 the date in words', () => {
   expect(dateTitle('2027-02-10')).toBe('Wednesday 10 February');
-  expect(typeof dayLine).toBe('function');
 });
