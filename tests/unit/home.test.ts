@@ -16,9 +16,9 @@ describe('5.0 the scene', () => {
 });
 describe('5.0 the sentence', () => {
   const f: DayFacts = { money: { state: 'ok', safe: 124000, allowance: 200000, parts: {} as never }, overdueBills: [], now: '13:00', appointments: [], tasksLeft: 2, tasksAll: 5, habitsLeft: 2, anything: true };
-  test('names the money first, and in the evening the day', () => {
-    expect(dayHeadline(f)).toEqual({ main: 'You can spend ₹1,240 today.', second: 'Two tasks left.' }); expect(dayHeadline({ ...f, now: '20:40', tasksLeft: 0 }, true)).toEqual({ main: 'Your list is done.', second: 'Two habits to go.' });
-    expect(dayHeadline({ ...f, now: '20:40', money: { state: 'over', over: 30000, allowance: 200000, parts: {} as never } }, true).main).toBe("₹300 over today's allowance."); expect(dayHeadline({ ...f, now: '20:40', tasksAll: 0, tasksLeft: 0, habitsLeft: 0, anything: false }, true).main).toBe('Welcome to Jarvis.');
+  test('names the money first, at every hour, in whole rupees', () => {
+    expect(dayHeadline(f)).toEqual({ main: 'You can spend ₹1,240 today.', second: 'Two tasks left.' }); expect(dayHeadline({ ...f, now: '20:40', tasksAll: 0, tasksLeft: 0, habitsLeft: 1 })).toEqual({ main: 'You can spend ₹1,240 today.', second: 'One habit to go.' });
+    expect(dayHeadline({ ...f, money: { state: 'over', over: 29950, allowance: 200000, parts: {} as never } }).main).toBe("₹300 over today's allowance."); expect(dayHeadline({ ...f, money: { state: 'short', short: 4215044, before: '2027-03-01', parts: {} as never } }).main).toBe("You're ₹42,151 short before 1 March."); expect(dayHeadline({ ...f, money: { state: 'ok', safe: 124050, allowance: 200000, parts: {} as never } }).main).toContain('₹1,240 '); expect(dayHeadline({ ...f, tasksAll: 0, tasksLeft: 0, habitsLeft: 0, anything: false }).main).toBe('Welcome to Jarvis.');
   });
 });
 describe('5.0 the usual meal', () => {

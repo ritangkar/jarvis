@@ -47,5 +47,7 @@ export const kg = (grams: number): string => `${plain(grams / 1000, 1)} kg`;
 export const pct = (x: number): string => `${Math.round(x * 100)}%`;
 export const joinAnd = (a: string[]): string => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 export const cm = (mm: number): string => `${plain(mm / 10, 1)} cm`;
+/** Where times stand under each other: always with the minutes, 8:00 am. */
+export const clockFull = (t: string): string => { const [h, m] = t.split(':') as [string, string]; return `${+h % 12 || 12}:${m} ${+h < 12 ? 'am' : 'pm'}`; };
 /** "14:30" the way people say it: 2:30 pm, 4 pm, noon stays 12 pm. */
 export const clock = (t: string): string => { const [h, m] = t.split(':') as [string, string]; return `${+h % 12 || 12}${m === '00' ? '' : `:${m}`} ${+h < 12 ? 'am' : 'pm'}`; };

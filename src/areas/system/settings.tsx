@@ -16,6 +16,7 @@ import { allAreas, areas, newArea, setSettings, settings } from '../shared/setti
 import { closeSheet, openSheet } from '../shared/sheets';
 import { FIELD_ON, setPrefs } from '../shared/parts';
 import { HOME_FIXED, HOME_PARTS, homeHidden, homeOrder } from '../../rules/home';
+import { ACTIONS, VISITS, type DayKind } from '../../rules/day';
 import { randomId } from '../../data/store';
 import { localDay, localTime } from '../../rules/dates';
 import { clock, dateShort, group, plural } from '../../rules/format';
@@ -23,14 +24,14 @@ import { lastBackup } from './backup-due';
 
 const KINDS: [DeviceKind, string][] = [['phone', 'Phone'], ['tablet', 'Tablet'], ['laptop', 'Laptop']];
 const PAGES: [id: string, name: string, icon: IconName, say: () => string][] = [
-  ['appearance', 'Appearance', 'palette', () => ({ device: 'As the device', light: 'Light', dark: 'Dark' })[theme.value]], ['today', 'Today screen', 'sun', () => { const n = settings().prefs?.hide?.length ?? 0; return n ? `${n} hidden` : ''; }], ['tracking', 'Tracking', 'ruler', () => ''],
+  ['appearance', 'Appearance', 'palette', () => ({ device: 'As the device', light: 'Light', dark: 'Dark' })[theme.value]], ['today', 'Today screen', 'sun', () => { const n = settings().prefs?.hide?.length ?? 0; return n ? `${n} hidden` : ''; }], ['words', 'Words Jarvis knows', 'list-checks', () => { const n = Object.keys(settings().prefs?.dayWords ?? {}).length; return n ? `${n} of your own` : ''; }], ['tracking', 'Tracking', 'ruler', () => ''],
   ['device', 'Device and sync', 'smartphone', () => (store.waiting.value ? `${plural(store.waiting.value, 'entry', 'entries')} waiting` : sync?.phase.value === 'idle' ? 'Synced' : '')], ['data', 'Data and backup', 'download', () => ''], ['privacy', 'Privacy', 'lock', () => ''], ['about', 'About', 'info', () => `Version ${__APP_VERSION__}`],
 ];
 /** An index of groups, each on a page of its own. */
 export function Settings({ parts }: { parts: string[] }) {
   const ready = useTypes(['settings', 'day', 'goal', 'habit']), at = PAGES.find(p => p[0] === parts[0]); if (!ready) return <Loading />;
   if (!at) return <><Headline date="Settings" main="" back={backTo('settings')} actions={<HeadActions />} /><Card><nav aria-label="Settings">{PAGES.map(([id, name, icon, say]) => <NavRow key={id} href={href(`settings/${id}`)} icon={icon} name={name} status={say() || undefined} />)}</nav></Card></>;
-  const body = { appearance: <Look />, today: <TodayParts />, tracking: <Tracking />, device: <Device />, data: <Data />, privacy: <Privacy />, about: <About /> }[at[0]]; return <><Headline date={at[1]} main="" back={backTo(`settings/${at[0]}`)} actions={<HeadActions />} /><div class="narrow stack">{body}</div></>;
+  const body = { appearance: <Look />, today: <TodayParts />, words: <Words />, tracking: <Tracking />, device: <Device />, data: <Data />, privacy: <Privacy />, about: <About /> }[at[0]]; return <><Headline date={at[1]} main="" back={backTo(`settings/${at[0]}`)} actions={<HeadActions />} /><div class="narrow stack">{body}</div></>;
 }
 export const backTo = (path: string) => { const b = backOf(path); return b && { href: href(b.path), name: b.name, up: b.up }; };
 const Look = () => <Card title="Colours"><Segmented<Theme> label="Colours" value={theme.value} onValue={setTheme} options={[['device', 'Device'], ['light', 'Light'], ['dark', 'Dark']]} /></Card>;
@@ -57,14 +58,26 @@ function About() {
 }
 export const InstallHelp = () => { const ios = /iPhone|iPad|iPod/.test(navigator.userAgent); return <Remind icon="smartphone">{ios ? 'To add Jarvis to your Home Screen: in Safari press Share, then Add to Home Screen.' : 'To install Jarvis: open the browser menu, then Install app or Add to Home screen.'}</Remind>; };
 
-const INSIDE: [string, string, string][] = [['goal', 'Top goal', 'Under Last 7 days'], ['meds', 'Medicines and supplements', 'Below the habits'], ['journal', 'Journal line', 'In How was today?'], ['focus', 'Focus', 'First group of the whole plan']], WHEN: Record<string, string> = { next: 'Until 6 pm', feel: 'From 6 pm', tomorrow: 'From 6 pm', changed: 'Until 6 pm' };
+const INSIDE: [string, string, string][] = [['goal', 'Top goal', 'Under Last 7 days'], ['meds', 'Medicines and supplements', 'Below the habits'], ['journal', 'Journal line', 'In How was today?'], ['focus', 'Focus', 'First group of the whole plan']], WHEN: Record<string, string> = { feel: 'From 6 pm', tomorrow: 'From 6 pm', changed: 'Until 6 pm' };
 /** Which parts Today has, and in what order. A choice made before version 5 is read under the new names, and written that way with the next change. */
 function TodayParts() {
   const off = homeHidden(settings().prefs?.hide), all = homeOrder(settings().prefs?.order), name = (k: string): string => HOME_PARTS.find(p => p[0] === k)![1];
   const flip = (k: string, n: string, v: boolean): void => void save(setPrefs(p => ({ ...p, hide: v ? off.filter(x => x !== k) : [...off, k] })), v ? `${n}: shown on Today.` : `${n}: hidden on Today. The page stays.`), move = (from: number, to: number): void => { const l = [...all], [x] = l.splice(from, 1); l.splice(to, 0, x!); void save(setPrefs(p => ({ ...p, order: l })), `${name(x!)} moved.`); };
-  return <><Card title="At the top"><p class="small muted">These two always come first. Without the scene Today has a plain heading.</p>{HOME_FIXED.map(([k, n]) => <Switch key={k} label={n} value={!off.includes(k)} onValue={v => flip(k, n, v)} />)}</Card>
+  return <><Card title="At the top"><p class="small muted">These always come first. Without the scene Today has a plain heading.</p>{HOME_FIXED.map(([k, n]) => <Switch key={k} label={n} value={!off.includes(k)} onValue={v => flip(k, n, v)} />)}</Card>
     <Card title="Parts and their order"><p class="small muted">On a wide screen the parts share two columns, in this order.</p><Sortable items={all.map(k => ({ id: k, name: name(k), row: <Switch label={name(k)} detail={WHEN[k]} value={!off.includes(k)} onValue={v => flip(k, name(k), v)} /> }))} onMove={move} /></Card>
     <Card title="Optional parts">{INSIDE.map(([k, n, d]) => <Switch key={k} label={n} detail={d} value={!off.includes(k)} onValue={v => flip(k, n, v)} />)}</Card></>;
+}
+const WORD_KINDS: [DayKind, string][] = [['task', 'Task'], ['appointment', 'Appointment'], ['note', 'Note']];
+/** How the box on home reads, and the owner's own words for it. */
+function Words() {
+  const own = settings().prefs?.dayWords ?? {}, list = Object.entries(own).sort(([a], [b]) => a.localeCompare(b)), [word, setWord] = useState(''), [kind, setKind] = useState<DayKind>('task'), [err, setErr] = useState<string | null>(null);
+  const add = (): void => { const w = word.trim().toLowerCase().replace(/\s+/g, ' '); if (!w) { setErr('Type a word first.'); return; } if (!(w in own) && list.length >= 200) { setErr('You have 200 words. Remove one first.'); return; } void save(setPrefs(p => ({ ...p, dayWords: { ...p.dayWords, [w]: kind } })), `"${w}" is ${kind === 'appointment' ? 'an' : 'a'} ${kind} now.`); setWord(''); setErr(null); };
+  return <><Card title="How this works"><div class="stack-s"><p>Type or say your day in the box on Today, as you would tell a friend. Commas, new lines and "and" start the next thing. You check each one, and nothing is saved until you press Add.</p>
+      <ul class="plainlist"><li>"call Sam at 9" is a task for today. An hour without am or pm is a guess with a question mark: press it to switch.</li><li>"dentist Friday 4 pm" is an appointment.</li><li>"finished the report" ticks the open task or habit that fits.</li><li>"note the wifi password changed" is a note.</li><li>"urgent", "asap" and "important" give a task high priority.</li></ul>
+      <p class="small muted">It works with rules on this device, without AI. Money, food, water and sleep are not logged from here: "spent 250 on auto" stays a note.</p></div></Card>
+    <Card title="Your own words" aside={list.length ? String(list.length) : undefined}><p class="small muted">What starts with one of these is always read this way.</p>{list.length > 0 && <div class="rows">{list.map(([w, k]) => <Item key={w} title={w} detail={WORD_KINDS.find(x => x[0] === k)?.[1]}><IconButton label={`Remove ${w}`} icon="x" onClick={() => void save(setPrefs(p => { const d = { ...p.dayWords }; delete d[w]; return { ...p, dayWords: d }; }), `"${w}" removed.`)} /></Item>)}</div>}
+      <form class="stack-s foot" onSubmit={e => { e.preventDefault(); add(); }}><TextField label="Word" value={word} onValue={v => { setWord(v.slice(0, 40)); setErr(null); }} placeholder="For example: standup" error={err} /><Segmented label="Is always a" showLabel value={kind} onValue={setKind} options={WORD_KINDS} /><div><Button type="submit">Add the word</Button></div></form></Card>
+    <Card title="Words that start a task"><p class="wordlist">{ACTIONS.join(', ')}</p></Card><Card title="Words that make an appointment"><p class="wordlist">{VISITS.join(', ')}</p><p class="small muted">With a time. Without one it is a task.</p></Card></>;
 }
 /** Rows that can be dragged by their handle. A press on the handle, or Enter, offers the same without dragging. */
 export function Sortable({ items, onMove }: { items: { id: string; name: string; row: ComponentChildren }[]; onMove: (from: number, to: number) => void }) {

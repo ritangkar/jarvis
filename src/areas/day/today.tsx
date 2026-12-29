@@ -1,18 +1,17 @@
-// Home (5.0): the river and one sentence, four tiles, what is next, bills, habits, what was eaten, the last seven days. From 18:00 it closes the day.
+// Home: the river and one sentence, the box to type a day, four tiles, today's plan, seven days, bills, habits, what was eaten, the last seven days. From 18:00 it closes the day.
 import type { ComponentChildren } from 'preact';
 import { PicTile } from '../shared/pictile';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Button, FEEL, Feel, IconButton, Loading, NavRow, openForms, ProgressBar, TickRow } from '../../design/ui';
-import { Icon } from '../../design/icon';
+import { Button, FEEL, Feel, IconButton, Loading, NavRow, openForms, ProgressBar } from '../../design/ui';
 import { nowMs, online, store, sync, today } from '../../app/boot';
 import { go, href } from '../../app/router';
 import { SyncNow } from '../../app/shell';
 import { randomId } from '../../data/store';
 import { addDays, localTime, minutes, weekStart } from '../../rules/dates';
-import { clock, dateMid, dateTitle, dayShort, duration, group, litres, pct, plain, plural, sentence, wholeRupees } from '../../rules/format';
+import { clock, clockFull, dateMid, dateTitle, dayShort, duration, group, litres, pct, plain, plural, wholeRupees } from '../../rules/format';
 import { foodNames, homeHidden, homeOrder, isEvening, mealNow, mealPic, usualMeal, weekFacts, weekRow, type ByDay } from '../../rules/home';
 import { dayHeadline, type DayFacts } from '../../rules/headline';
-import { itemsOn, taskItem, type PlanItem } from '../../rules/plan';
+import { itemsOn } from '../../rules/plan';
 import { spendingOf } from '../../rules/money';
 import { unpaidBills } from '../../rules/book';
 import { itemsOfMeal, MEALS, sayTotal, total, type Meal } from '../../rules/body';
@@ -21,19 +20,21 @@ import { save, settled, useTypes } from '../shared/data';
 import { ART } from '../shared/art';
 import { here } from '../shared/sheets';
 import { dayOf, saveDay } from '../shared/day';
-import { areaName, settings } from '../shared/settings';
+import { settings } from '../shared/settings';
 import { wide } from '../shared/wide';
 import { HabitCards } from '../habits/cards';
 import { habitCount, habits } from '../habits/service';
 import { openDayCard } from './evening';
-import { openEditor, openMove } from './editor';
+import { openEditor } from './editor';
 import { FOCUS_TYPES } from './focus';
 import { openPlanning, worthPlanning } from './planning';
-import { planData, toggle, topKeys, waterOn } from './service';
+import { planData, waterOn } from './service';
 import { addWater } from './quick';
 import { AttentionLines } from './attention';
 import { FirstSteps, GoneCard } from './first';
 import { Scene } from './scene';
+import { TypeDay } from './type-day';
+import { NextDays, TodayPlan } from './plan-today';
 import { accounts, book, categoryName, history, view } from '../money/service';
 import { openAdd } from '../money/forms';
 import { editMeals, kcalOn, mealsOn, restoreRunning, running as workout, sessions, targets } from '../body/service';
@@ -50,7 +51,7 @@ function facts(day: string): DayFacts {
 }
 
 /** The parts of the wide right-hand column, and what each half of the day leaves out. */
-const SIDE = new Set(['habits', 'week', 'changed', 'tomorrow']), DAY_ONLY = new Set(['next', 'changed']), EVENING_ONLY = new Set(['feel', 'tomorrow']);
+const SIDE = new Set(['habits', 'week', 'changed', 'tomorrow']), DAY_ONLY = new Set(['changed']), EVENING_ONLY = new Set(['feel', 'tomorrow']);
 export function Home() {
   const ready = useTypes([...FOCUS_TYPES, 'path']), day = today.value, offered = useRef('');
   // Another device may have planned already, so the question waits for the first sync. It never covers something being typed.
@@ -61,12 +62,13 @@ export function Home() {
   useEffect(() => { if (!workout.value) void restoreRunning(); }, []);
   if (!ready) return <><h1 class="vh">Today</h1><Loading /></>;
   // On a new device the first sync decides whether this is a first day or records are on their way.
-  const now = clockNow(), evening = isEvening(now), off = homeHidden(settings().prefs?.hide), f = facts(day), early = !f.anything && !settled(), first = !early && !f.anything && !settings().setupDone, line = early ? { main: 'Today.' } : dayHeadline(f, evening);
-  const date = <><span>{dateTitle(day)}{evening ? `, ${clock(localTime(new Date(nowMs.value)))}` : ''}</span><SyncNow quiet /></>, acts = <span class="phone-only rowx"><IconButton label="Search" icon="search" onClick={() => go('search')} /><IconButton label="Settings" icon="circle-user" onClick={() => go('settings')} /></span>;
-  const show = homeOrder(settings().prefs?.order).filter(k => !off.includes(k) && !(evening ? DAY_ONLY : EVENING_ONLY).has(k) && !(first && k === 'next')), part = (k: string) => <Part key={k} k={k} day={day} evening={evening} off={off} />;
-  const top = !off.includes('tiles') && (evening ? <YourDay day={day} f={f} /> : <Tiles day={day} />);
-  return <div class={`home ${off.includes('scene') ? 'noscene' : ''}`}>{off.includes('scene') ? <header class="scene plainhead"><div class="scene-top"><div class="date">{date}</div><div class="acts">{acts}</div></div><h1 tabIndex={-1}>{line.main}{line.second && <> <span>{line.second}</span></>}</h1></header> : <Scene minute={now} date={date} main={line.main} second={line.second} actions={acts} />}
-    <Notices />{first && <FirstSteps />}
+  const now = clockNow(), time = clockFull(localTime(new Date(nowMs.value))), evening = isEvening(now), off = homeHidden(settings().prefs?.hide), f = facts(day), early = !f.anything && !settled(), first = !early && !f.anything && !settings().setupDone, line = early ? { main: 'Today.' } : dayHeadline(f);
+  const date = <>{evening ? <><span class="date-l">{dateTitle(day)}, {time}</span><span class="date-s">{dateMid(day)}, {time}</span></> : <span class="one">{dateTitle(day)}</span>}<SyncNow quiet /></>, acts = <span class="phone-only rowx"><IconButton label="Search" icon="search" onClick={() => go('search')} /><IconButton label="Settings" icon="circle-user" onClick={() => go('settings')} /></span>;
+  const show = homeOrder(settings().prefs?.order).filter(k => !off.includes(k) && !(evening ? DAY_ONLY : EVENING_ONLY).has(k) && !(first && (k === 'next' || k === 'days'))), part = (k: string) => <Part key={k} k={k} day={day} evening={evening} off={off} />;
+  // The same four tiles at every hour. From 18:00 the whole day in one picture is one press away.
+  const tiles = !off.includes('tiles'), top = (tiles || evening) && <>{tiles && <Tiles day={day} />}{evening && <button type="button" class="link whole" onClick={() => openDayCard(day)}>See your whole day</button>}</>;
+  return <div class={`home ${off.includes('scene') ? 'noscene' : ''} ${off.includes('type') ? '' : 'withbox'}`}>{off.includes('scene') ? <header class="scene plainhead"><div class="scene-top"><div class="date">{date}</div><div class="acts">{acts}</div></div><h1 tabIndex={-1}>{line.main}{line.second && <> <span>{line.second}</span></>}</h1></header> : <Scene minute={now} date={date} main={line.main} second={line.second} actions={acts} />}
+    {!off.includes('type') && <TypeDay day={day} />}<Notices />{first && <FirstSteps />}
     {wide.value ? <div class="home-cols">{top && <div class="col-top">{top}</div>}<div class="hstack col-main">{show.filter(k => !SIDE.has(k)).map(part)}</div><div class="hstack col-side">{show.filter(k => SIDE.has(k)).map(part)}</div></div> : <>{top}{show.map(part)}</>}</div>;
 }
 function Notices() {
@@ -75,7 +77,7 @@ function Notices() {
 }
 function Part({ k, day, evening, off }: { k: string; day: string; evening: boolean; off: string[] }) {
   switch (k) {
-    case 'next': return <Next day={day} />; case 'attention': return <AttentionLines day={day} />; case 'habits': return <><HabitCards day={day} open={evening} />{!off.includes('meds') && <MedsCard day={day} />}</>;
+    case 'next': return <TodayPlan day={day} />; case 'days': return <NextDays day={day} />; case 'attention': return <AttentionLines day={day} />; case 'habits': return <><HabitCards day={day} open={evening} />{!off.includes('meds') && <MedsCard day={day} />}</>;
     case 'eaten': return evening ? <Dinner day={day} /> : <Eaten day={day} />; case 'feel': return <HowWasIt day={day} journal={!off.includes('journal')} />; case 'tomorrow': return <Tomorrow day={day} />;
     case 'week': return <><Week day={day} />{!off.includes('goal') && <TopGoal />}</>; default: return <Changed day={day} />;
   }
@@ -102,26 +104,6 @@ function Tiles({ day }: { day: string }) {
     {sp ? <PicTile to="money" name="Spent" art="spent" figure={sp.any || sp.over ? sp.figure : 'Not logged'} empty={!sp.any && !sp.over} warn={sp.over} under={sp.any || sp.under !== 'today' ? sp.under : ''} icon="plus" press="Add an expense" act={() => openAdd()} /> : <PicTile to="money" name="Spent" art="spent" figure="Add an account" empty under="" icon="plus" press="Add an account" act={() => go('money')} />}
     <PicTile to="body/workout" name="Workout" art="workout" figure={of ? `${n} of ${of}` : n ? String(n) : 'Not logged'} empty={!of && !n} under={r ? `${r.name} is running` : 'this week'} icon="play" press={r ? 'Go on with the workout' : 'Start a workout'} act={() => go(r ? 'body/workout/now' : 'body/workout')} />
   </section>;
-}
-
-// ---------- next ----------
-const same = (a: PlanItem, b: PlanItem): boolean => a.id === b.id && a.occ === b.occ;
-/** Appointments by time, then the priorities chosen for today, then the other tasks, timed ones first. */
-function openItems(day: string, now: number): PlanItem[] {
-  const all = itemsOn(day, planData()), at = (i: PlanItem): number => (i.time ? minutes(i.time) : 1441), appts = all.filter(i => i.kind === 'appointment' && at(i) + (i.duration ?? 30) >= now).sort((a, b) => at(a) - at(b)), top = topKeys(day).flatMap(k => { const t = store.find('task', k); return all.find(i => i.id === k) ?? (t && t.deletedAt === null && (t.data.status ?? 'open') !== 'dropped' ? [taskItem(t)] : []); });
-  return [...appts, ...top, ...all.filter(i => i.kind !== 'appointment' && !top.some(x => same(x, i))).sort((a, b) => at(a) - at(b))].filter(i => !i.done);
-}
-function whenSaid(i: PlanItem, now: number): string {
-  const steps = i.steps.length ? `${i.steps.filter(s => s.done).length} of ${plural(i.steps.length, 'step')}` : ''; if (!i.time) return [areaName(i.area), steps, i.part ? `in the ${i.part}` : 'any time today'].filter(Boolean).map((x, k) => (k ? x : sentence(x))).join(', ');
-  const n = minutes(i.time) - now; return [clock(i.time), n > 0 && n <= 180 ? `in ${n < 60 ? plural(n, 'minute') : duration(n)}` : n <= 0 && i.kind === 'appointment' && n + (i.duration ?? 30) > 0 ? 'now' : '', i.place ?? '', steps].filter(Boolean).join(', ');
-}
-function Next({ day }: { day: string }) {
-  // A row that was ticked here stays until the page is opened again, so the tick can be seen and taken back.
-  const now = clockNow(), kept = useRef<PlanItem[]>([]), open = openItems(day, now).slice(0, 3), all = itemsOn(day, planData()), fresh = (i: PlanItem): PlanItem | null => { const t = store.find('task', i.id); return all.find(x => same(x, i)) ?? (t && t.deletedAt === null && i.kind === 'task' ? taskItem(t) : null); };
-  const done = kept.current.map(fresh).filter((i): i is PlanItem => Boolean(i?.done)), rows = [...kept.current.flatMap(i => done.find(d => same(d, i)) ?? open.find(o => same(o, i)) ?? []), ...open.filter(o => !kept.current.some(i => same(i, o)))]; kept.current = rows;
-  const tasks = all.filter(i => i.kind !== 'appointment');
-  return <Box title="Next" aside={tasks.length > 0 && `${tasks.filter(i => i.done).length} of ${tasks.length} done`}>{rows.length ? <div class="nextrows">{rows.map(i => (i.kind === 'appointment' ? <button type="button" class="nextappt" key={i.id} onClick={() => openEditor(i)}><Icon name="calendar" /><span>{i.title}<small>{whenSaid(i, now)}</small></span></button> : <TickRow key={i.id + (i.occ ?? '')} done={i.done} title={i.title} detail={whenSaid(i, now)} onToggle={() => void toggle(i)} right={<IconButton label={`Move or open ${i.title}`} icon="ellipsis" onClick={() => openMove(i, day)} />} />))}</div> : <p class="muted">{all.length ? 'Nothing left for today.' : 'Nothing planned.'}</p>}
-    <div class="nextfoot">{!rows.length && <Button small icon="plus" onClick={() => openEditor(null, { date: day })}>Add a task</Button>}<a class="link" href={href('plan')}>Whole plan<Icon name="chevron-right" small /></a></div></Box>;
 }
 
 // ---------- eaten ----------
@@ -166,11 +148,6 @@ function Changed({ day }: { day: string }) {
 }
 
 // ---------- the evening ----------
-function YourDay({ day, f }: { day: string; f: DayFacts }) {
-  const k = kcalOn(day), tar = targets(day), w = waterOn(day), sp = spentToday(day), s = accounts().length ? view(day).safe : null, done = f.tasksAll - f.tasksLeft, box = (to: string, figure: string, under: string, none = false) => <a href={href(to)}><span class={`fig ${none ? 'none' : ''}`}>{figure}</span><span class="un">{under}</span></a>;
-  return <Box title="Your day" aside={<button type="button" class="link" onClick={() => openDayCard(day)}>See it whole</button>}><div class="dayfigs">{box('body/food', k ? sayTotal(k) : 'Not logged', `${tar?.kcal ? `of ${group(tar.kcal)} ` : ''}kcal eaten`, !k)}{box('body/food', w === null ? 'Not logged' : litres(w), `${tar?.waterMl ? `of ${litres(tar.waterMl)} ` : ''}water`, w === null)}
-    {sp ? box('money', sp.over || sp.any ? sp.spent : 'Not logged', `spent${s?.state === 'ok' ? `, ${wholeRupees(s.safe)} left` : s?.state === 'over' ? `, ${wholeRupees(s.over, true)} over` : ''}`, !sp.any && !sp.over) : box('money', 'Add an account', 'to see spending', true)}{box('plan', f.tasksAll ? `${done} of ${f.tasksAll}` : 'Nothing', f.tasksAll ? 'tasks done' : 'was planned', !f.tasksAll)}</div></Box>;
-}
 const FEELS: ['mood' | 'energy', string][] = [['mood', 'Mood'], ['energy', 'Energy']];
 /** The same records as the check-in under Body and the journal under Mind. */
 function HowWasIt({ day, journal }: { day: string; journal: boolean }) {
