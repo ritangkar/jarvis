@@ -79,6 +79,10 @@ A picture on every page, asked for by the owner: `DESIGN.md` (Pictures) and `doc
 
 Pictures on actions, asked for by the owner after trying 5.1.0 on a phone: `DESIGN.md` (Pictures). No record, rule or calculation changed. On Body the four lines of the day became four tiles; the bar of the food target is on the page Food.
 
+## Version 5.3.0
+
+Asked for and approved by the owner: a box on home that turns ordinary words into tasks, appointments and notes; Today's plan and the next seven days; the four picture tiles at every hour; workouts on one page with a muscle map and a rest timer; the week as a list on a laptop. `DESIGN.md` (Home, Workout, Week as a list) and `docs/decisions.md`. The security rules, record types and calculations did not change. New preferences: `settings.prefs.dayWords` and `restSeconds`.
+
 ## Next action
 
-The owner tries 5.2.0 on the laptop and the phone. What works is written in `docs/owner-checks.json`; what does not is fixed first.
+The owner tries 5.3.0 on the laptop and the phone. What works is written in `docs/owner-checks.json`; what does not is fixed first.

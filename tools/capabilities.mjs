@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 // id | name | what it does | words to find it by | where
 const LIST = `
-DAY-01|Home screen|Today at a glance: a river scene with one sentence, four tiles that log, what is next, bills, habits, meals and the last seven days. From 6 pm it closes the day.|home today start dashboard scene tiles evening|
+DAY-01|Home screen|Today at a glance: a river scene with one sentence, a box to type your day, four tiles that log, today's plan, the next seven days, bills, habits, meals and the last seven days. From 6 pm it closes the day.|home today start dashboard scene tiles evening|
 DAY-02|Day headline|One sentence that sums up the day, from fixed rules.|headline sentence summary|
 DAY-03|Morning planning|Leftovers, today's items and up to five priorities, once a day.|plan morning priorities five|
 DAY-04|Unfinished tasks|Asks about each open task from before: today, later or drop.|leftover overdue unfinished|
@@ -116,6 +116,10 @@ ADD-02|One-press expenses|Adds what you buy often with one press.|quick expense 
 ADD-03|Lent and borrowed|Who owes you, whom you owe, and part repayments.|lent borrowed owe friend repay|money/people
 ADD-04|Balance forecast|Your balance day by day until the next income.|forecast future balance payday|money/forecast
 ADD-05|Import a statement|Reads a CSV statement file, line by line, with your tick.|import csv bank statement file|money/import
+ADD-06|Type your day|Type or say your day in ordinary words on the home screen. Rules on this device turn it into tasks, appointments and notes, and you check them before they are saved.|type say speak day mind sentence words tasks quick|settings/words
+ADD-07|Muscle map|Shows on a drawing which muscles your ticked sets were for: today, in 7 days or in 30.|muscle map body sets chest back legs|body/workout
+ADD-08|Rest timer|Counts the rest between two sets while a workout runs, without sound or notification.|rest timer pause sets seconds|body/workout
+ADD-09|Week as a list|Seven days side by side on a laptop: tick, add, and drag to another day.|week list calendar columns drag|calendar
 `.trim().split('\n').map(l => { const [id, name, description, keywords, where] = l.split('|'); return { id, name, description, keywords: keywords.split(' '), where }; });
 const V3 = JSON.parse(readFileSync('docs/v3/features.json', 'utf8')).features.map(f => ({ id: f.id, name: f.name, description: f.description, keywords: f.keywords, where: f.where }));
 const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(f => (f.isDirectory() ? walk(join(d, f.name)) : [join(d, f.name)])), files = walk('tests').filter(f => /\.(test|spec)\.ts$/.test(f)).map(f => [f, readFileSync(f, 'utf8')]);
@@ -125,5 +129,5 @@ const CHECKS = { 'SYS-01': 'signin', 'SYS-04': 'sync', 'SYS-05': 'sync', 'SYS-13
 const ALL = [...LIST, ...V3], esc = s => s.replaceAll('.', '\\.');
 const out = ALL.map(c => { const how = [...new Set(files.filter(([, t]) => new RegExp(`${/^(ADD|V3)/.test(c.id) ? '' : 'FR-'}${esc(c.id)}(?![\\d.]*\\d)`).test(t)).map(([f]) => kindOf(f)))].sort(); return { id: `CAP-${c.id}`, name: c.name, description: c.description, keywords: c.keywords, where: c.where, version, status: how.length ? (live ? 'deployed' : 'tested') : 'planned', how, ...(CHECKS[c.id] ? { check: CHECKS[c.id] } : {}) }; });
 const missing = out.filter(c => !c.how.length).map(c => c.id); if (process.argv.includes('--check') && missing.length) { console.error(`No test names: ${missing.join(', ')}`); process.exit(1); }
-if (new Set(out.map(c => c.id)).size !== ALL.length || LIST.length !== 111) { console.error(`${LIST.length} entries instead of 111, or an ID twice`); process.exit(1); }
+if (new Set(out.map(c => c.id)).size !== ALL.length || LIST.length !== 115) { console.error(`${LIST.length} entries instead of 115, or an ID twice`); process.exit(1); }
 writeFileSync('public/capabilities.json', JSON.stringify(out, null, 0).replaceAll('},{', '},\n{') + '\n'); console.log(`${out.length} capabilities, ${out.length - missing.length} with tests${missing.length ? `; not yet: ${missing.join(' ')}` : ''}`);

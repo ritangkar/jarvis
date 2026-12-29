@@ -44,6 +44,11 @@
       "id": "5.2",
       "name": "Pictures on actions",
       "description": "Picture tiles on Body, Money and Life, drawings on the buttons behind +, on More and beside routines, plates beside meals"
+    },
+    {
+      "id": "5.3",
+      "name": "Type your day, muscle map, week list",
+      "description": "A box on home that reads ordinary words by rules, today's plan and seven days, the picture tiles in the evening, workouts on one page with a muscle map and a rest timer, the week as a list on a laptop"
     }
   ]
 }

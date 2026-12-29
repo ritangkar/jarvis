@@ -89,3 +89,16 @@ If a phone sends a tap, loses the answer, and the same tap is undone on another 
 - A workout number for the week comes from a habit about training. A goal that counts workouts counts to a total, not a week, so it gives none.
 - An old choice about Today is read under the new names: Needs attention, Plan (now Next), Check-in (now Habits, and How was today?), At a glance (now the tiles and the top goal). It is written that way only when the owner changes something.
 
+## Type your day, muscles, week list (version 5.3.0)
+
+- **D-104 changes for the box on home only:** an hour without am or pm is guessed there and shown with a question mark and a dashed edge. One press switches it. The brain dump page still always asks.
+- Money and health are not logged from the box. Such words stay a note, exactly as written.
+- A choice on a row belongs to its words. When the text changes, rows with the same words keep their choices wherever they stand, and the one being typed keeps its own as long as it is recognisably the same.
+- What was left out can be brought back while the box is open.
+- Today's plan shows six rows. Late, chosen and just ticked ones are never left out, so with more than six of those it shows more.
+- The boat was moved up a little for the box. The picture of the request hides it behind the box; its place shows the time of day, so it stays in view.
+- "Best" stands beside an exercise when the record is more than the last set of last time, otherwise "Last".
+- The sentence under the map names the four muscles with the most sets; the label of the drawing names all. Forearms are not named under "None logged", as in the approved picture.
+- Only an own exercise can be without muscles, so only those are counted in "no muscles chosen".
+- The rest is kept as its end time in the draft of the running workout. When it ended more than 3 seconds before the page was seen again there is no vibration.
+- In the week list a day opens the present day view, with "Back to the week". `?v=hours` is the former week with its hours.
