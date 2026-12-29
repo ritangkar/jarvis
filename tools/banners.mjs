@@ -43,7 +43,7 @@ const O = {
   map: () => p('M-40-42l26 6 28-7 26 6v36l-26-6-28 7-26-6z', 'paper') + p('M-14-36l28-7v36l-28 7z', 'mint2') + s('M-32-14c10-16 18 4 30-10s18-2 26-12', 'red', 2.5) + c(25, -36, 4, 'red'),
   camera: () => r(-13, -42, 26, 10, 'navy2', 3) + r(-28, -36, 56, 36, 'navy', 6) + r(-28, -25, 56, 6, 'goldd') + c(0, -18, 13, 'steel') + c(0, -18, 8, 'teald') + c(-3, -21, 2.5, 'paper'),
   pack: () => s('M-10-56c0-10 20-10 20 0', 'navy', 4) + r(-24, -56, 48, 56, 'g3', 14) + r(-17, -26, 34, 22, 'g4', 5) + r(-24, -40, 48, 6, 'goldd') + r(-4, -30, 8, 9, 'gold', 2),
-  bells: () => r(-28, -17, 56, 6, 'grey', 3) + r(-36, -28, 12, 28, 'navy', 5) + r(24, -28, 12, 28, 'navy', 5) + r(-24, -23, 6, 18, 'slate', 2) + r(18, -23, 6, 18, 'slate', 2),
+  bells: () => r(-28, -17, 56, 6, 'grey', 3) + r(-36, -28, 12, 28, 'teal', 5) + r(24, -28, 12, 28, 'teal', 5) + r(-24, -23, 6, 18, 'teall', 2) + r(18, -23, 6, 18, 'teall', 2),
   kettle: (f = 'red') => s('M-11-24c-6-22 28-22 22 0', 'navy', 6) + p('M-18-12c0-20 36-20 36 0 0 6-3 12-7 12h-22c-4 0-7-6-7-12z', f),
   mat: () => r(-34, -10, 56, 8, 'teal', 4) + c(24, -9, 9, 'teald') + c(24, -9, 4, 'teall'),
   shoes: () => p('M-30 0v-20l12 2c4 8 14 9 22 11 4 1 5 4 5 7z', 'red') + r(-30, -4, 40, 4, 'paper', 2) + s('M-17-15l5-4M-11-11l4-4', 'paper', 2),
@@ -184,4 +184,8 @@ const svg = body => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 13
 mkdirSync(OUT, { recursive: true });
 for (const [n, b] of Object.entries(SCENES)) writeFileSync(`${OUT}/${n}.svg`, svg(b));
 for (const [n, wide] of Object.entries(OLD)) writeFileSync(`${OUT}/${n}.svg`, svg(wide(readFileSync(`tools/art/${n}.svg`, 'utf8').replace(/^<svg[^>]*>|<\/svg>\s*$/g, '').replace(BACK[n], ''))));
+// The same things on their own, for tiles, rows and buttons. The square around each was measured once in a browser.
+const THINGS = { water: ['glass'], expense: ['purse'], meal: ['bowl'], task: ['clip'], calendar: ['calendar'], mood: ['mug'], workout: ['bells'], kettle: ['kettle'], mat: ['mat'], shoes: ['shoes'], note: ['pens'], income: ['coins', 4], bill: ['envelope', 'pale'], piggy: ['piggy'], case: ['case'], thermo: ['thermo'], target: ['target'], pencil: ['sheet', 'sand'], folder: ['folder'], trophy: ['trophy'], books: ['books'], cabinet: ['cabinet'], radio: ['radio'], phone: ['dialphone'], pot: ['pot', 'clay', 3], basket: ['basket'], cards: ['cards'], scope: ['scope'], chest: ['chest'], pills: ['pills'], bag: ['bag'], tubes: ['tubes'], palette: ['palette'], laptop: ['laptop'], plant: ['pot', 'teal', 2], seat: ['seat', 'teal'], chair: ['chair'], cap: ['cap'], gift: ['gift'], sandglass: ['sandglass'], bulb: ['bulb'], gears: ['gears'], dials: ['dials'], safe: ['safe'], bin: ['bin'], type: ['type'], lens: ['lens'], gauge: ['gauge'], map: ['map'], parcel: ['parcel'], bed: ['bed'], house: ['house'] };
+const BOX = JSON.parse(readFileSync('tools/art/boxes.json', 'utf8')), T_OUT = 'public/art/things'; mkdirSync(T_OUT, { recursive: true });
+for (const [n, [k, ...q]] of Object.entries(THINGS)) writeFileSync(`${T_OUT}/${n}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${BOX[n] ?? '-120 -120 240 140'}">${(O[k] ?? T[k])(...q)}</svg>\n`);
 console.log(`${Object.keys(SCENES).length + 3} banners`);

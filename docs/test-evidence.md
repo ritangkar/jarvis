@@ -183,3 +183,7 @@ Two test helpers were made steadier during the release, after WebKit on GitHub s
 ## Version 5.1.0, 29 December 2026
 
 Four new unit tests (every page of the map has a picture, every file exists and is safe) and two new browser tests (each page shows one, all files arrive, no sideways scroll; none on a running workout or over results). One earlier test changed on purpose: "5.0 what moved" expected banners on three pages only. A real phone: not tested.
+
+## Version 5.2.0, 29 December 2026
+
+Two new unit tests and three new browser tests: tiles on Body and Money log and undo, every button behind + has its drawing, six widths, large text and axe in both themes. The owner's screenshot shows home of 5.x on a real phone; nothing else was tested on one.

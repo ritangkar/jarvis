@@ -75,6 +75,10 @@ What moved: Calendar, Habits and Lists come first on More and stay in the sideba
 
 A picture on every page, asked for by the owner: `DESIGN.md` (Pictures) and `docs/artwork.md`. No record, rule or calculation changed.
 
+## Version 5.2.0 (built, not released)
+
+Pictures on actions, asked for by the owner after trying 5.1.0 on a phone: `DESIGN.md` (Pictures). No record, rule or calculation changed. On Body the four lines of the day became four tiles; the bar of the food target is on the page Food.
+
 ## Next action
 
 The owner tries 5.1.0 on the laptop and the phone. What works is written in `docs/owner-checks.json`; what does not is fixed first.

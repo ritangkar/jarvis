@@ -5,6 +5,7 @@ Everything under `public/art/` was drawn for Jarvis. Nothing was taken from anot
 - **Supplied with the design of home (29 December 2026):** the river and its four palettes, three tiles, three banners, the habits any, journal, meditate, read, sleep, stretch, vitamin and walk, and the plates curd-fruit, curry, poha and rice-dal-fish.
 - **Drawn afterwards in the same style:** the habits call-family, clean, cook, gym, music, no-phone, study and water, and the plates bread, egg, fast-food, plain, salad, sweet and tea.
 - **The banners of the pages (version 5.1.0):** 108, drawn by `node tools/banners.mjs` from its own list of things. The three supplied ones are kept in `tools/art/` and only carried on to both sides.
+- **The things (version 5.2.0):** the objects of the banners on their own, in `public/art/things/`, by the same tool. `tools/art/boxes.json` holds the measured square around each.
 - **Made from the template:** `river/`, by `node tools/art.mjs`. Change the template or the palettes, then run it again.
 
 The icons are Lucide (ISC licence), the typeface is Instrument Sans (SIL Open Font Licence).

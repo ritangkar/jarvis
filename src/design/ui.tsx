@@ -59,6 +59,8 @@ export function ProgressBar({ value, max, label, overText }: { value: number; ma
 }
 /** The content policy forbids style attributes in HTML; setting them through the element is allowed. */
 export const tint = (c?: string) => (e: HTMLElement | null): void => { e?.style.setProperty('--tc', colourVar(c)); };
+/** A small drawing beside words that already say what it is. The files are in public/art/things. */
+export const Thing = ({ name }: { name: string }) => <span class="thing"><img src={`${import.meta.env.BASE_URL}art/things/${name}.svg`} alt="" width={30} height={30} draggable={false} /></span>;
 export const Tile = ({ icon, colour }: { icon: IconName; colour?: string }) => <span class="tile" ref={tint(colour)}><Icon name={icon} /></span>;
 
 // ---------- buttons ----------
@@ -81,14 +83,14 @@ export function HabitRow({ name, detail, done, onToggle, days, onDay }: { name: 
     <div class="dots7" role="group" aria-label={`${name}, this week`}>{days.map(d => <button type="button" key={d.day} disabled={d.off || !onDay} aria-pressed={d.done} aria-label={`${dateMid(d.day)}: ${d.done ? 'done' : d.rest ? 'paused' : 'not done'}`} class={`${d.done ? 'on' : ''} ${d.rest ? 'rest' : ''} ${d.today ? 'is-today' : ''}`} onClick={() => onDay?.(d.day)}><span aria-hidden="true">{dateMid(d.day)[0]}</span><i /></button>)}</div></div>;
 }
 /** One place to go: icon, name, how it stands, arrow. */
-export const NavRow = ({ href, icon, name, status }: { href: string; icon: IconName; name: string; status?: Kids }) => <a class="navrow" href={href}><Icon name={icon} /><span class="n">{name}</span>{status && <span class="st">{status}</span>}<Icon name="chevron-right" cls="go" /></a>;
+export const NavRow = ({ href, icon, thing, name, status }: { href: string; icon: IconName; thing?: string; name: string; status?: Kids }) => <a class="navrow" href={href}>{thing ? <Thing name={thing} /> : <Icon name={icon} />}<span class="n">{name}</span>{status && <span class="st">{status}</span>}<Icon name="chevron-right" cls="go" /></a>;
 /** A record that can be ticked and opened: the control at the left, the rest of the row opens it. */
 export function RecordRow({ check, onCheck, done, after, ...item }: { check?: string; onCheck?: () => void; done?: boolean; after?: Kids } & Parameters<typeof Item>[0]) {
   return <div class={`rec ${check ? '' : 'plain'} ${after ? 'more3' : ''}`}>{check && <button type="button" class="tickb" aria-label={check} title={check} onClick={onCheck}><span class={`box ${done ? 'on' : ''}`}>{done && <Icon name="check" />}</span></button>}<Item cue={after ? 'none' : undefined} {...item} />{after}</div>;
 }
 /** A row that opens something ends with an arrow, whether it leads to a page or to a form. */
-export function Item({ href, onClick, icon, colour, title, detail, value, valueNote, children, cue = href ? 'open' : onClick ? 'edit' : 'none' }: { cue?: 'edit' | 'open' | 'none'; href?: string; onClick?: () => void; icon?: IconName; colour?: string; title: Kids; detail?: Kids; value?: Kids; valueNote?: Kids; children?: Kids }) {
-  const inner = <>{icon && <Tile icon={icon} colour={colour} />}<span class="body">{title}{detail && <small>{detail}</small>}</span>{value && <span class="val">{value}{valueNote && <small>{valueNote}</small>}</span>}{children}{!children && cue !== 'none' && <Icon name="chevron-right" small cls="cue" />}</>;
+export function Item({ href, onClick, icon, colour, title, detail, value, valueNote, children, thing, cue = href ? 'open' : onClick ? 'edit' : 'none' }: { cue?: 'edit' | 'open' | 'none'; href?: string; onClick?: () => void; icon?: IconName; /** A drawing in place of the icon. */ thing?: string; colour?: string; title: Kids; detail?: Kids; value?: Kids; valueNote?: Kids; children?: Kids }) {
+  const inner = <>{thing && <Thing name={thing} />}{icon && !thing && <Tile icon={icon} colour={colour} />}<span class="body">{title}{detail && <small>{detail}</small>}</span>{value && <span class="val">{value}{valueNote && <small>{valueNote}</small>}</span>}{children}{!children && cue !== 'none' && <Icon name="chevron-right" small cls="cue" />}</>;
   return href ? <a class="item" href={href}>{inner}</a> : onClick ? <button type="button" class="item" onClick={onClick}>{inner}</button> : <div class="item">{inner}</div>;
 }
 

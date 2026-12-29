@@ -1,6 +1,7 @@
 // Life: household, travel, people, papers and the timeline, behind one door.
+import { PicTile } from '../shared/pictile';
+import { thingOf } from '../../app/pictures';
 import { Card, Empty, Item, Loading } from '../../design/ui';
-import { Icon } from '../../design/icon';
 import type { RecType } from '../../data/schema.gen';
 import { store, today } from '../../app/boot';
 import { href } from '../../app/router';
@@ -31,7 +32,7 @@ export function comingUp(t: string, until: string): Next[] {
 }
 function Hub() {
   const ready = useTypes(TYPES); if (!ready) return <Loading />; const t = today.value, next = comingUp(t, addDays(t, 60)), trips = store.all('trip').filter(x => x.data.end >= t && x.data.status !== 'cancelled').sort((a, b) => a.data.start.localeCompare(b.data.start)), low = store.all('stock').filter(s => s.data.min !== undefined && s.data.qty <= s.data.min).length;
-  const door = (to: string, icon: 'house' | 'map' | 'users' | 'id-card' | 'flag' | 'gift', title: string, detail: string) => <Item href={href(to)} icon={icon} title={title} detail={detail}><Icon name="chevron-right" small cls="faded" /></Item>;
-  return <Page at="life" main={next.length ? `${next[0]!.title}${next[0]!.day < t ? ' was due' : ''} ${sayDue(next[0]!.day, t)}.` : 'Nothing is due soon.'}><div class="cols even"><Card title="Places"><div class="rows">{door('household', 'house', 'Household', [plural(store.all('item').length, 'thing'), low ? `${low} running low` : ''].filter(Boolean).join(', '))}{door('travel', 'map', 'Travel', trips[0] ? `${trips[0].data.name}, ${trips[0].data.start <= t ? 'now' : sayDue(trips[0].data.start, t)}` : 'No trip planned')}{door('life/people', 'users', 'People', plural(store.all('contact').length, 'person', 'people'))}{door('profile/dates', 'gift', 'Important dates', plural(store.all('importantDate').length, 'date'))}{door('profile/documents', 'id-card', 'Documents', plural(store.all('document').filter(d => !d.data.archived).length, 'document'))}{door('life/timeline', 'flag', 'Timeline', 'Your story so far')}</div></Card>
+  const door = (to: string, title: string, detail: string) => <PicTile to={to} name={title} thing={thingOf(to)} under={detail} />;
+  return <Page at="life" main={next.length ? `${next[0]!.title}${next[0]!.day < t ? ' was due' : ''} ${sayDue(next[0]!.day, t)}.` : 'Nothing is due soon.'}><div class="cols even"><nav class="sec" aria-label="Places"><div class="card-h"><h2>Places</h2></div><div class="tilebox"><div class="tiles4 doors">{door('household', 'Household', [plural(store.all('item').length, 'thing'), low ? `${low} running low` : ''].filter(Boolean).join(', '))}{door('travel', 'Travel', trips[0] ? `${trips[0].data.name}, ${trips[0].data.start <= t ? 'now' : sayDue(trips[0].data.start, t)}` : 'No trip planned')}{door('life/people', 'People', plural(store.all('contact').length, 'person', 'people'))}{door('profile/dates', 'Important dates', plural(store.all('importantDate').length, 'date'))}{door('profile/documents', 'Documents', plural(store.all('document').filter(d => !d.data.archived).length, 'document'))}{door('life/timeline', 'Timeline', 'Your story so far')}</div></div></nav>
     <Card title="Next 60 days" aside={next.length ? String(next.length) : undefined}>{next.length ? <div class="rows">{next.slice(0, 14).map(x => <Item key={x.title + x.day + x.detail} href={x.href} icon={x.icon} title={x.title} detail={`${x.detail} · ${diffDays(t, x.day) < 300 ? dateMid(x.day) : dateYear(x.day)}`} value={sayDue(x.day, t)} />)}</div> : <Empty>Trips, birthdays, services and expiry dates show here.</Empty>}</Card></div></Page>;
 }

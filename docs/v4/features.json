@@ -39,6 +39,11 @@
       "id": "5.1",
       "name": "A picture on every page",
       "description": "One fitting banner under the heading of every page, drawn in the style of home, wide enough for every screen"
+    },
+    {
+      "id": "5.2",
+      "name": "Pictures on actions",
+      "description": "Picture tiles on Body, Money and Life, drawings on the buttons behind +, on More and beside routines, plates beside meals"
     }
   ]
 }

@@ -25,7 +25,7 @@ import { BillGroups } from './due';
 import { AddHere } from '../shared/parts';
 import { project } from '../../rules/ahead';
 import { MODULES } from '../../app/map';
-import { GroupRows } from '../system/areas';
+import { Doors } from '../shared/pictile';
 import type { BillData } from '../../data/schema.gen';
 import { openAccount, openAdd, openEmi, openEntry, openGoalMoney } from './forms';
 import { openBill, openBudget, openGoal } from './more-forms';
@@ -77,7 +77,7 @@ function Overview() {
     <div class="stack"><Statement />{emis.map(x => <Card key={x.id + x.due} title="Card EMI"><Item icon="credit-card" title={`Was the EMI for ${x.name} billed?`} detail={`${rupees(x.amount)} on ${accountName(x.card)}, statement of ${dateMid(x.due)}`}><Button small onClick={() => openEmi(x)}>Yes, billed</Button></Item></Card>)}
       {due.length > 0 && <Card title="Bills"><BillGroups list={due} /></Card>}</div>
     <div class="stack"><OneLine /><Card title={monthLong(m)}>{any ? <Sums s={sums} /> : <p class="muted">Nothing recorded in {monthLong(m).split(' ')[0]}.</p>}</Card>
-      <Card title="In Money"><nav aria-label="In Money"><GroupRows groups={MODULES[1]!.groups.slice(1)} say={STATUS} /></nav></Card></div></div></Page>;
+      <nav class="sec" aria-label="In Money"><div class="card-h"><h2>In Money</h2></div><Doors groups={MODULES[1]!.groups.slice(1)} say={STATUS} acts={{ 'money/list': ['Add an expense', () => openAdd()], 'money/bills': ['Add a bill', () => openBill()], 'money/goals': ['Add a savings goal', () => openGoal()], 'money/accounts': ['Add an account', () => openAccount()] }} /></nav></div></div></Page>;
 }
 export const Sums = ({ s }: { s: ReturnType<typeof sumsBetween> }) => { const say = rupeeColumn([s.income, s.spending, s.bills, s.shared, s.kept]); return <table class="data"><tbody><tr><th scope="row">Income</th><td>{say(s.income)}</td></tr><tr><th scope="row">Spending</th><td>{say(s.spending)}</td></tr>{s.bills > 0 && <tr><th scope="row">Of this, bills</th><td>{say(s.bills)}</td></tr>}{s.shared > 0 && <tr><th scope="row">Shared household</th><td>{say(s.shared)}</td></tr>}<tr class="total"><th scope="row">Kept</th><td>{say(s.kept)}</td></tr></tbody></table>; };
 
