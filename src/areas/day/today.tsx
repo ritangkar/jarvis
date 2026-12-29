@@ -1,8 +1,9 @@
 // Home (5.0): the river and one sentence, four tiles, what is next, bills, habits, what was eaten, the last seven days. From 18:00 it closes the day.
 import type { ComponentChildren } from 'preact';
+import { PicTile } from '../shared/pictile';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Button, FEEL, Feel, IconButton, Loading, NavRow, openForms, ProgressBar, TickRow } from '../../design/ui';
-import { Icon, type IconName } from '../../design/icon';
+import { Icon } from '../../design/icon';
 import { nowMs, online, store, sync, today } from '../../app/boot';
 import { go, href } from '../../app/router';
 import { SyncNow } from '../../app/shell';
@@ -93,18 +94,13 @@ function spentToday(day: string): Spent | null {
 }
 /** How many workouts a week the owner set out to do, from a habit about training. A goal that only counts to a total gives no weekly number. */
 const weeklyWorkouts = (): number | null => { const h = habits().find(x => /\b(gym|workouts?|exercise|strength|training|lift(ing)?)\b/i.test(x.data.name) || x.data.icon === 'dumbbell'); return h ? (h.data.cadence === 'daily' ? 7 : h.data.target ?? null) : null; };
-function Tile({ to, name, figure, under, icon, press, act, art, empty, warn, level }: { to: string; name: string; figure: string; under: string; icon: IconName; press: string; act: () => void; art?: string; empty?: boolean; warn?: boolean; level?: number | null }) {
-  const fill = useRef<HTMLSpanElement>(null); useEffect(() => { fill.current?.style.setProperty('--level', String(level ?? 0)); }, [level]);
-  return <div class={`htile ${level === undefined ? '' : 'wet'}`}>{typeof level === 'number' && <span class="lvl" ref={fill} aria-hidden="true"><svg viewBox="0 0 174 12" preserveAspectRatio="none"><path d="M0 12V7c22-9 44-9 66-2s44 7 66 0 30-5 42-1v8z" /></svg></span>}{art && <img class={`tileart ${art}`} src={`${ART}tiles/${art}.svg`} alt="" width={104} height={art === 'food' ? 104 : 84} draggable={false} />}
-    <a class="tl-in" href={href(to)}><span class="nm">{name}</span><span class={`fig ${empty ? 'none' : ''}`}>{warn && <Icon name="triangle-alert" small />}{figure}</span><span class="un">{under}</span></a><button type="button" class="tilebtn" aria-label={press} title={press} onClick={act}><Icon name={icon} /></button></div>;
-}
 function Tiles({ day }: { day: string }) {
   const k = kcalOn(day), tar = targets(day), w = waterOn(day), sp = spentToday(day), r = workout.value, n = sessions().filter(s => s.day >= weekStart(day) && s.day <= day).length, of = weeklyWorkouts();
   return <section class="tiles4" aria-label="Today so far">
-    <Tile to="body/food" name="Food" art="food" figure={k ? sayTotal(k) : 'Not logged'} empty={!k} under={tar?.kcal ? `of ${group(tar.kcal)} kcal` : k ? 'kcal' : ''} icon="plus" press="Log a meal" act={() => void store.load(['food', 'recipe']).then(() => openMeal())} />
-    <Tile to="body/food" name="Water" figure={w === null ? 'Not logged' : litres(w)} empty={w === null} under={tar?.waterMl ? `of ${litres(tar.waterMl)}` : ''} level={tar?.waterMl ? Math.min(1, (w ?? 0) / tar.waterMl) : null} icon="plus" press={`Add ${litres(settings().glassMl ?? 250)} of water`} act={() => void addWater(day)} />
-    {sp ? <Tile to="money" name="Spent" art="spent" figure={sp.any || sp.over ? sp.figure : 'Not logged'} empty={!sp.any && !sp.over} warn={sp.over} under={sp.any || sp.under !== 'today' ? sp.under : ''} icon="plus" press="Add an expense" act={() => openAdd()} /> : <Tile to="money" name="Spent" art="spent" figure="Add an account" empty under="" icon="plus" press="Add an account" act={() => go('money')} />}
-    <Tile to="body/workout" name="Workout" art="workout" figure={of ? `${n} of ${of}` : n ? String(n) : 'Not logged'} empty={!of && !n} under={r ? `${r.name} is running` : 'this week'} icon="play" press={r ? 'Go on with the workout' : 'Start a workout'} act={() => go(r ? 'body/workout/now' : 'body/workout')} />
+    <PicTile to="body/food" name="Food" art="food" figure={k ? sayTotal(k) : 'Not logged'} empty={!k} under={tar?.kcal ? `of ${group(tar.kcal)} kcal` : k ? 'kcal' : ''} icon="plus" press="Log a meal" act={() => void store.load(['food', 'recipe']).then(() => openMeal())} />
+    <PicTile to="body/food" name="Water" figure={w === null ? 'Not logged' : litres(w)} empty={w === null} under={tar?.waterMl ? `of ${litres(tar.waterMl)}` : ''} level={tar?.waterMl ? Math.min(1, (w ?? 0) / tar.waterMl) : null} icon="plus" press={`Add ${litres(settings().glassMl ?? 250)} of water`} act={() => void addWater(day)} />
+    {sp ? <PicTile to="money" name="Spent" art="spent" figure={sp.any || sp.over ? sp.figure : 'Not logged'} empty={!sp.any && !sp.over} warn={sp.over} under={sp.any || sp.under !== 'today' ? sp.under : ''} icon="plus" press="Add an expense" act={() => openAdd()} /> : <PicTile to="money" name="Spent" art="spent" figure="Add an account" empty under="" icon="plus" press="Add an account" act={() => go('money')} />}
+    <PicTile to="body/workout" name="Workout" art="workout" figure={of ? `${n} of ${of}` : n ? String(n) : 'Not logged'} empty={!of && !n} under={r ? `${r.name} is running` : 'this week'} icon="play" press={r ? 'Go on with the workout' : 'Start a workout'} act={() => go(r ? 'body/workout/now' : 'body/workout')} />
   </section>;
 }
 

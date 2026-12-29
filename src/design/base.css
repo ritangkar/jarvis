@@ -604,4 +604,10 @@ main{padding-bottom:calc(136px + env(safe-area-inset-bottom))}
 /* Larger text, or a very narrow phone: one tile in a row, and the bars under the figure. */
 .home{container-type:inline-size}@container (max-width:19.5rem){.htile .tileart{opacity:.55;scale:.86;transform-origin:100% 100%}}@container (max-width:17.5rem){.tiles4,.habitgrid,.dayfigs{grid-template-columns:minmax(0,1fr)}.weekrow{grid-template-columns:minmax(0,1fr) auto;padding:6px 0}.weekrow .bars7{grid-column:1/-1}.htile .un{max-width:none;min-height:0}}
 @media(prefers-reduced-motion:reduce){.lvl,.habitcard .pic{transition:none}}
-
+/* ---------- picture tiles on other pages, small drawings in rows and buttons (5.2) ---------- */
+.thing{width:40px;height:40px;border-radius:12px;background:var(--thing);display:grid;place-items:center;flex:none}.thing img{width:30px;height:30px;display:block}[data-theme=dark] .thing img{filter:brightness(.9)}
+.quick button .thing{width:44px;height:44px;border-radius:14px}.quick button .thing img{width:34px;height:34px}@media(max-width:385px){.quick button{align-items:center;min-height:56px;grid-template-columns:40px auto;padding-inline:8px}.quick button .thing{width:40px;height:40px}}
+.navrow{padding-block:6px}
+.tilebox{container-type:inline-size}.tileart.thingart{width:84px;right:-6px;bottom:-4px}.doors{grid-template-columns:repeat(auto-fill,minmax(min(100%,8.75rem),1fr))}.htile.door{min-height:112px}.htile.door .un{max-width:calc(100% - 44px);overflow-wrap:normal;min-height:0;margin-top:10px}.htile.door .thingart{width:64px;right:4px;bottom:2px}.htile.door:has(.tilebtn) .thingart{width:52px}@container (max-width:19.5rem){.htile .tileart.thingart{opacity:1;scale:none;width:56px;right:0;bottom:0}.htile.door .thingart{width:52px;right:4px;bottom:2px}}
+.meal header{grid-template-columns:44px minmax(0,1fr) auto 44px;gap:4px 10px}.meal .plate{width:44px;height:44px}
+p+.nextfoot{margin-top:10px}.nextfoot>p+.btn{margin-top:4px}

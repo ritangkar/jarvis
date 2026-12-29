@@ -19,3 +19,17 @@ export function pictureOf(path: string): { name: string; tall: boolean } | null 
   return null;
 }
 export const PICTURES: string[] = [...new Set(Object.values(PICTURE))];
+/** The small drawing that stands for a section, in tiles and rows. */
+const THING: Record<string, string> = {
+  calendar: 'calendar', habits: 'pot', lists: 'basket', 'money/list': 'expense', 'money/bills': 'bill', 'money/goals': 'piggy', 'money/accounts': 'cards', 'money/forecast': 'scope', 'money/worth': 'chest',
+  'body/food': 'meal', 'body/workout': 'workout', 'body/checkin': 'mood', 'body/medical/medicines': 'pills', 'body/medical/visits': 'bag', 'body/medical/results': 'tubes',
+  'mind/goals': 'target', 'mind/notes': 'note', 'mind/journal': 'books', 'mind/reviews': 'scope', 'views/board': 'palette', work: 'laptop', 'work/projects': 'folder', 'work/targets': 'trophy', 'work/skills': 'plant', 'work/feedback': 'seat',
+  life: 'house', household: 'chair', travel: 'case', learn: 'cap', 'life/people': 'phone', 'profile/dates': 'gift', 'profile/documents': 'cabinet', 'life/timeline': 'sandglass', insights: 'bulb', 'insights/rules': 'gears',
+  settings: 'dials', backup: 'safe', bin: 'bin', 'insights/changes': 'type', 'insights/quality': 'lens', 'insights/status': 'gauge', capabilities: 'map', handoff: 'parcel',
+};
+export const thingOf = (path: string): string | undefined => THING[path];
+/** The buttons behind +. */
+export const ACT_THING: Record<string, string> = { Water: 'water', Expense: 'expense', Meal: 'meal', Task: 'task', Income: 'income', Bill: 'bill', 'Savings goal': 'piggy', Appointment: 'calendar', Mood: 'mood', Workout: 'workout', Symptom: 'thermo', Note: 'note', Journal: 'books', 'Brain dump': 'pencil', Goal: 'target', Project: 'folder', Achievement: 'trophy', 'Work note': 'books', Document: 'cabinet', Trip: 'case', Thing: 'radio', Person: 'phone' };
+/** A routine gets the drawing its name asks for. */
+export const workoutThing = (name: string): string => (/\brest\b/i.test(name) ? 'bed' : /yoga|recover|stretch|mobil|core/i.test(name) ? 'mat' : /run|walk|cardio|step|cycl/i.test(name) ? 'shoes' : /lower|leg|full|kettle/i.test(name) ? 'kettle' : 'workout');
+export const THINGS_USED: string[] = [...new Set([...Object.values(THING), ...Object.values(ACT_THING), 'mat', 'shoes', 'kettle', 'bed'])];

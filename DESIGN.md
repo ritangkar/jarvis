@@ -104,7 +104,8 @@ Home answers "what now, and how has it been" and logs the everyday things withou
 On home, for habits, for meals, and one banner under the heading of every page (asked for by the owner, version 5.1.0). Rows, forms and sheets stay plain.
 
 - **Banners:** 132 px on the first page of an area, 104 px on the pages below it. What stands on the shelf belongs to that page. `src/app/pictures.ts` says which page has which; a record has the one of its list. `node tools/banners.mjs` draws them, and each goes on to both sides, so a wide screen shows more of the room and never a cut picture.
-- **None** on a running workout, on Erase, over search results and in print. A trip with its own cover shows that instead.
+- **Picture tiles** (`PicTile`, `Doors`): the tiles of home also stand on Body (the day), Money (its sections) and Life (its places). A press opens, the button logs. **Small drawings** (`Thing`, 40 px on `--thing`) stand on the buttons behind +, on More, and beside routines; plates stand beside the meals of a day. The words are always there too. Settings, forms and rows of records keep line icons.
+- **No banner** on a running workout, on Erase, over search results and in print. A trip with its own cover shows that instead.
 
 - Flat shapes, no outlines, no people or faces, no text, three or four main shapes, the colours of the supplied files, one plain surface at the bottom. Never photos, characters or artwork of other apps.
 - They are files under `public/art/`, never part of the scripts, with fixed sizes so nothing jumps. The river is made by `node tools/art.mjs`, the banners by `node tools/banners.mjs`.

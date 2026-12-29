@@ -1,10 +1,11 @@
 // Add or find: one sheet for everything. Type an expense, a task or a page. Rules only; what is typed never enters an address.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Button, IconButton, Loading, Sheet, Tile } from '../../design/ui';
+import { Button, IconButton, Loading, Sheet, Tile , Thing } from '../../design/ui';
 import { Icon, type IconName } from '../../design/icon';
 import type { RecType } from '../../data/schema.gen';
 import { finding, quick } from '../../app/shell';
 import { pageAdd } from '../../app/add';
+import { ACT_THING } from '../../app/pictures';
 import { ALL_PAGES, KEYS, placeOf, TOOLS } from '../../app/map';
 import { store, today } from '../../app/boot';
 import { go, route } from '../../app/router';
@@ -45,7 +46,7 @@ const FIRST: Record<string, string[]> = { today: ['Appointment', 'Mood', 'Workou
 const NEW_TYPES: RecType[] = ['note', 'document', 'trip', 'item', 'card', 'book', 'path', 'contact', 'importantDate', 'moment', 'symptom', 'appointment', 'project', 'goal', 'visit', 'settings', 'skill', 'achievement', 'careerEntry', 'day', 'habit', 'bill', 'savingsGoal', ...MONEY_TYPES];
 function Acts({ close }: { close: (then?: () => void) => void }) {
   const at = placeOf(route.value.path)?.module.id ?? 'today', first = FIRST[at]!, press = ([, , open]: Act): void => void Promise.all([open(), store.load([...new Set(NEW_TYPES)])]).then(([run]) => close(run));
-  const own = first.map(n => NEW.find(a => a[0] === n)!), day = quick.value.filter(a => a.shown !== false), mine = own.map(a => <button type="button" key={a[0]} onClick={() => press(a)}><Tile icon={a[1]} />{a[0]}</button>), daily = day.map(a => <button type="button" key={a.key} onClick={() => close(a.run)}><Tile icon={a.icon} />{a.label}</button>);
+  const own = first.map(n => NEW.find(a => a[0] === n)!), day = quick.value.filter(a => a.shown !== false), mine = own.map(a => <button type="button" key={a[0]} onClick={() => press(a)}><Thing name={ACT_THING[a[0]]!} />{a[0]}</button>), daily = day.map(a => <button type="button" key={a.key} onClick={() => close(a.run)}><Thing name={ACT_THING[a.label]!} />{a.label}</button>);
   return <>{pageAdd.value.length > 0 && <div class="here" role="group" aria-label="On this page">{pageAdd.value.map(a => <Button key={a.label} wide icon={a.icon ?? 'plus'} onClick={() => close(a.run)}>{a.label}</Button>)}</div>}<div class="quick" role="group" aria-label="Quick log">{at === 'today' || at === 'money' || at === 'body' || at === 'insights' ? <>{daily}{mine}</> : <>{mine}{daily}</>}</div><details class="more"><summary class="link">Add something else<Icon name="chevron-down" small /></summary><div class="chips">{NEW.filter(a => !first.includes(a[0])).map(a => <button type="button" key={a[0]} class="chip" onClick={() => press(a)}><Icon name={a[1]} small />{a[0]}</button>)}</div></details></>;
 }
 function Command() {
