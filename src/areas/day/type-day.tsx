@@ -7,7 +7,7 @@ import type { Op } from '../../data/store';
 import { nowMs, store, today } from '../../app/boot';
 import { href } from '../../app/router';
 import { addDays, localTime, minutes } from '../../rules/dates';
-import { clockFull, dateMid, dateShort, plural } from '../../rules/format';
+import { clockFull, dateShort, plural } from '../../rules/format';
 import { carry, readDay, swapHalf, thingOf, type Choice, type DayKind, type Known, type Row, type Thing } from '../../rules/day';
 import { backlog, itemsOn, leftovers, taskItem, type PlanItem } from '../../rules/plan';
 import { dueToday } from '../../rules/streaks';
@@ -73,7 +73,7 @@ export function TypeDay({ day }: { day: string }) {
         {plan?.done && <span class="chip still">Done already</span>}
         {plan && !plan.done && <><button type="button" class="chip" aria-expanded={is('day')} onClick={() => flip('day')}><span class="vh">Day: </span>{sayDay(plan.date, day)}</button>
           {plan.guess && plan.time ? <button type="button" class="chip guess" onClick={() => set(r.id, { time: swapHalf(plan.time!) })}>{clockFull(plan.time)}?<span class="vh"> A guess, press for {clockFull(swapHalf(plan.time))}</span></button> : <button type="button" class={`chip ${plan.time ? '' : 'none'}`} aria-expanded={is('time')} onClick={() => flip('time')}>{plan.time ? <><span class="vh">Time: </span>{clockFull(plan.time)}</> : 'Add time'}</button>}</>}</div>
-      {plan && is('day') && <div class="typed-edit"><div class="chips">{[day, addDays(day, 1)].map(d => <button type="button" key={d} class="chip" aria-pressed={plan.date === d} onClick={() => { set(r.id, { date: d }); setEdit(null); }}>{sayDay(d, day)}<span class="vh">, {dateMid(d)}</span></button>)}</div><DateField label="Another day" today={day} value={plan.date} onValue={d => { if (d) set(r.id, { date: d }); }} /></div>}
+      {plan && is('day') && <div class="typed-edit"><DateField label="Day" today={day} value={plan.date} onValue={d => { if (d) set(r.id, { date: d }); if (d === day || d === addDays(day, 1)) setEdit(null); }} /></div>}
       {plan && is('time') && <div class="typed-edit"><TimeField label="Time" value={plan.time ?? ''} onValue={v => set(r.id, { time: v || null })} /></div>}</li>; })}</ul>}
     {err && <Err>{err}</Err>}
     {list.length > 0 && <button type="button" class="btn typed-add" disabled={busy} onClick={() => void add()}>Add {plural(list.length, 'thing')}</button>}

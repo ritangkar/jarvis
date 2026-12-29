@@ -30,5 +30,5 @@ export function TodayPlan({ day }: { day: string }) {
 }
 /** Seven days from today, a dot for each thing that is still open. */
 export function NextDays({ day }: { day: string }) {
-  const p = planData(); return <nav class="hcard days7" aria-label="Next 7 days">{Array.from({ length: 7 }, (_, n) => { const d = addDays(day, n), open = itemsOn(d, p).filter(i => !i.done).length; return <a key={d} href={href(`day/${d}`)} aria-label={`${dateTitle(d)}, ${open ? `${open} planned` : 'nothing planned'}`} aria-current={n ? undefined : 'date'}><span>{n ? dayShort(d) : 'Today'}</span><b>{+d.slice(8)}</b><span class="dots">{Array.from({ length: Math.min(4, open) }, (_, k) => <i key={k} />)}{open > 4 && <em>+</em>}</span></a>; })}</nav>;
+  const p = planData(); return <nav class="hcard days7" aria-label="Next 7 days">{Array.from({ length: 7 }, (_, n) => { const d = addDays(day, n), open = itemsOn(d, p).filter(i => !i.done).length; return <a key={d} href={href(`day/${d}`)} aria-current={n ? undefined : 'date'}><span aria-hidden="true">{n ? dayShort(d) : 'Today'}</span><b aria-hidden="true">{+d.slice(8)}</b><span class="vh">{dateTitle(d)}, {open ? `${open} planned` : 'nothing planned'}</span><span class="dots" aria-hidden="true">{Array.from({ length: Math.min(4, open) }, (_, k) => <i key={k} />)}{open > 4 && <em>+</em>}</span></a>; })}</nav>;
 }
