@@ -1,13 +1,15 @@
 // What can be done on the screens of 3.0. Each test names the section of the request it proves.
-import type { Page } from '@playwright/test';
-import { expect, settled, test, addHere } from './help';
+import type { Locator, Page } from '@playwright/test';
+import { expect, settled, test } from './help';
 import { seed, type Seed } from './seed';
 import { base, D, life, rs, T } from './v3-data';
 type W = Parameters<Parameters<typeof test>[2]>[0]['world'];
 const h1 = (p: Page) => p.getByRole('heading', { level: 1 }), box = (p: Page) => p.getByRole('dialog'), all = (w: W, t: string) => [...w.cloud.set('main').values()].filter(r => r.type === t && r.deletedAt === null), data = (w: W, id: string) => w.cloud.set('main').get(id)?.data as Record<string, any>;
 const open = async (w: W, hash: string, rows: Seed[] = life, o = {}): Promise<Page> => { seed(w, rows); const p = await w.device(o); await p.goto(hash); await expect(h1(p)).not.toHaveText('Loading'); return p; };
+/** Behind Add, unless the page has the button itself and was only slow to show it: then the sheet closes and that button is pressed. */
+const fromSheet = async (p: Page, name: string, onPage: Locator): Promise<void> => { await p.getByRole('button', { name: 'Add or find' }).first().click(); const d = p.getByRole('dialog'), b = d.getByRole('button', { name, exact: true }); if (await b.waitFor({ timeout: 3000 }).then(() => true, () => false)) { await b.click(); return; } await p.keyboard.press('Escape'); await expect(d).toHaveCount(0); await onPage.click(); };
 /** Hidden words after a label stand apart from it, so "Done: Asha" is read as "Done : Asha". */
-const named = (n: string | RegExp): string | RegExp => (typeof n === 'string' && /: | on |^Move |^Lessons |^Task for|^Add a /.test(n) ? new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s*').replace(/:/g, '\\s*:')) : n), press = async (p: Page, name: string | RegExp): Promise<void> => { const b = p.getByRole('button', { name: named(name) }).first(); if (typeof name === 'string' && /^Add (a|an|something|to) /.test(name) && !await b.waitFor({ timeout: 700 }).then(() => true, () => false)) await addHere(p, name); else await b.click(); };
+const named = (n: string | RegExp): string | RegExp => (typeof n === 'string' && /: | on |^Move |^Lessons |^Task for|^Add a /.test(n) ? new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s*').replace(/:/g, '\\s*:')) : n), press = async (p: Page, name: string | RegExp): Promise<void> => { const b = p.getByRole('button', { name: named(name) }).first(); if (typeof name === 'string' && /^Add (a|an|something|to) /.test(name) && !await b.waitFor({ timeout: 700 }).then(() => true, () => false)) await fromSheet(p, name, b); else await b.click(); };
 const saved = async (p: Page): Promise<void> => { await expect(box(p)).toHaveCount(0); await settled(p); };
 
 test('V3-4.1 insights: each shows its sum, days, reason and entries; seen and dismissed stay so', async ({ world }) => {
