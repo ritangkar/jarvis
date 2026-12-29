@@ -95,6 +95,10 @@ Sections 5 to 7 and 9 of the request: four scenes, the month and the categories 
 
 Section 8 of the request: breathing and the tree, on their own page and on home. The security rules and record types did not change. New preference: `settings.prefs.tree`, with its own rule for two devices.
 
+## Version 5.4.3 (built, not released)
+
+Nine corrections to the reader, from the second copy of the request (3.1), and a fix for hiding several parts of home quickly. Nothing else in that copy was new. The security rules and record types did not change.
+
 ## Next action
 
 The owner tries 5.4.2 on the phone and the laptop: the mic, the moon by finger, and home in the evening. What works is written in `docs/owner-checks.json`; what does not is fixed first.

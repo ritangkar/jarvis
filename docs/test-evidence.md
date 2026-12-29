@@ -242,3 +242,11 @@ Earlier tests changed for 5.4.1, only where the request changes the behaviour; n
 | Keeping a real screen awake, a real phone, the owner's own records | Not tested |
 
 One earlier test changed: in `home` the page Calm has the scene instead of a banner.
+
+## Version 5.4.3, 29 December 2026 (cloud container and GitHub)
+
+| Test | Result |
+|---|---|
+| 9 new unit tests in `day-reader.test.ts`: every row of the request's table, with their edges. All earlier tests of the reader pass unchanged | Tested successfully |
+| 2 new browser tests in `look54.spec.ts`: everyday sentences in the mic panel, with the bill and the payments unchanged; parts of home switched off quickly | Tested with limitations: a stand-in for Google, invented records |
+| Real speech on a real phone | Not tested |

@@ -136,3 +136,13 @@ If a phone sends a tap, loses the answer, and the same tap is undone on another 
 - A habit that was used for a watering, undone and ticked again gives nothing new.
 - What is left over when a tree is full waits for the next one.
 - The first day is saved quietly when the tree is first shown, only after the settings of this account are on the device.
+
+## Corrections to the reader (version 5.4.3)
+
+- The nine sentences of the request (3.1) are tests in `day-reader.test.ts`. The reader still works with rules on the device only.
+- Night uses the part "evening", because a task has only morning, afternoon and evening.
+- "In the morning" said when the morning is over means tomorrow. "At 9 in the evening" leaves nothing to guess.
+- A part counts only as a time: after a day, or in "in the evening", "this evening", "at night". "Morning walk" stays a name.
+- "Paid ..." ticks only a task that is about paying, never one that shares a word ("paid Sam" does not tick "Call Sam"). With an amount it stays a note. No payment is recorded and no bill is marked.
+- A joining word at an end goes, except the "on" of "turn the lights on".
+- Hiding several parts of home quickly could lose one of them. Each change now starts from what is saved, not from what was on the screen.
