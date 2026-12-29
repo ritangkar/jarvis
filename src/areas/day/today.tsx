@@ -25,7 +25,7 @@ import { wide } from '../shared/wide';
 import { HabitCards } from '../habits/cards';
 import { habitCount, habits } from '../habits/service';
 import { openDayCard } from './evening';
-import { openEditor } from './editor';
+import { openEditor, openMove } from './editor';
 import { FOCUS_TYPES } from './focus';
 import { openPlanning, worthPlanning } from './planning';
 import { planData, toggle, topKeys, waterOn } from './service';
@@ -124,7 +124,7 @@ function Next({ day }: { day: string }) {
   const now = clockNow(), kept = useRef<PlanItem[]>([]), open = openItems(day, now).slice(0, 3), all = itemsOn(day, planData()), fresh = (i: PlanItem): PlanItem | null => { const t = store.find('task', i.id); return all.find(x => same(x, i)) ?? (t && t.deletedAt === null && i.kind === 'task' ? taskItem(t) : null); };
   const done = kept.current.map(fresh).filter((i): i is PlanItem => Boolean(i?.done)), rows = [...kept.current.flatMap(i => done.find(d => same(d, i)) ?? open.find(o => same(o, i)) ?? []), ...open.filter(o => !kept.current.some(i => same(i, o)))]; kept.current = rows;
   const tasks = all.filter(i => i.kind !== 'appointment');
-  return <Box title="Next" aside={tasks.length > 0 && `${tasks.filter(i => i.done).length} of ${tasks.length} done`}>{rows.length ? <div class="nextrows">{rows.map(i => (i.kind === 'appointment' ? <button type="button" class="nextappt" key={i.id} onClick={() => openEditor(i)}><Icon name="calendar" /><span>{i.title}<small>{whenSaid(i, now)}</small></span></button> : <TickRow key={i.id + (i.occ ?? '')} done={i.done} title={i.title} detail={whenSaid(i, now)} onToggle={() => void toggle(i)} />))}</div> : <p class="muted">{all.length ? 'Nothing left for today.' : 'Nothing planned.'}</p>}
+  return <Box title="Next" aside={tasks.length > 0 && `${tasks.filter(i => i.done).length} of ${tasks.length} done`}>{rows.length ? <div class="nextrows">{rows.map(i => (i.kind === 'appointment' ? <button type="button" class="nextappt" key={i.id} onClick={() => openEditor(i)}><Icon name="calendar" /><span>{i.title}<small>{whenSaid(i, now)}</small></span></button> : <TickRow key={i.id + (i.occ ?? '')} done={i.done} title={i.title} detail={whenSaid(i, now)} onToggle={() => void toggle(i)} right={<IconButton label={`Move or open ${i.title}`} icon="ellipsis" onClick={() => openMove(i, day)} />} />))}</div> : <p class="muted">{all.length ? 'Nothing left for today.' : 'Nothing planned.'}</p>}
     <div class="nextfoot">{!rows.length && <Button small icon="plus" onClick={() => openEditor(null, { date: day })}>Add a task</Button>}<a class="link" href={href('plan')}>Whole plan<Icon name="chevron-right" small /></a></div></Box>;
 }
 

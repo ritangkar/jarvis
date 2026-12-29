@@ -6,7 +6,7 @@ import { seed } from './seed';
 import { life, T } from './v3-data';
 type S = [string, string, object, string?];
 const rows: S[] = [...(life as S[]).filter(r => r[1] !== `day_${T}` && r[1] !== 'settings'), ['settings', 'settings', { workNoticeSeen: true, setupDone: true }], ['day', `day_${T}`, { planned: true, opened: true }, T], ['habit', 'habit_w', { name: 'Walk', area: 'health', cadence: 'daily', target: 1, start: '2027-01-01' }]];
-const open = async (world: Parameters<Parameters<typeof test>[2]>[0]['world'], at = '#/', kind: 'phone' | 'laptop' = 'phone'): Promise<Page> => { seed(world, rows as never); const p = await world.device({ kind }); await p.goto(at); await expect(p.getByRole('heading', { level: 1 })).toBeVisible(); return p; };
+const open = async (world: Parameters<Parameters<typeof test>[2]>[0]['world'], at = '#/', kind: 'phone' | 'laptop' = 'phone', now?: string): Promise<Page> => { seed(world, rows as never); const p = await world.device({ kind, ...(now ? { now } : {}) }); await p.goto(at); await expect(p.getByRole('heading', { level: 1 })).toBeVisible(); return p; };
 const part = (p: Page, name: string) => p.getByRole('region', { name });
 
 test('V4-6 every page of the map opens, and shows where it is', async ({ world }) => {
@@ -20,25 +20,25 @@ test('V4-6 on a phone: the dock, All areas and the sections reach everything', a
   const p = await open(world, '#/more'), all = p.locator('main'); for (const m of MODULES.slice(3)) await expect(all.getByRole('region', { name: m.name, exact: true })).toBeVisible(); await expect(all.getByRole('region', { name: 'Jarvis', exact: true })).toBeVisible(); await p.goto('#/body'); await p.getByRole('navigation', { name: 'In Body' }).getByRole('link', { name: /^Medicines/ }).click(); await expect(p).toHaveURL(/medical\/medicines$/); await expect(p.getByRole('navigation', { name: 'Main' }).locator('a[aria-current]')).toHaveText('Body'); await noSideScroll(p);
 });
 test('V4-7 Today: a task is in one place, a ticked suggestion stays put, and keeping one is a choice', async ({ world }) => {
-  const p = await open(world), f = part(p, 'Focus'), day = () => (world.cloud.set('main').get(`day_${T}`)?.data ?? {}) as { top?: Record<string, boolean> };
+  const p = await open(world, '#/plan'), f = part(p, 'Focus'), day = () => (world.cloud.set('main').get(`day_${T}`)?.data ?? {}) as { top?: Record<string, boolean> };
   await expect(f.getByRole('checkbox')).toHaveCount(3); await expect(f.getByText(/suggested/)).toHaveCount(3); expect(day().top).toBeUndefined();
   const names = await f.getByRole('checkbox').evaluateAll(l => l.map(e => e.querySelector('.t > span')!.textContent)); for (const n of names) await expect(p.getByRole('checkbox', { name: n! })).toHaveCount(1);
   await f.getByRole('checkbox').nth(1).click(); await expect(f.getByRole('checkbox').nth(1)).toBeChecked(); expect(await f.getByRole('checkbox').evaluateAll(l => l.map(e => e.querySelector('.t > span')!.textContent))).toEqual(names);
   await f.getByRole('button', { name: `Keep ${names[0]} for today` }).click(); await expect.poll(() => Object.keys(day().top ?? {}).length).toBe(1);
 });
-test('V4-7 Today: mood, energy, habit and water with one press each', async ({ world }) => {
-  const p = await open(world), c = part(p, 'Check-in'), day = () => (world.cloud.set('main').get(`day_${T}`)?.data ?? {}) as Record<string, unknown>;
-  await c.getByRole('radiogroup', { name: 'Mood' }).getByRole('radio', { name: '4, Good', exact: true }).click(); await c.getByRole('radiogroup', { name: 'Energy' }).getByRole('radio', { name: '2, Low', exact: true }).click(); await c.getByRole('checkbox', { name: 'Walk' }).click(); await c.getByRole('button', { name: /Add 250 ml/ }).click();
+test('V4-7 5.0 Today: mood, energy, habit and water with one press each', async ({ world }) => {
+  const p = await open(world, '#/', 'phone', `${T}T19:00:00+05:30`), c = p.locator('main'), day = () => (world.cloud.set('main').get(`day_${T}`)?.data ?? {}) as Record<string, unknown>;
+  await c.getByRole('radiogroup', { name: 'Mood' }).getByRole('radio', { name: '4, Good', exact: true }).click(); await c.getByRole('radiogroup', { name: 'Energy' }).getByRole('radio', { name: '2, Low', exact: true }).click(); await c.getByRole('button', { name: /^Walk/ }).click(); await p.getByRole('button', { name: 'Add or find' }).click(); await p.getByRole('group', { name: 'Quick log' }).getByRole('button', { name: 'Water' }).click();
   await expect.poll(() => [day().mood, day().energy, Object.keys((day().water ?? {}) as object).length, Object.keys((day().habits ?? {}) as object)]).toEqual([4, 2, 1, ['habit_w']]); await c.getByRole('radiogroup', { name: 'Mood' }).getByRole('radio', { name: '4, Good', exact: true }).click(); await expect.poll(() => day().mood).toBeUndefined();
 });
-test('V4-7 Today: two things need a look, the rest is one press away; the bell shows them all', async ({ world }) => {
-  const p = await open(world), a = part(p, 'Needs attention'), rows = a.locator('.promptrow,.rec'), few = await rows.first().waitFor().then(() => rows.count()); expect(few).toBeLessThanOrEqual(6); const more = a.getByRole('button', { name: /^Show \d+ more/ }); if (await more.count()) await more.click(); const n = await rows.count(); expect(n).toBeGreaterThanOrEqual(few);
-  // The card, the bell and the sheet behind it say the same number.
-  await expect(a.locator('.aside')).toHaveText(String(n)); await p.getByRole('button', { name: new RegExp(`^${n} items? needs? attention`) }).click(); await expect(p.getByRole('dialog').locator('.promptrow,.rec')).toHaveCount(n); await axeClean(p, 'attention');
+test('V4-7 Today: two things need a look, the rest is one press away; the sheet shows them all', async ({ world }) => {
+  const p = await open(world), a = part(p, 'Needs attention'), said = await expect(a).toContainText('9 more things').then(() => a.locator('.hline').last().textContent()), bills = +((await a.locator('.hline').first().textContent())!.match(/^(\d+) bills? due/)?.[1] ?? 1); expect(await a.locator('.hcard').count()).toBeLessThanOrEqual(3); const more = +said!.match(/^(\d+) more things? needs? attention/)![1]!, own = await a.locator('.promptrow').count(), rows = await a.locator('.rec').count();
+  // What the lines count is what the sheet shows.
+  await a.locator('.hline').last().click(); await expect(p.getByRole('dialog').locator('.promptrow,.rec')).toHaveCount(bills + more + own + rows); await axeClean(p, 'attention');
 });
 test('V4-7 Today: a press on the strip opens the plan; parts can be hidden and moved', async ({ world }) => {
-  const p = await open(world), s = p.locator('.strip-in'); await expect(s).toHaveAccessibleName(/planned/); await s.focus(); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('Enter'); await expect(p.getByRole('dialog')).toBeVisible(); await p.getByRole('dialog').getByRole('button', { name: 'Close' }).click(); await expect(p.getByRole('dialog')).toHaveCount(0); await noSideScroll(p);
-  await p.goto('#/settings/today'); await p.getByRole('button', { name: 'Move At a glance' }).click(); await p.getByRole('button', { name: 'Move up' }).click(); await p.getByRole('button', { name: 'Move At a glance' }).click(); await p.getByRole('button', { name: 'Move up' }).click(); await p.getByRole('button', { name: 'Move At a glance' }).click(); await p.getByRole('button', { name: 'Move up' }).click(); await p.getByRole('switch', { name: 'Further ahead' }).click(); await p.goto('#/'); await expect(part(p, 'Further ahead')).toHaveCount(0); const y = async (n: string): Promise<number> => (await part(p, n).boundingBox())!.y; await expect(part(p, 'Plan')).toBeVisible(); expect(await y('At a glance')).toBeLessThan(await y('Plan'));
+  const p = await open(world, `#/day/${T}`), s = p.locator('.strip-in'); await expect(s).toHaveAccessibleName(/planned/); await s.focus(); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('Enter'); await expect(p.getByRole('dialog')).toBeVisible(); await p.getByRole('dialog').getByRole('button', { name: 'Close' }).click(); await expect(p.getByRole('dialog')).toHaveCount(0); await noSideScroll(p);
+  await p.goto('#/settings/today'); for (let n = 0; n < 6; n++) { await p.getByRole('button', { name: 'Move Last 7 days' }).click(); await p.getByRole('button', { name: 'Move up' }).click(); } await p.getByRole('switch', { name: 'Eaten today' }).click(); await p.goto('#/'); await expect(part(p, 'Eaten today')).toHaveCount(0); const y = async (n: string): Promise<number> => (await part(p, n).boundingBox())!.y; await expect(part(p, 'Next')).toBeVisible(); expect(await y('Last 7 days')).toBeLessThan(await y('Next'));
 });
 test('V4-10 the + offers what fits the area, and the everyday four everywhere', async ({ world }) => {
   const p = await open(world), d = p.getByRole('dialog'), plus = p.getByRole('button', { name: 'Add or find' });
@@ -50,5 +50,5 @@ test('V4-11 what is expected is not drawn like what was logged', async ({ world 
 });
 test('S5 the parts of Today are moved by dragging the handle, and the order is the one Today uses', async ({ world }) => {
   const p = await open(world, '#/settings/today'), at = async (n: string) => (await p.getByRole('button', { name: `Move ${n}` }).boundingBox())!, order = () => ((world.cloud.set('main').get('settings')?.data as { prefs?: { order?: string[] } }).prefs ?? {}).order; expect(order()).toBeUndefined();
-  const a = await at('Further ahead'), b = await at('Needs attention'); await p.mouse.move(a.x + 20, a.y + 20); await p.mouse.down(); await p.mouse.move(a.x + 20, a.y - 20, { steps: 4 }); await p.mouse.move(b.x + 20, b.y + 4, { steps: 8 }); await p.mouse.up(); await expect.poll(order).toEqual(['beyond', 'attention', 'plan', 'checkin', 'glance']);
+  await p.getByRole('button', { name: 'Move Habits' }).scrollIntoViewIfNeeded(); const a = await at('Habits'), b = await at('Next'); await p.mouse.move(a.x + 20, a.y + 20); await p.mouse.down(); await p.mouse.move(a.x + 20, a.y - 20, { steps: 4 }); await p.mouse.move(b.x + 20, b.y + 4, { steps: 8 }); await p.mouse.up(); await expect.poll(order).toEqual(['habits', 'next', 'attention', 'eaten', 'feel', 'tomorrow', 'week', 'changed']);
 });
