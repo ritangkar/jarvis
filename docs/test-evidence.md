@@ -203,3 +203,18 @@ Earlier tests changed for 5.3, only where the request changes the behaviour; non
 - `body` T-FR-BOD-07: every exercise is on one page, numbers are pressed to be typed, last time is in the menu.
 - Unit: `home.test.ts`, the sentence is the same at every hour and in whole rupees. `mind.test.ts`, two patterns of the reader may contain "should" and "must".
 
+## Version 5.4.0, 29 December 2026 (cloud container and GitHub)
+
+| Test | Result |
+|---|---|
+| New unit tests in `look.test.ts` and `contrast.test.ts`: the look at 03:59, 04:00, 17:59 and 18:00 with each choice; places for 0, 1, 6, 10 and 14 habits; free gaps, overlaps, an empty day, the evening; the new colours in both looks and the words over the picture | Tested successfully |
+| 15 new browser tests in `look54.spec.ts`: home by day and in the evening, a late bill, no habits, offline; the mic with a stand-in, not allowed, not supported, the first time, five ways of closing; an expense in words; a habit on two devices; the look at 18:00 | Tested with limitations: a stand-in for Google and for the speech service, invented records |
+| A real phone, a real microphone, the owner's own records | Not tested |
+
+Earlier tests changed for 5.4, only where the request changes the behaviour; none was removed:
+
+- All tests: a test that names a theme is an owner who chose "Same as the device", because the colours follow the day now. On the phone's home the + is the mic, so the tests open Add or find with its keys there.
+- `day53`: the box is tested on a laptop, where it stays. "Today's plan" is "Next" and "Today's schedule"; the six rows and the line of now are gone with it. The tile of the workout is a card.
+- `home`: the four tiles are Water, Sleep, Food, Spent; the habits have new cards and flowers; the picture has two times instead of four and no boat; late bills stand in "Needs attention now"; the switch is called Habit picture.
+- `day`, `body`, `v2`, `v3`, `v4`, `refresh`, `money`, `speed`: the same names and places, nothing else.
+- Unit: `muscles.test.ts`, the three tests of the replaced plan became those of the schedule; `home.test.ts`, the parts of home and what an older order becomes.

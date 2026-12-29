@@ -102,3 +102,16 @@ If a phone sends a tap, loses the answer, and the same tap is undone on another 
 - Only an own exercise can be without muscles, so only those are counted in "no muscles chosen".
 - The rest is kept as its end time in the draft of the running workout. When it ended more than 3 seconds before the page was seen again there is no vibration.
 - In the week list a day opens the present day view, with "Back to the week". `?v=hours` is the former week with its hours.
+
+## Home, mic and evening colours (version 5.4.0)
+
+- The sentence at the top follows the same rules as before (money first, then tasks). The pictures of the request show "Three habits to go"; that number stands in the bar just below.
+- The order of the fixed parts of home can't be changed, they can be hidden. The saved order keeps the parts below them. Someone who had hidden the plan has Priorities and Today's schedule hidden.
+- Medicines stand by themselves below, because the habits above have a fixed place now.
+- "Bills and attention" is split: what can't wait stands above the habits as "Needs attention now", the rest below.
+- The places in the picture go by the order in which habits were made, archived ones included. So a habit never changes its flower.
+- In the evening the schedule leaves out appointments that are over and tasks that are done. A timed task that is still open stays.
+- The switch Day and Evening changes the colours of the page too, as in the pictures, until home is left.
+- With a look that was chosen as Light, home still shows lamps in the evening: the picture follows the clock, the colours follow the choice.
+- On the phone's home the + is gone, as asked. Everything behind it is reached through Search, More, or the + of the next page.
+- A cloud service that refuses the microphone shows one line. If speaking does not work at all, the button is left out on this device.

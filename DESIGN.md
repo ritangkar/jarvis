@@ -9,35 +9,42 @@ The values live in `src/design/tokens.css`, the components in `src/design/ui.tsx
 
 Defined once, by role. No component names a colour of its own. The exceptions are print (black on white) and the app icon and preview picture, which are files.
 
-| Role | Variable | Light | Dark |
+| Role | Variable | Light | Evening |
 |---|---|---|---|
-| page | `--bg` | #F2F0EA | #171A1B |
-| card | `--card` | #FFFEFC | #252A2B |
-| stone: neutral buttons, the open tab | `--fill` | #E3E0D8 | #393E3E |
-| track of a segment or bar | `--track` | #E3E0D8 | #1E2223 |
-| field fill | `--sunk` | #F3F2EE | #1E2223 |
-| lifted part of a segment | `--thumb` | #FFFEFC | #393E3E |
-| accent, with its text | `--btn` `--btn-ink` | #A34E39, #FFFFFF | #D17A61, #171A1B |
-| accent pressed | `--btn-press` | #8C3A25 | #E08D75 |
-| text | `--ink` | #252827 | #F2F0EA |
-| second text | `--sec` `--muted` | #5F615C | #B2B3AD |
-| placeholder | `--ph` | #686A65 | #B2B3AD |
-| line, decoration only | `--line` | #D3D0C8 | #393E3E |
-| edge of a field or tick box | `--control` | #7A766D | #858C89 |
-| data | `--accent` | #2B414C | #8FA9B5 |
-| chosen, ticked, today, now | `--pick` `--now` | #252827 | #F2F0EA |
-| danger | `--over` | #8A1D34 | #F08A95 |
-| success | `--ok` | #3F6B4F | #8FBF9F |
-| warning | `--warn` | #80570F | #DDB465 |
+| page | `--bg` | #F2F0EA | #141A2E |
+| card | `--card` | #FFFEFC | #232B47 |
+| stone: neutral buttons, the open tab | `--fill` | #E3E0D8 | #39425F |
+| track of a segment or bar | `--track` | #E3E0D8 | #39425F |
+| field fill | `--sunk` | #F3F2EE | #1B2239 |
+| lifted part of a segment | `--thumb` | #FFFEFC | #59648C |
+| accent, with its text | `--btn` `--btn-ink` | #A34E39, #FFFFFF | #E08A70, #141A2E |
+| accent pressed | `--btn-press` | #8C3A25 | #EB9D86 |
+| text | `--ink` | #252827 | #F6F3EC |
+| second text | `--sec` `--muted` | #5F615C | #BDC1D4 |
+| placeholder | `--ph` | #686A65 | #BDC1D4 |
+| line, decoration only | `--line` | #D3D0C8 | #39425F |
+| edge of a field or tick box | `--control` | #7A766D | #8E95B0 |
+| data | `--accent` | #2B414C | #A3BCCB |
+| chosen, ticked, today, now | `--pick` `--now` | #252827 | #F6F3EC |
+| danger | `--over` | #8A1D34 | #F7A1AB |
+| success | `--ok` | #3F6B4F | #93CDA6 |
+| warning | `--warn` | #80570F | #EBC06B |
 
 - **Brick is only for action.** Never for text on stone (4.30:1), never for data or danger.
 - **Steel is only for data:** bars, charts, trend lines. Switches, ticks and today are graphite.
 - Danger, success and warning always come with a word or an icon.
 - The parts of a chart (`--c-*`) are steel and stone, told apart by lightness and by their names beside them.
-- The only gradient is the page-colour fade behind the bottom bar.
+- Gradients: the page-colour fade behind the bottom bar, the sky of a picture, and the sky behind Today's schedule.
 - `tests/unit/contrast.test.ts` holds text to 4.5:1 and edges and marks to 3:1 in both themes.
 
-The dark values are those of the approved table. None had to change after checking them on the screens.
+**The day decides (5.4):** light until 18:00, evening colours until 04:00, unless the owner chose the device, light or dark (Settings, Look). `src/rules/look.ts` holds the rule. The look never changes under an open sheet or a field that is being typed in; it waits for the next page.
+
+| New in 5.4 | Variable | Light | Evening |
+|---|---|---|---|
+| mic and + in the bar | `--mic` | #A34E39 | #A34E39 |
+| ring of the habits, chosen half of the day | `--lead` | #D9791F | #FFB23E |
+| a habit that is done, by its flower | `--h-0` to `--h-5` | #F8DFC0 #F6CFC6 #CBE3DC #F4E6B8 #F3D3DF #FAD9B8 | #5E4526 #633633 #25534E #584B20 #5A364A #5D4024 |
+| sky behind the schedule | `--sky-a` `--sky-b` | #F6DDC8, #C5DDE4 | #4A3B66, #26325A |
 
 ## Type
 
@@ -83,24 +90,33 @@ The dark values are those of the approved table. None had to change after checki
 - Tools of a page (Categories, Import, Targets) sit in the menu of its header. Jarvis's own pages (Settings, Backup, Bin, Edit history, Data quality, System, What Jarvis can do, Export for Claude) stand under Jarvis on More.
 - Below 1024 px: bottom bar, content up to 720 px. From 1024: sidebar of 240 px, content up to 1120 px. This follows the width of the window, never the "This device is a" setting.
 
+- **The bottom bar:** Today, Money, one round brick button, Body, More. On home the button is the mic, on every other page the +. It never moves. Search and Settings stand at the top of home.
+
+## The mic panel
+
+Grows out of the button as a circle (460 ms) while the page behind darkens, and closes the same way. It listens as soon as it is open, shows words while they are spoken, and stops at typing, closing, another page or the background. The button stands in the same place and becomes Stop, with two soft rings. Nothing is saved before Add; the text stays as a draft. On a laptop the one-line box stays.
+
 ## One signature for each area
 
-Today: the river, with the boat that crosses it in a day. Money: the statement. Body: daily progress. Habits: the short tick. Mind: the wide, calm journal page. Work: progress per project. Everything else stays quiet.
+Today: the river, with a flower or a lamp for each habit. Money: the statement. Body: daily progress. Habits: the short tick. Mind: the wide, calm journal page. Work: progress per project. Everything else stays quiet.
 
 ## Home
 
-Home answers "what now, and how has it been" and logs the everyday things without another page. Order: scene and sentence, the box, four tiles, Today's plan, the next seven days, bills and attention, then by day Habits, Eaten today, Last 7 days, Changed this week, and from 18:00 to 04:00 "See your whole day" under the tiles, Still open, Dinner, How was today?, Tomorrow, Last 7 days.
+Home answers "what now, and how has it been" and logs the everyday things without another page. Fixed order: habit picture and sentence, the bar over its edge, four tiles, a workout when there is something to say, what can't wait (late bills, sync problems, a shortfall), Habits, Priorities or Next, Today's schedule. Below these, in the owner's own order: Bills and attention, Medicines and supplements, Eaten today or Dinner, How was today?, Tomorrow, Next 7 days, Last 7 days, Changed this week.
 
-- **Scene:** 330 px, edge to edge below 440 px; from there a rounded picture of 240 px. Morning from 04:00, day from 11:00, evening from 17:00, night from 21:00. The boat goes from left to right between 06:00 and 22:00, placed once a minute at most. Nothing loops. The dark theme has only the evening and the night.
-- Words on the sky are never lower than 136 px above the cards, so they stay clear of the boat; a long sentence makes the scene taller.
-- **The box** ("What's on your mind?") overlaps the river. The boat lies just above it. Closed it is one line. Open it shows a row for each thing with chips: a dashed chip with a question mark is a guess, a solid one is settled. Its one dark button says how many things it adds. Nothing is saved before that, and "Added 5 things. Undo" stands in the box itself.
-- **Today's plan:** the time at the right, always with minutes. The line of now, in brick, stands between what is past and what is to come: with the button for adding, it is the only brick on the page. Six rows; the rest is "3 more".
+- **Habit picture:** 330 px, drawn in the page (`src/areas/day/picture.tsx`) so each habit can open by itself. Every habit has one place, by the order in which they were made; after ten they share by turn. By day a bud that opens, from 18:00 to 04:00 a lamp that lights. Nothing loops. On a laptop it goes across the top.
+- **The bar** says "3 of 6 in bloom" or "5 of 6 lamps lit". Its switch is for looking only: the clock decides again when the page is left.
+- **Four tiles:** Water, Sleep, Food, Spent. The name opens the page, the round button logs. A glass fills with the share, Food and Spent have a ring.
+- **Habit cards:** two columns, a round tick, the streak with a flame, the name, one word of state, the flower or lamp. Done has its colour. A press ticks, holding or the small menu opens. An own photo or chosen picture stands instead of the flower.
+- **Priorities:** up to five, the next one dark, done ones struck through. Without any the next open tasks stand there as "Next".
+- **Today's schedule:** what has a time. Dashed is free, from 30 minutes; a press adds something then. In the evening what is over leaves, and the first thing of tomorrow comes.
+- **The small bar at the top** comes when the picture has gone, on the phone only.
+- **The box** ("What's on your mind?") stands on the laptop. Open it shows a row for each thing with chips: a dashed chip with a question mark is a guess, a solid one is settled. Its one dark button says how many things it adds.
 - **Figures** in tiles stay on one line and get smaller before they would wrap.
-- **Tiles:** a press opens the page, the button logs. Water fills from below with its share of the target.
 - **Cards of home** have their heading inside (`.hcard`, `.hhead`). Everywhere else the heading stands above the card.
 - A bill that is not due yet is one line. A bill due today or late is a row that can be marked paid.
 - **Last 7 days** may use one colour a row (`--w-*`), today in the strong one. A day without a log is a gap. This is the only place with a colour for each kind.
-- The day strip stands on the page of a single day, Further ahead on Insights, the whole plan behind Today's plan.
+- The day strip stands on the page of a single day, Further ahead on Insights, the whole plan behind Whole plan.
 
 ## Pictures
 
@@ -128,7 +144,7 @@ From 1024 px. Seven columns, today tinted (`--today`), cards with tick, words an
 
 ## Motion
 
-CSS only, transform and opacity. 150 ms for an answer to a press, 240 ms for what enters, ease-out. With reduced motion the state changes without movement. No confetti, tilt, shimmer or counting numbers.
+CSS only, transform and opacity. 150 ms for an answer to a press, 240 ms for what enters, 460 ms for the mic panel (`clip-path`), 700 ms for a flower that opens, ease-out. With reduced motion the state changes without movement. No confetti, tilt, shimmer or counting numbers.
 
 ## Words
 

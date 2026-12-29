@@ -83,6 +83,10 @@ Pictures on actions, asked for by the owner after trying 5.1.0 on a phone: `DESI
 
 Asked for and approved by the owner: a box on home that turns ordinary words into tasks, appointments and notes; Today's plan and the next seven days; the four picture tiles at every hour; workouts on one page with a muscle map and a rest timer; the week as a list on a laptop. `DESIGN.md` (Home, Workout, Week as a list) and `docs/decisions.md`. The security rules, record types and calculations did not change. New preferences: `settings.prefs.dayWords` and `restSeconds`.
 
+## Version 5.4.0 (built, not released)
+
+Asked for and approved by the owner: a new home for the phone, a mic in the middle of the bar, and colours that follow the day (sections 2 to 4 of the request). 5.4.1 brings scenes, Money and Body, 5.4.2 breathing and the tree. The security rules, record types and calculations did not change. New on the device only: `lookSaid`.
+
 ## Next action
 
 The owner tries 5.3.0 on the laptop and the phone. What works is written in `docs/owner-checks.json`; what does not is fixed first.
